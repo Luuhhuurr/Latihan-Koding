@@ -1,0 +1,7 @@
+=== DATA PRODUK TOKO ===
+KODE|NAMA|STOK|HARGA
+P001|Baju Kemeja|25|150000
+P002|Sepatu Formal|10|350000
+P003|Topi Baseball|50|75000
+P004|Celana Chino|30|180000
+P005|Jaket Varsity|15|275000

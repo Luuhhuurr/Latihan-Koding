@@ -1,0 +1,26 @@
+# Binary hasil compile
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.dll
+*.pdb
+*.ilk
+
+# Build output
+build/
+bin/
+out/
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Log
+*.log
