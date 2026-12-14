@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  CONTOH HALAMAN UTUH - LAYOUT SEMANTIK
+  =============================================================================
+  Halaman ini dipakai oleh Materi 14. Perhatikan elemen:
+    header, nav, main, article, section, aside, footer, time, address.
+  Buka DevTools -> Elements untuk melihat strukturnya.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kopi Nusantara — Cara Menyeduh Kopi</title>
+  <meta name="description" content="Contoh halaman utuh untuk latihan layout semantik HTML: artikel resep kopi dengan sidebar dan footer.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* Gaya halaman contoh. Ini bukan bagian inti materi semantik. */
+    .contoh-bar {
+      background: #1e1b4b;
+      color: #e0e7ff;
+      padding: .6rem 0;
+      font-size: .88rem;
+    }
+    .contoh-bar .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .contoh-bar a { color: #fde68a; }
+    .contoh-bar code {
+      color: #fff;
+      background: rgba(255, 255, 255, .16);
+      border-color: rgba(255, 255, 255, .32);
+    }
+
+    .situs-header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 1rem 0;
+    }
+    .situs-header .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .merek {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.15rem;
+    }
+    .merek img { border-radius: 8px; }
+    .nav-utama ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .nav-utama a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .95rem;
+    }
+    .nav-utama a:hover { color: var(--accent); }
+
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b, #4f46e5);
+      color: #fff;
+      padding: 2.2rem 0;
+    }
+    .hero h1 { margin: 0 0 .6rem; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+    .hero p { margin: 0; color: #e0e7ff; max-width: 60ch; }
+
+    .tata-letak {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      padding: 2rem 0;
+    }
+    .artikel,
+    .sidebar {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.3rem 1.5rem;
+    }
+    .artikel h2 { margin-top: 0; }
+    .artikel h3 { margin-top: 1.4rem; }
+    .sidebar h2 { margin-top: 0; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+
+    .situs-footer {
+      background: #111827;
+      color: #cbd5e1;
+      padding: 1.5rem 0;
+      font-size: .9rem;
+    }
+    .situs-footer a { color: #fbbf24; }
+    .situs-footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 720px) {
+      .tata-letak { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="contoh-bar">
+  <div class="wrap">
+    <span>Contoh halaman utuh — perhatikan <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;footer&gt;</code>.</span>
+    <a href="14_semantik_layout.html">&larr; Kembali ke materi 14</a>
+  </div>
+</div>
+
+<header class="situs-header">
+  <div class="wrap">
+    <a class="merek" href="contoh-layout.html">
+      <img src="../assets/favicon.svg" alt="" width="36" height="36">
+      Kopi Nusantara
+    </a>
+    <nav class="nav-utama" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="contoh-layout.html">Beranda</a></li>
+        <li><a href="#bahan">Resep</a></li>
+        <li><a href="#lain">Artikel lain</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Cara Menyeduh Kopi yang Nikmat</h1>
+    <p>Panduan singkat untuk pemula: bahan, langkah, dan kesalahan yang perlu dihindari.</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tata-letak">
+
+    <article class="artikel">
+      <header>
+        <h2>Manual Brew untuk Pemula</h2>
+        <p style="color:var(--muted);margin-top:0">
+          Oleh <strong>Tim Kopi Nusantara</strong> ·
+          <time datetime="2026-11-28">28 November 2026</time>
+        </p>
+      </header>
+
+      <img src="../assets/pemandangan.svg"
+           alt="Ilustrasi pemandangan pegunungan sebagai hiasan artikel kopi"
+           width="800" height="450"
+           style="border-radius:10px;margin:.4rem 0 1rem">
+
+      <p>
+        Menyeduh kopi tidak harus memakai mesin mahal. Dengan filter kertas,
+        air panas, dan takaran yang tepat, kamu sudah bisa mendapat secangkir
+        kopi yang jernih dan aromatik.
+      </p>
+
+      <section id="bahan">
+        <h3>Bahan dan alat</h3>
+        <ul>
+          <li>15 gram kopi bubuk (giling sedang)</li>
+          <li>250 ml air, suhu sekitar 92&nbsp;&deg;C</li>
+          <li>Filter kertas dan dripper</li>
+          <li>Cangkir dan timbangan dapur</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Langkah menyeduh</h3>
+        <ol>
+          <li>Bilas filter dengan air panas untuk menghilangkan rasa kertas.</li>
+          <li>Masukkan kopi, lalu tuang 30 ml air untuk <em>blooming</em>.</li>
+          <li>Tunggu 30 detik, lalu tuang sisa air perlahan.</li>
+          <li>Total waktu seduh sekitar 2,5 menit. Sajikan.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h3>Tips</h3>
+        <p style="margin-bottom:0">
+          Jika rasa terlalu asam, coba giling lebih halus. Jika terlalu pahit,
+          turunkan suhu air atau perbesar ukuran gilingan. Catat setiap
+          percobaan supaya mudah diulang.
+        </p>
+      </section>
+
+      <footer style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line)">
+        <p style="margin:0;font-size:.9rem;color:var(--muted)">
+          Artikel ini bagian dari contoh layout semantik. Tidak ada data
+          transaksi di halaman ini.
+        </p>
+      </footer>
+    </article>
+
+    <aside class="sidebar" id="lain" aria-labelledby="judul-sidebar">
+      <h2 id="judul-sidebar">Artikel lain</h2>
+      <ul style="padding-left:1.1rem;margin:0 0 1.2rem">
+        <li><a href="contoh-layout.html">Mengenal jenis kopi</a></li>
+        <li><a href="contoh-layout.html">Merawat alat seduh</a></li>
+        <li><a href="contoh-layout.html">Kopi susu tanpa mesin</a></li>
+      </ul>
+
+      <h2>Kontak</h2>
+      <address id="kontak" style="font-style:normal;font-size:.92rem">
+        Kopi Nusantara<br>
+        Jl. Merdeka No. 10, Bandung<br>
+        <a href="mailto:halo@contoh.id">halo@contoh.id</a>
+      </address>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="situs-footer">
+  <div class="wrap">
+    <p style="margin:0">&copy; 2026 Kopi Nusantara. Contoh untuk latihan HTML.</p>
+    <p style="margin:0"><a href="14_semantik_layout.html">Kembali ke materi 14</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

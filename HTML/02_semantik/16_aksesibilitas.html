@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 16 - AKSESIBILITAS
+  =============================================================================
+
+  PRASYARAT : Materi 15
+  ESTIMASI  : 50 menit
+  FILE      : 02_semantik/16_aksesibilitas.html
+
+  PETA BAGIAN:
+    1. Aksesibilitas untuk siapa
+    2. Semantik dan landmark
+    3. Keyboard dan fokus
+    4. Form yang bisa dipakai
+    5. Gambar, media, tabel
+    6. Warna, kontras, gerak
+    7. ARIA secukupnya
+    8. Cara menguji
+    9. Kesalahan umum
+    +  Latihan
+
+  CATATAN:
+    Halaman ini punya skip link sungguhan di paling atas. Tekan Tab pertama
+    kali saat halaman dibuka untuk melihatnya.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 16 — Aksesibilitas</title>
+  <meta name="description" content="Materi HTML 16: aksesibilitas web, keyboard, fokus, label, kontras, ARIA, aria-live, dan cara menguji dengan pembaca layar.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    .lewati {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      background: #111827;
+      color: #fff;
+      padding: .6rem 1rem;
+      border-radius: 0 0 8px 0;
+      font-weight: 700;
+    }
+    .lewati:focus { left: 0; }
+    .fokus-demo:focus-visible {
+      outline: 3px solid #b45309;
+      outline-offset: 3px;
+      background: #fef3c7;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<a class="lewati" href="#konten-utama">Lewati ke konten utama</a>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 02_semantik · Materi 16</p>
+    <h1>Aksesibilitas</h1>
+    <p class="ringkas">
+      Aksesibilitas bukan fitur tambahan untuk “orang tertentu”. Ini kualitas
+      dasar halaman: bisa dipakai dengan keyboard, terbaca pembaca layar,
+      jelas saat warna sulit dibedakan, dan tetap berfungsi saat koneksi
+      lambat.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: Materi 15</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap" id="konten-utama" tabindex="-1">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Untuk siapa</a></li>
+      <li><a href="#bagian-2">Semantik &amp; landmark</a></li>
+      <li><a href="#bagian-3">Keyboard &amp; fokus</a></li>
+      <li><a href="#bagian-4">Form</a></li>
+      <li><a href="#bagian-5">Gambar, media, tabel</a></li>
+      <li><a href="#bagian-6">Warna &amp; gerak</a></li>
+      <li><a href="#bagian-7">ARIA</a></li>
+      <li><a href="#bagian-8">Cara menguji</a></li>
+      <li><a href="#bagian-9">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan siapa yang terbantu oleh HTML aksesibel.</li>
+      <li>Menavigasi halaman hanya dengan keyboard.</li>
+      <li>Membuat form dan gambar yang terbaca pembaca layar.</li>
+      <li>Memakai ARIA hanya saat HTML native tidak cukup.</li>
+      <li>Menguji kontras dan zoom.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Aksesibilitas untuk siapa</h2>
+
+    <p>
+      Disabilitas tidak selalu permanen. Dalam satu hari, siapa pun bisa
+      mengalami kondisi yang membuat aksesibilitas terasa penting.
+    </p>
+
+    <table>
+      <caption>Tiga jenis hambatan</caption>
+      <thead>
+        <tr><th scope="col">Jenis</th><th scope="col">Contoh</th><th scope="col">Yang membantu</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Permanen</td>
+          <td>Tunanetra, tunarungu, tremor, buta warna.</td>
+          <td>Alt, caption, keyboard, kontras, tidak bergantung warna.</td>
+        </tr>
+        <tr>
+          <td>Sementara</td>
+          <td>Tangan patah, operasi mata, sakit telinga.</td>
+          <td>Struktur yang sama; tidak perlu mengubah alat.</td>
+        </tr>
+        <tr>
+          <td>Situasional</td>
+          <td>Matahari menyilaukan layar, tangan sibuk, koneksi lambat.</td>
+          <td>Kontras tinggi, target sentuh besar, halaman ringan.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Standar yang sering dipakai adalah <strong>WCAG</strong> level
+      <strong>AA</strong>. Kamu tidak perlu menghafal seluruh dokumen untuk
+      mulai; materi ini merangkum hal yang paling berdampak.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Semantik dan landmark</h2>
+
+    <p>
+      Pembaca layar bisa menampilkan daftar landmark dan heading. Jika halaman
+      hanya berisi <code>div</code>, daftar itu kosong.
+    </p>
+
+    <ul>
+      <li>Satu <code>main</code>, satu <code>h1</code>, hierarki heading
+        berurutan.</li>
+      <li><code>header</code>, <code>nav</code>, <code>main</code>,
+        <code>aside</code>, <code>footer</code>.</li>
+      <li>Beberapa <code>nav</code> diberi <code>aria-label</code> berbeda.</li>
+      <li><strong>Skip link</strong>: tautan pertama untuk melewati menu dan
+        langsung ke konten utama.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Skip link sungguhan</p>
+      <p style="margin-top:0">
+        Tekan <kbd>Tab</kbd> satu kali dari awal halaman (atau klik di luar,
+        lalu Tab). Muncul tautan “Lewati ke konten utama” di kiri atas.
+        Tekan <kbd>Enter</kbd> untuk melompat ke <code>main</code>.
+      </p>
+      <p style="margin-bottom:0">
+        Di halaman ini skip link ada di paling atas source, sebelum
+        <code>header</code>. Itulah urutan fokus yang benar.
+      </p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">skip link</div>
+<pre><code>&lt;body&gt;
+  &lt;a class="lewati" href="#konten-utama"&gt;
+    Lewati ke konten utama
+  &lt;/a&gt;
+  &lt;header&gt;...&lt;/header&gt;
+  &lt;main id="konten-utama" tabindex="-1"&gt;...&lt;/main&gt;
+&lt;/body&gt;</code></pre>
+    </div>
+
+    <p>
+      <code>tabindex="-1"</code> membuat <code>main</code> bisa menerima fokus
+      secara programatik, sehingga browser benar-benar memindahkan fokus, bukan
+      hanya menggulir.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Keyboard dan fokus</h2>
+
+    <p>
+      Semua yang bisa diklik dengan mouse harus bisa dicapai dan dioperasikan
+      dengan keyboard. Urutan uji dasar:
+    </p>
+
+    <table>
+      <caption>Tombol keyboard dan fungsinya</caption>
+      <thead>
+        <tr><th scope="col">Tombol</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>Tab</kbd></td><td>Maju ke elemen interaktif berikutnya.</td></tr>
+        <tr><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Mundur.</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Mengaktifkan link atau tombol.</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Mengaktifkan tombol/checkbox.</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Menutup dialog/menu (jika didukung).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Coba Tab ke tautan dan tombol ini</p>
+      <p style="margin-top:0">
+        <a class="fokus-demo" href="#bagian-3">Tautan dengan fokus yang jelas</a>
+        &nbsp;
+        <button type="button" class="fokus-demo">Tombol dengan fokus jelas</button>
+      </p>
+      <p style="margin-bottom:0;font-size:.9rem;color:var(--muted)">
+        Jangan pernah menghapus outline fokus tanpa memberi pengganti yang
+        terlihat. Pengguna keyboard buta posisi jika fokus “hilang”.
+      </p>
+    </div>
+
+    <h3><code>tabindex</code></h3>
+    <ul>
+      <li><code>tabindex="0"</code> — memasukkan elemen non-interaktif ke urutan
+        Tab. Gunakan hanya jika elemen itu memang interaktif dan kamu sudah
+        menangani keyboard-nya.</li>
+      <li><code>tabindex="-1"</code> — bisa difokuskan lewat program, tidak
+        lewat Tab. Cocok untuk target skip link atau fokus dialog.</li>
+      <li><code>tabindex="1"</code> dan seterusnya — <strong>hindari</strong>;
+        mengacaukan urutan alami.</li>
+    </ul>
+
+    <aside class="peringatan">
+      <strong>Jangan membuat tombol dari <code>div</code></strong>
+      <code>&lt;div class="tombol"&gt;Kirim&lt;/div&gt;</code> tidak bisa
+      difokuskan, tidak merespons <kbd>Enter</kbd>/<kbd>Space</kbd>, dan tidak
+      diumumkan sebagai tombol. Gunakan <code>&lt;button&gt;</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Form yang bisa dipakai</h2>
+
+    <p>
+      Form adalah tempat aksesibilitas paling sering gagal. Empat hal wajib:
+    </p>
+
+    <ol>
+      <li><strong>Label yang terlihat</strong> dan terhubung via
+        <code>for</code>/<code>id</code>.</li>
+      <li><strong>Petunjuk tambahan</strong> dihubungkan dengan
+        <code>aria-describedby</code>, bukan hanya placeholder.</li>
+      <li><strong>Kelompok</strong> memakai <code>fieldset</code> +
+        <code>legend</code>.</li>
+      <li><strong>Pesan error</strong> jelas, dekat field, dan diumumkan
+        (misalnya <code>role="alert"</code> atau <code>aria-live</code>).</li>
+    </ol>
+
+    <div class="demo">
+      <p class="demo-label">Form dengan label dan bantuan</p>
+      <form action="#" method="get">
+        <p style="margin-top:0">
+          <label for="a11y-email">Email</label><br>
+          <input type="email" id="a11y-email" name="email"
+                 aria-describedby="bantuan-email" required>
+          <span id="bantuan-email" style="display:block;font-size:.85rem;color:var(--muted)">
+            Kami hanya mengirim konfirmasi, tanpa newsletter.
+          </span>
+        </p>
+        <p style="margin-bottom:0">
+          <label for="a11y-sandi">Kata sandi</label><br>
+          <input type="password" id="a11y-sandi" name="sandi"
+                 aria-describedby="bantuan-sandi"
+                 autocomplete="new-password" minlength="8" required>
+          <span id="bantuan-sandi" style="display:block;font-size:.85rem;color:var(--muted)">
+            Minimal 8 karakter.
+          </span>
+        </p>
+      </form>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">error yang diumumkan</div>
+<pre><code>&lt;input type="email" id="email" name="email"
+       aria-invalid="true"
+       aria-describedby="error-email"&gt;
+&lt;p id="error-email" role="alert"&gt;
+  Email belum diisi.
+&lt;/p&gt;</code></pre>
+    </div>
+
+    <p>
+      Jangan hanya mengubah warna border merah. Sertakan teks error dan ikon.
+      Pengguna buta warna dan pembaca layar tidak melihat warna.
+    </p>
+
+    <aside class="tips">
+      <strong>Atribut <code>autocomplete</code></strong>
+      Nilai standar seperti <code>email</code>, <code>name</code>,
+      <code>tel</code>, <code>new-password</code> membantu pengguna mengisi
+      form dengan cepat dan mengurangi kesalahan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Gambar, media, tabel</h2>
+
+    <h3>Gambar</h3>
+    <ul>
+      <li>Informatif: alt menjelaskan isi/fungsi.</li>
+      <li>Dekoratif: <code>alt=""</code> (tetap ada, tetapi kosong).</li>
+      <li>Gambar di dalam link: alt menjelaskan tujuan link, bukan gambar.</li>
+      <li>Teks di gambar: pindahkan ke HTML jika memungkinkan.</li>
+    </ul>
+
+    <h3>Media</h3>
+    <ul>
+      <li><code>controls</code> agar bisa dijeda.</li>
+      <li>Caption/subtitle untuk dialog.</li>
+      <li>Transkrip untuk audio dan video penting.</li>
+      <li>Tidak autoplay bersuara.</li>
+    </ul>
+
+    <h3>Tabel</h3>
+    <ul>
+      <li><code>caption</code> sebagai judul.</li>
+      <li><code>th</code> + <code>scope</code> untuk header.</li>
+      <li>Jangan memakai tabel untuk layout.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Tabel dengan header yang terhubung</p>
+      <table style="margin:0">
+        <caption>Jadwal kelas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hari</th>
+            <th scope="col">Materi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Senin</th><td>HTML dasar</td></tr>
+          <tr><th scope="row">Rabu</th><td>Semantik</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Warna, kontras, dan gerak</h2>
+
+    <p>
+      Teks normal sebaiknya punya rasio kontras minimal <strong>4,5:1</strong>
+      terhadap latar. Teks besar (≥ 24 px, atau ≥ 18,66 px tebal) minimal
+      <strong>3:1</strong>. Ini standar WCAG AA.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Perbandingan kontras</p>
+      <p style="margin-top:0;color:#9ca3af;background:#fff;padding:.4rem .6rem;border-radius:6px">
+        Abu-abu terang di atas putih: sulit dibaca (kurang dari 3:1).
+      </p>
+      <p style="margin-bottom:0;color:#1b2433;background:#fff;padding:.4rem .6rem;border-radius:6px">
+        Teks gelap di atas putih: mudah dibaca (lebih dari 12:1).
+      </p>
+    </div>
+
+    <ul>
+      <li><strong>Jangan bergantung pada warna saja</strong>. Error harus
+        disertai teks/ikon; link di dalam paragraf jangan hanya dibedakan
+        warna tanpa garis bawah.</li>
+      <li><strong>Target sentuh</strong> minimal sekitar 44×44 px agar mudah
+        ditekan.</li>
+      <li><strong>Zoom 200%</strong> tidak boleh memotong konten atau
+        memunculkan gulir horizontal yang tidak perlu.</li>
+      <li><strong>Gerak</strong>: hormati preferensi pengguna.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">hormati reduced motion (CSS)</div>
+<pre><code>@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Alat bantu</strong>
+      WebAIM Contrast Checker untuk warna, dan tab Lighthouse di DevTools
+      untuk audit aksesibilitas awal.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> ARIA secukupnya</h2>
+
+    <p>
+      ARIA (<em>Accessible Rich Internet Applications</em>) menambah informasi
+      yang tidak bisa diungkap HTML. Aturan pertama ARIA:
+      <strong>jangan pakai ARIA jika HTML native sudah bisa</strong>.
+    </p>
+
+    <table>
+      <caption>Native vs ARIA</caption>
+      <thead>
+        <tr><th scope="col">Kebutuhan</th><th scope="col">Gunakan native</th><th scope="col">Bukan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tombol</td><td><code>&lt;button&gt;</code></td><td><code>div role="button"</code></td></tr>
+        <tr><td>Navigasi</td><td><code>&lt;nav&gt;</code></td><td><code>div role="navigation"</code></td></tr>
+        <tr><td>Judul</td><td><code>&lt;h2&gt;</code></td><td><code>div role="heading" aria-level="2"</code></td></tr>
+        <tr><td>Checkbox</td><td><code>&lt;input type="checkbox"&gt;</code></td><td><code>div role="checkbox"</code></td></tr>
+        <tr><td>Progres</td><td><code>&lt;progress&gt;</code></td><td><code>div role="progressbar"</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Yang sering berguna</h3>
+    <ul>
+      <li><code>aria-label</code> — nama untuk elemen tanpa teks terlihat
+        (misalnya tombol ikon).</li>
+      <li><code>aria-labelledby</code> — nama diambil dari elemen lain yang
+        terlihat.</li>
+      <li><code>aria-describedby</code> — deskripsi tambahan (bantuan, error).</li>
+      <li><code>aria-current="page"</code> — menandai menu halaman aktif.</li>
+      <li><code>aria-expanded</code> — status buka/tutup menu atau accordion.</li>
+      <li><code>aria-live="polite"</code> — mengumumkan perubahan konten tanpa
+        memindahkan fokus.</li>
+      <li><code>aria-hidden="true"</code> — menyembunyikan dari pembaca layar
+        (jangan untuk elemen yang bisa difokuskan).</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Contoh pemakaian</p>
+      <p style="margin-top:0">
+        <button type="button" aria-label="Tutup pemberitahuan"
+                style="font-size:1.1rem;line-height:1;padding:.35rem .6rem">×</button>
+        <span style="font-size:.9rem;color:var(--muted)">
+          Tombol hanya berisi “×”, tetapi pembaca layar mengumumkan
+          “Tutup pemberitahuan”.
+        </span>
+      </p>
+      <nav aria-label="Contoh navigasi halaman" style="margin:1rem 0">
+        <ul style="display:flex;gap:1rem;list-style:none;padding:0;margin:0;flex-wrap:wrap">
+          <li><a href="#bagian-7" aria-current="page">Aksesibilitas</a></li>
+          <li><a href="#bagian-7">Materi lain</a></li>
+        </ul>
+      </nav>
+      <p role="status" style="margin:0;background:#ecfdf5;border:1px solid #6ee7b7;padding:.5rem .7rem;border-radius:6px">
+        <strong>Status:</strong> contoh kotak <code>role="status"</code>.
+        Di aplikasi nyata, teks ini diperbarui JavaScript dan langsung
+        diumumkan pembaca layar.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>ARIA tidak memperbaiki perilaku</strong>
+      <code>role="button"</code> tidak otomatis membuat elemen bisa difokuskan
+      atau merespons Enter/Space. Itu tetap harus diimplementasikan. Lebih
+      aman memakai elemen native.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Cara menguji</h2>
+
+    <ol>
+      <li><strong>Keyboard saja:</strong> lepas mouse. Tab ke seluruh halaman.
+        Apakah semua bisa diakses? Apakah fokus selalu terlihat?</li>
+      <li><strong>Zoom 200%</strong> dan perbesar teks browser. Tidak ada
+        konten terpotong?</li>
+      <li><strong>Pembaca layar:</strong> NVDA (Windows, gratis), VoiceOver
+        (macOS), atau TalkBack (Android). Dengarkan apakah heading, label, dan
+        gambar masuk akal.</li>
+      <li><strong>Lighthouse / axe DevTools:</strong> audit otomatis untuk
+        masalah umum. Ini bukan pengganti uji manual.</li>
+      <li><strong>Matikan CSS</strong> (bisa lewat ekstensi). Apakah urutan
+        konten masih logis?</li>
+      <li><strong>Uji di ponsel</strong> dengan satu tangan dan layar
+        menyilaukan.</li>
+    </ol>
+
+    <aside class="tips">
+      <strong>Uji 5 menit yang sering menemukan bug</strong>
+      Buka halaman, tekan <kbd>Tab</kbd> dari awal sampai akhir tanpa mouse.
+      Jika ada langkah yang membingungkan, pengguna keyboard juga akan
+      bingung.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 9 ===================== -->
+  <section class="bagian" id="bagian-9">
+    <h2><span class="nomor">9</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Placeholder sebagai label</strong> → hilang saat mengetik,
+        kontras rendah.</li>
+      <li><strong>Div yang bisa diklik</strong> → tidak bisa keyboard.</li>
+      <li><strong><code>outline: none</code> tanpa pengganti</strong> → fokus
+        tak terlihat.</li>
+      <li><strong>Error hanya warna merah</strong> → tidak terbaca semua
+        pengguna.</li>
+      <li><strong><code>aria-hidden="true"</code> pada tombol</strong> → tombol
+        hilang dari pembaca layar.</li>
+      <li><strong>Alt “gambar”</strong> → tidak informatif.</li>
+      <li><strong>Video tanpa caption</strong> → tidak bisa diakses.</li>
+      <li><strong>Teks terlalu kecil/kontras rendah</strong> → sulit dibaca.</li>
+      <li><strong>Autoplay bersuara</strong> → mengganggu dan sering diblokir.</li>
+      <li><strong><code>tabindex</code> positif</strong> → urutan fokus kacau.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buka halaman ini, tekan <kbd>Tab</kbd> dari awal sampai akhir. Catat
+        setiap elemen yang bisa difokuskan dan apakah fokusnya terlihat.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tombol ikon “☰” untuk menu dengan <code>aria-label</code> yang
+        menjelaskan fungsinya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat form login dengan label, <code>autocomplete</code>, dan bantuan
+        kata sandi memakai <code>aria-describedby</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan skip link ke halaman latihanmu. Uji dengan <kbd>Tab</kbd> +
+        <kbd>Enter</kbd>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Perbaiki markup ini:
+        <div class="kode" style="margin:.5rem 0">
+<pre><code>&lt;div class="tombol" onclick="kirim()"&gt;Kirim&lt;/div&gt;
+&lt;img src="grafik.png"&gt;
+&lt;input type="email" placeholder="Email"&gt;</code></pre>
+        </div>
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Audit satu halaman proyekmu memakai daftar di bagian 8. Perbaiki
+        minimal lima masalah dan tulis sebelum/sesudahnya.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="15_metadata_seo.html">&larr; Materi 15: Metadata &amp; SEO</a>
+    <a href="17_iframe_embed.html">Materi 17: Iframe &amp; Embed &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 16 · Aksesibilitas · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 05 - PERULANGAN (FOR, WHILE, FOR...OF, FOR...IN)
+  =============================================================================
+
+  PRASYARAT : materi 04 (percabangan)
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/05_perulangan.html
+
+  PETA BAGIAN:
+    1. for: mengulang dengan jumlah yang diketahui
+    2. while: mengulang selama kondisi masih benar
+    3. do...while: badan pernah jalan minimal satu kali
+    4. for...of: mengulang isi array dan string
+    5. for...in: mengulang kunci property object
+    6. break, continue, dan jebakan loop tak berujung
+    +  Latihan
+
+  CATATAN:
+    Perulangan adalah tempat program bisa berjalan tanpa henti.
+    Dua hal yang paling sering jadi masalah: kondisi loop yang
+    tidak pernah menjadi salah, dan lupa menaikkan penghitung.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 05 — Perulangan (for, while, for...of, for...in)</title>
+  <meta name="description" content="Materi JS 05: perulangan for, while, do while, for...of, for...in, break dan continue, serta jebakan loop yang tidak berujung.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 05 --- */
+    .demo-05-keluaran {
+      background: #111827;
+      color: #e5e7eb;
+      padding: .8rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .85rem;
+      margin: .6rem 0 0;
+      white-space: pre-wrap;
+      min-height: 2.4rem;
+    }
+    .demo-05-keluaran:empty::before {
+      content: "Output akan tampil di sini.";
+      color: #9ca3af;
+    }
+    .demo-05-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .demo-05-baris label {
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 05</p>
+    <h1>Perulangan (for, while, for...of, for...in)</h1>
+    <p class="ringkas">
+      Perulangan membuat program mengerjakan hal yang sama berulang
+      kali tanpa menyalin kode. Di sini kamu memilih bentuk loop
+      yang tepat sesuai kebutuhan, menghentikan loop dengan
+      <code>break</code> dan <code>continue</code>, serta menjaga
+      agar loop tidak berjalan selamanya.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 04</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">for: mengulang dengan jumlah yang diketahui</a></li>
+      <li><a href="#bagian-2">while: mengulang selama kondisi benar</a></li>
+      <li><a href="#bagian-3">do...while</a></li>
+      <li><a href="#bagian-4">for...of: mengulang isi array dan string</a></li>
+      <li><a href="#bagian-5">for...in: mengulang kunci property object</a></li>
+      <li><a href="#bagian-6">break, continue, dan jebakan loop tak berujung</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis perulangan <code>for</code> untuk menghitung dari
+        awal sampai batas tertentu.</li>
+      <li>Memakai <code>while</code> dan <code>do...while</code> saat
+        jumlah perulangan tidak diketahui dari awal.</li>
+      <li>Mengiterasi isi array dan string dengan
+        <code>for...of</code>.</li>
+      <li>Mengiterasi kunci property objek dengan
+        <code>for...in</code>.</li>
+      <li>Menghentikan atau melewati iterasi dengan
+        <code>break</code> dan <code>continue</code>.</li>
+      <li>Men mengenali dan memperbaiki loop yang tidak pernah
+        berhenti.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> for: mengulang dengan jumlah yang diketahui</h2>
+
+    <p>
+      <code>for</code> dipakai saat kamu tahu dari awal combien
+      kali perulangan harus berjalan. Bentuknya punya tiga bagian
+      yang dipisahkan titik koma:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — bentuk perulangan for</div>
+      <pre><code>for (mulai; selama; setiapLangkah) {
+  // kode yang diulang
+}</code></pre>
+    </div>
+
+    <p>
+      Ketiganya diisi dengan <strong>ekspresi</strong> yang dihitung
+      setiap kali loop dicek:
+    </p>
+
+    <table>
+      <caption>Arti ketiga bagian perulangan for</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian</th>
+          <th scope="col">Kapan dijalankan</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>mulai</code></td>
+          <td>Satu kali, sebelum loop mulai</td>
+          <td><code>let i = 1</code></td>
+        </tr>
+        <tr>
+          <td><code>selama</code></td>
+          <td>Setiap awal iterasi</td>
+          <td><code>i &lt;= 10</code></td>
+        </tr>
+        <tr>
+          <td><code>setiapLangkah</code></td>
+          <td>Setiap akhir iterasi</td>
+          <td><code>i++</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — mencetak angka 1 sampai 5</div>
+      <pre><code>for (let i = 1; i &lt;= 5; i++) {
+  console.log(i);
+}</code></pre>
+    </div>
+
+    <p>
+      Urutan kerjanya: siapkan <code>i</code> dengan nilai 1, cek
+      apakah <code>i</code> masih 5 atau kurang, jalankan badan loop,
+      naikkan <code>i</code> satu, lalu cek lagi. Loop berhenti
+      saat kondisi <code>i &lt;= 5</code> bernilai salah, yaitu saat
+      <code>i</code> sudah 6.
+    </p>
+
+    <h3>Mulai dari nol atau dari satu</h3>
+
+    <p>
+      Dua gaya ini sama-sama benar, pilih yang sesuai kebutuhan
+      programmu:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — mulai dari 0</div>
+      <pre><code>const buah = ["apel", "jeruk", "mangga"];
+
+for (let i = 0; i &lt; buah.length; i++) {
+  console.log(i, buah[i]);
+}</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — mulai dari 1</div>
+      <pre><code>for (let i = 1; i &lt;= buah.length; i++) {
+  console.log(i, buah[i - 1]);
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Pakai <code>&lt;</code> saat mengindeks</strong>
+      Array memakai indeks mulai dari 0. Kalau array berisi 3
+      elemen, indeks terakhirnya 2. Maka batas loop untuk
+      mengindeks adalah <code>i &lt; array.length</code>, bukan
+      <code>i &lt;= array.length</code>. Kalau salah di sini,
+      iterasi terakhir akan membaca <code>undefined</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — cetak angka dengan for</p>
+      <p style="margin-bottom:.5rem">
+        Isi angka awal dan angka akhir, lalu program mencetak seluruh
+        baris di antara keduanya.
+      </p>
+      <div class="demo-05-baris">
+        <label>mulai <input id="in-05-mulai" type="number" value="1" aria-label="Angka awal"></label>
+        <label>sampai <input id="in-05-akhir" type="number" value="10" aria-label="Angka akhir"></label>
+        <button id="btn-05-for">Cetak</button>
+      </div>
+      <pre id="keluaran-05-for" class="demo-05-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> while: mengulang selama kondisi benar</h2>
+
+    <p>
+      <code>while</code> dipakai saat jumlah perulangannya baru
+      diketahui setelah program berjalan. Loop akan terus berjalan
+      selama kondisinya bernilai benar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — countdown</div>
+      <pre><code>let hitungMundur = 3;
+
+while (hitungMundur &gt; 0) {
+  console.log(hitungMundur);
+  hitungMundur--;      // WAJIB: tanpa ini, loop tak berujung
+}
+
+console.log("Mulai!");</code></pre>
+    </div>
+
+    <p>
+      Perhatikanbedanya dengan <code>for</code>: di
+      <code>while</code>, pencondisian, isi loop, dan pengurangan
+      penghitung ditulis sebagai tiga baris terpisah. Keunggulannya,
+      kondisinya bisa saja bergantung pada hasil perhitungan di
+      dalam badan loop.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — jumlah iterasi ditentukan di tengah jalan</div>
+      <pre><code>let sisaKuota = 100;
+let pemakaian = 0;
+
+while (sisaKuota &gt; 0) {
+  pemakaian += 25;              // ikut memengaruhi kondisi
+  sisaKuota -= 25;
+  console.log("sisa: " + sisaKuota);
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Loop tak berujung</strong>
+      <code>while (true)</code> yang tidak pernah diubah isinya akan
+      membekukan tab browser. Kalau kamu merasa program "hang", cari
+      dulu baris yang mengubah kondisi loop. Selain itu, pakai
+      <code>while (i &lt; 10)</code> lebih aman daripada
+      <code>while (true)</code> untuk beginners.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — tebak angka dengan while</p>
+      <p style="margin-bottom:.5rem">
+        Program memilih satu angka rahasia dan memberi maksimal lima
+        percobaan. Tebakan kamu dibandingkan di dalam loop.
+      </p>
+      <div class="demo-05-baris">
+        <label>tebakan <input id="in-05-tebak" type="number" value="50" aria-label="Tebakan angka"></label>
+        <button id="btn-05-tebak">Tebak</button>
+        <button id="btn-05-reset" type="reset">Mulai ulang</button>
+      </div>
+      <pre id="keluaran-05-tebak" class="demo-05-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> do...while: badan pernah jalan minimal satu kali</h2>
+
+    <p>
+      <code>do...while</code> berbeda dengan <code>while</code>:
+      badannya dijalankan <strong>dulu</strong>, baru kondisinya
+      dicek. Jadi badan loop pasti jalan minimal satu kali.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — membaca input sampai Valid</div>
+      <pre><code>let jawaban = "";
+
+do {
+  jawaban = prompt("Masukkan kata 'valid'");
+} while (jawaban !== "valid");
+
+console.log("Input diterima");</code></pre>
+    </div>
+
+    <p>
+      Perbandingan tiga bentuk loop:
+    </p>
+
+    <table>
+      <caption>Kapan memakai bentuk loop yang mana</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bentuk</th>
+          <th scope="col">Jumlah perulangan</th>
+          <th scope="col">Badan jalan minimal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>for</code></td>
+          <td>Diketahui di awal</td>
+          <td>0 kali</td>
+        </tr>
+        <tr>
+          <td><code>while</code></td>
+          <td>Tidak diketahui</td>
+          <td>0 kali</td>
+        </tr>
+        <tr>
+          <td><code>do...while</code></td>
+          <td>Tidak diketahui</td>
+          <td>1 kali</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Kapan berguna</strong>
+      <code>do...while</code> cocok untuk hal yang memang harus
+      dicoba setidaknya sekali, misalnya meminta password sampai
+      benar, atau memvalidasi input form sampai isinya sah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> for...of: mengulang isi array dan string</h2>
+
+    <p>
+      <code>for...of</code> mengulang <strong>nilainya</strong>
+      langsung, tanpa perlu indeks. Ini cara paling enak untuk
+      memproses isi array.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — iterasi isi array</div>
+      <pre><code>const nama = ["Rina", "Budi", "Sari"];
+
+for (const satuNama of nama) {
+  console.log(satuNama);
+}</code></pre>
+    </div>
+
+    <p>
+      Bedanya dengan perulangan biasa: kamu tidak perlu
+      <code>nama[i]</code> lagi. Kata kunci <code>of</code> dibaca
+      "dari tiap isi". Perulangan ini juga bisa dipakai pada string
+      dan pada objek yang bisa diiterasi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — iterasi huruf string</div>
+      <pre><code>const kata = "JS";
+
+for (const huruf of kata) {
+  console.log(huruf);
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Bonus: bonus poin</strong>
+      <code>for...of</code> punya bentuk kedua dengan
+      <code>of</code> diganti <code>in</code>. Bentuk pertama
+      memberi nilai, bentuk kedua memberi indeks. Yang kedua
+      tersebutXYZZY untuk object, bukan array.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — iterasi daftar nama dengan for...of</p>
+      <p style="margin-bottom:.5rem">
+        Tulis beberapa nama dipisah tanda koma. Program menghitung
+        jumlah nama dan menampilkan nomornya.
+      </p>
+      <div class="demo-05-baris">
+        <label style="flex:1;min-width:14rem">
+          daftar nama
+          <input id="in-05-daftar" type="text" value="Rina, Budi, Sari, Doni" aria-label="Daftar nama" style="width:100%">
+        </label>
+        <button id="btn-05-daftar">Tampilkan</button>
+      </div>
+      <pre id="keluaran-05-daftar" class="demo-05-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> for...in: mengulang kunci property object</h2>
+
+    <p>
+      <code>for...in</code> mengulang <strong>kunci</strong> (nama
+      property) dari sebuah objek. Nilainya diambil lewat
+      <code>objek[kunci]</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — iterasi property objek</div>
+      <pre><code>const siswa = {
+  nama: "Sari",
+  kelas: "2A",
+  nilai: 88
+};
+
+for (const kunci in siswa) {
+  console.log(kunci + " = " + siswa[kunci]);
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan kata kuncinya: <code>for...in</code> untuk
+      <em>indeks</em> (kunci property), <code>for...of</code> untuk
+      <em>nilai</em> (isi array). Dua hal yang sering tertukar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — bedanya dengan for...of pada array</div>
+      <pre><code>const buah = ["apel", "jeruk"];
+
+for (const kunci in buah) {
+  console.log(kunci);        // 0, 1  (indeks)
+}
+
+for (const isi of buah) {
+  console.log(isi);         // apel,xeruk (nilai)
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong><code>for...in</code> pada array menghasilkan indeks</strong>
+      Selain menghasilkan indeks, <code>for...in</code> pada array
+      bisa ikut mengambil property bawaan seperti <code>length</code>
+      pada sebagian lingkungan lama. Untuk memproses isi array,
+      selalu pakai <code>for...of</code> atau
+      <code>array.forEach()</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — baca property objek dengan for...in</p>
+      <p style="margin-bottom:.5rem">
+        Isi beberapa property, lalu program menampilkan seluruh isi
+        objek beserta tipe datanya.
+      </p>
+      <div class="demo-05-baris">
+        <label>nama <input id="in-05-p1" type="text" value="Sari" aria-label="Nama"></label>
+        <label>kelas <input id="in-05-p2" type="text" value="2A" aria-label="Kelas"></label>
+        <label>nilai <input id="in-05-p3" type="number" value="88" aria-label="Nilai"></label>
+        <button id="btn-05-objek">Tampilkan</button>
+      </div>
+      <pre id="keluaran-05-objek" class="demo-05-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> break, continue, dan jebakan loop tak berujung</h2>
+
+    <p>
+      Dua kata kunci ini mengubah jalannya loop dari dalam:
+    </p>
+
+    <table>
+      <caption>Perbedaan break dan continue</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kata kunci</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>break</code></td>
+          <td>Keluar dari loop seketika</td>
+        </tr>
+        <tr>
+          <td><code>continue</code></td>
+          <td>Lewati sisa badan loop, lanjut ke iterasi berikutnya</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — memakai break dan continue</div>
+      <pre><code>const angka = [3, 8, 12, 5, 20, 7];
+
+for (const n of angka) {
+  if (n &gt; 15) {
+    console.log("ketemu yang besar: " + n);
+    break;                 // stop setelah menemukan yang pertama
+  }
+  if (n % 2 !== 0) {
+    continue;              // lewati angka ganjil
+  }
+  console.log("genap: " + n);
+}</code></pre>
+    </div>
+
+    <h3>Menjaga loop tetap berhenti</h3>
+
+    <p>
+      Tiga penyebab paling umum loop berjalan tanpa akhir:
+    </p>
+
+    <table>
+      <caption>Masalah dan perbaikannya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Masalah</th>
+          <th scope="col">Perbaikan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Penghitung tidak pernah dinaikkan</td>
+          <td>Pastikan baris <code>i++</code> atau <code>i--</code>
+            ada di dalam loop</td>
+        </tr>
+        <tr>
+          <td>Kondisi selalu bernilai benar</td>
+          <td>Cek ulang kondisi, jangan menulis <code>i = 0</code>
+            di dalam loop</td>
+        </tr>
+        <tr>
+          <td>Salah tanda: <code>&lt;=</code>vs <code>&lt;</code></td>
+          <td>Gunakan <code>i &lt; batas</code> saat mengindeks
+            array</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">perulangan.js — contoh loop bermasalah dan perbaikannya</div>
+      <pre><code>// SALAH: i di-reset setiap iterasi
+let i = 0;
+while (i &lt; 5) {
+  console.log(i);
+  i = 0;          // loop tak berujung
+}
+
+// BENAR: penghitung naik satu per iterasi
+let j = 0;
+while (j &lt; 5) {
+  console.log(j);
+  j++;
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Cara cepat mengecek</strong>
+      Tambahkan penghitung di dalam loop, misalnya
+      <code>console.log("iterasi", i)</code>. Kalau baris itu
+      muncul terus-menerus tanpa berhenti, berarti kondisi loopnya
+      yang bermasalah, bukan logika di dalam badan loop.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — find dan continue</p>
+      <p style="margin-bottom:.5rem">
+        Isi deret angka, lalu program mencari angka pertama di atas
+        ambang yang kamu tentukan, sambil melewati angka negatif.
+      </p>
+      <div class="demo-05-baris">
+        <label>deret <input id="in-05-deret" type="text" value="3, -8, 12, 5, 20, -7" aria-label="Deret angka" style="width:13rem"></label>
+        <label>ambang <input id="in-05-ambang" type="number" value="15" aria-label="Ambang batas"></label>
+        <button id="btn-05-cari">Cari</button>
+      </div>
+      <pre id="keluaran-05-cari" class="demo-05-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file
+      materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis program yang mencetak angka 1 sampai 20 dengan
+        <code>for</code>, lalu cetak hanya angka kelipatan 3 dengan
+        <code>continue</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah program latihan 1 menjadi versi <code>while</code>.
+        Jelaskan bagian mana yang berubah dan mengapa hasilnya
+        sama.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis program yang menghitung jumlah huruf pada sebuah kata
+        yang diketik pengguna. Gunakan <code>for...of</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis program yang mencari angka pertama yang muncul dua kali
+        dalam sebuah array. Tampilkan indeksnya. Gunakan
+        <code>break</code> setelah ditemukan.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat program tebak angka yang mengulang permintaan tebakan
+        sampai benar atau percobaan habis. Buat program bisa diulang
+        dengan tombol baru mulai.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tulis program yang memproses array berisi objek produk
+        (<code>nama</code>, <code>harga</code>, <code>stok</code>) dan
+        menampilkan hanya produk yang stoknya lebih dari 0 beserta
+        total harga. Gunakan <code>for...of</code> dan
+        <code>for...in</code> sesuai keperluan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="04_percabangan.html">&larr; Materi 04: Percabangan</a>
+    <a href="06_fungsi.html">Materi 06: Fungsi &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 05 · Perulangan · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 05 - Perulangan
+   ------------------------------------------------------------------ */
+
+function tulis05(el, teks) {
+  el.textContent = teks;
+}
+
+/* ---------- Demo: cetak angka dengan for ---------- */
+const outFor = document.getElementById("keluaran-05-for");
+document.getElementById("btn-05-for").addEventListener("click", function () {
+  const mulai = Number(document.getElementById("in-05-mulai").value);
+  const akhir = Number(document.getElementById("in-05-akhir").value);
+  const baris = [];
+
+  if (Number.isNaN(mulai) || Number.isNaN(akhir)) {
+    baris.push("Isi kedua kolom dengan angka.");
+  } else if (mulai > akhir) {
+    baris.push("Angka awal (" + mulai + ") lebih besar dari angka akhir (" + akhir + ").");
+    baris.push("Tidak ada angka yang bisa dicetak.");
+  } else {
+    for (let i = mulai; i <= akhir; i++) {
+      baris.push(String(i));
+    }
+    baris.push("");
+    baris.push("Total baris: " + baris.length);
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis05(outFor, teks);
+});
+
+/* ---------- Demo: tebak angka dengan while ---------- */
+const outTebak = document.getElementByById("keluaran-05-tebak");
+const inTebak = document.getElementById("in-05-tebak");
+const rahasia = 37;
+let percobaan = 0;
+
+document.getElementById("btn-05-tebak").addEventListener("click", function () {
+  const tebakan = Number(inTebak.value);
+  const baris = [];
+
+  percobaan++;
+  baris.push("percobaan ke-" + percobaan + ": tebakan " + tebakan);
+
+  if (Number.isNaN(tebakan)) {
+    baris.push("Masukkan angka.");
+  } else if (tebakan === rahasia) {
+    baris.push("Tepat! Angkanya " + rahasia + ".");
+  } else if (tebakan > rahasia) {
+    baris.push("Terlalu besar.");
+  } else {
+    baris.push("Terlalu kecil.");
+  }
+
+  if (tebakan !== rahasia && percobaan >= 5) {
+    baris.push("Percobaan habis. Angkanya " + rahasia + ".");
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis05(outTebak, teks);
+});
+
+document.getElementById("btn-05-reset").addEventListener("click", function () {
+  percobaan = 0;
+  inTebak.value = 50;
+  const teks = "Permainan diulang. Kamu punya 5 percobaan.";
+  console.log(teks);
+  tulis05(outTebak, teks);
+});
+
+/* ---------- Demo: daftar nama dengan for...of ---------- */
+const outDaftar = document.getElementByById("keluaran-05-daftar");
+document.getElementById("btn-05-daftar").addEventListener("click", function () {
+  const isi = document.getElementById("in-05-daftar").value;
+  const nama = isi.split(",").map(function (n) { return n.trim(); }).filter(function (n) { return n.length > 0; });
+  const baris = [];
+
+  let nomor = 1;
+  for (const satu of nama) {
+    baris.push(nomor + ". " + satu);
+    nomor++;
+  }
+
+  baris.push("");
+  baris.push("Jumlah nama: " + nama.length);
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis05(outDaftar, teks);
+});
+
+/* ---------- Demo: property objek dengan for...in ---------- */
+const outObjek = document.getElementById("keluaran-05-objek");
+document.getElementById("btn-05-objek").addEventListener("click", function () {
+  const siswa = {
+    nama: document.getElementById("in-05-p1").value,
+    kelas: document.getElementById("in-05-p2").value,
+    nilai: Number(document.getElementById("in-05-p3").value)
+  };
+
+  const baris = [];
+  for (const kunci in siswa) {
+    baris.push(kunci + " (" + typeof siswa[kunci] + ") = " + siswa[kunci]);
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis05(outObjek, teks);
+});
+
+/* ---------- Demo: break dan continue ---------- */
+const outCari = document.getElementById("keluaran-05-cari");
+document.getElementById("btn-05-cari").addEventListener("click", function () {
+  const teksMentah = document.getElementById("in-05-deret").value;
+  const ambang = Number(document.getElementById("in-05-ambang").value);
+  const deret = teksMentah.split(",").map(function (n) { return Number(n.trim()); }).filter(function (n) { return !Number.isNaN(n); });
+
+  const baris = [];
+  let ditemukan = null;
+
+  for (const n of deret) {
+    if (n < 0) {
+      baris.push(n + " dilewati (continue)");
+      continue;
+    }
+    if (n > ambang) {
+      baris.push(n + " di atas ambang, pencarian dihentikan (break)");
+      ditemukan = n;
+      break;
+    }
+    baris.push(n + " diperiksa");
+  }
+
+  if (ditemukan === null) {
+    baris.push("Tidak ada angka di atas ambang " + ambang + ".");
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis05(outCari, teks);
+});
+</script>
+
+</body>
+</html>

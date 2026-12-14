@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 17 - IFRAME & EMBED
+  =============================================================================
+
+  PRASYARAT : Materi 16
+  ESTIMASI  : 35 menit
+  FILE      : 02_semantik/17_iframe_embed.html
+
+  PETA BAGIAN:
+    1. iframe: jendela ke dokumen lain
+    2. srcdoc dan sandbox
+    3. Keamanan iframe
+    4. Embed YouTube dan Google Maps
+    5. object dan embed
+    6. Aksesibilitas
+    7. Kesalahan umum
+    +  Latihan
+
+  CATATAN:
+    Demo di halaman ini memakai file lokal dan srcdoc, jadi tetap berjalan
+    tanpa internet. Contoh YouTube/Maps hanya kode, bukan pemutar aktif.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 17 — Iframe &amp; Embed</title>
+  <meta name="description" content="Materi HTML 17: iframe, srcdoc, sandbox, keamanan, embed YouTube dan Google Maps, object, embed, dan aksesibilitas.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 02_semantik · Materi 17</p>
+    <h1>Iframe &amp; Embed</h1>
+    <p class="ringkas">
+      Kadang konten bukan milikmu: video YouTube, peta, atau dokumen PDF.
+      <code>iframe</code> menampilkan halaman lain di dalam halamanmu — dengan
+      konsekuensi keamanan dan aksesibilitas.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: Materi 16</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">iframe dasar</a></li>
+      <li><a href="#bagian-2">srcdoc &amp; sandbox</a></li>
+      <li><a href="#bagian-3">Keamanan</a></li>
+      <li><a href="#bagian-4">YouTube &amp; Maps</a></li>
+      <li><a href="#bagian-5">object &amp; embed</a></li>
+      <li><a href="#bagian-6">Aksesibilitas</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menampilkan halaman lain dengan <code>iframe</code> yang aman.</li>
+      <li>Membatasi iframe dengan <code>sandbox</code>.</li>
+      <li>Menyematkan video dan peta memakai kode resmi.</li>
+      <li>Menjaga iframe tetap bisa diakses dan tidak memperlambat halaman.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> iframe: jendela ke dokumen lain</h2>
+
+    <p>
+      <code>iframe</code> (<em>inline frame</em>) memuat dokumen HTML lain di
+      dalam kotak. Dokumen itu punya <code>head</code>, <code>body</code>, dan
+      konteksnya sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">iframe sederhana</div>
+<pre><code>&lt;iframe
+  src="contoh-layout.html"
+  title="Contoh halaman layout semantik"
+  width="100%"
+  height="320"
+  loading="lazy"&gt;
+  &lt;a href="contoh-layout.html"&gt;Buka halaman contoh&lt;/a&gt;
+&lt;/iframe&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil: halaman contoh dimuat di dalam kotak</p>
+      <iframe src="contoh-layout.html"
+              title="Contoh halaman layout semantik"
+              width="100%" height="320" loading="lazy"
+              style="border:1px solid var(--line);border-radius:8px;background:#fff">
+        <a href="contoh-layout.html">Buka halaman contoh</a>
+      </iframe>
+    </div>
+
+    <table>
+      <caption>Atribut iframe</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>src</code></td><td>URL dokumen yang dimuat.</td></tr>
+        <tr><td><code>title</code></td><td>Nama iframe untuk pembaca layar. Wajib secara praktik.</td></tr>
+        <tr><td><code>width</code>/<code>height</code></td><td>Ukuran kotak; atur juga lewat CSS.</td></tr>
+        <tr><td><code>loading="lazy"</code></td><td>Tunda pemuatan sampai mendekati viewport.</td></tr>
+        <tr><td><code>allow</code></td><td>Izin fitur: kamera, mikrofon, fullscreen.</td></tr>
+        <tr><td><code>sandbox</code></td><td>Membatasi kemampuan dokumen di dalamnya.</td></tr>
+        <tr><td><code>referrerpolicy</code></td><td>Mengatur informasi referrer yang dikirim.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> srcdoc dan sandbox</h2>
+
+    <h3><code>srcdoc</code></h3>
+    <p>
+      <code>srcdoc</code> memuat HTML yang ditulis langsung di atribut,
+      tanpa file terpisah. Berguna untuk demo kecil.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">iframe dengan srcdoc (terisolasi)</p>
+      <iframe title="Demo srcdoc" sandbox
+              style="width:100%;height:140px;border:1px solid var(--line);border-radius:8px;background:#fff"
+              srcdoc='<!DOCTYPE html><html lang="id"><body style="font-family:system-ui,sans-serif;padding:1rem;margin:0"><h3 style="margin:0 0 .4rem;color:#4f46e5">Halo dari iframe</h3><p style="margin:0">Dokumen ini punya konteks sendiri. CSS halaman induk tidak otomatis masuk ke sini.</p></body></html>'></iframe>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk kode srcdoc</div>
+<pre><code>&lt;iframe title="Demo" sandbox
+  srcdoc="&amp;lt;p&amp;gt;Halo dari iframe&amp;lt;/p&amp;gt;"&gt;
+&lt;/iframe&gt;</code></pre>
+    </div>
+
+    <h3><code>sandbox</code></h3>
+    <p>
+      Tanpa nilai, <code>sandbox</code> menerapkan pembatasan maksimal:
+      JavaScript, form, popup, dan akses same-origin diblokir. Kamu bisa
+      mengizinkan sebagian:
+    </p>
+
+    <table>
+      <caption>Nilai sandbox</caption>
+      <thead>
+        <tr><th scope="col">Nilai</th><th scope="col">Mengizinkan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>allow-scripts</code></td><td>JavaScript berjalan.</td></tr>
+        <tr><td><code>allow-forms</code></td><td>Form bisa dikirim.</td></tr>
+        <tr><td><code>allow-popups</code></td><td>Membuka jendela/tab baru.</td></tr>
+        <tr><td><code>allow-same-origin</code></td><td>Dokumen dianggap berasal dari origin yang sama.</td></tr>
+        <tr><td><code>allow-modals</code></td><td>Alert/confirm/prompt.</td></tr>
+        <tr><td><code>allow-presentation</code></td><td>Mode presentasi.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Kombinasi berbahaya</strong>
+      <code>allow-scripts allow-same-origin</code> pada konten yang tidak
+      tepercaya bisa membuat sandbox hampir tidak berguna: skrip bisa
+      melepaskan pembatasan. Jangan asal menambahkan izin sampai iframe
+      berfungsi; pahami dulu apa yang dibutuhkan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Keamanan iframe</h2>
+
+    <ul>
+      <li><strong>Hanya sematkan sumber tepercaya.</strong> Iframe menjalankan
+        kode pihak lain di halamanmu.</li>
+      <li><strong>Gunakan <code>sandbox</code></strong> untuk konten yang tidak
+        kamu kendalikan.</li>
+      <li><strong>Jangan sematkan halaman sensitif</strong> (bank, admin,
+        halaman login) ke situs lain — dan lindungi situsmu dengan header
+        <code>X-Frame-Options</code> atau CSP <code>frame-ancestors</code>
+        agar tidak dibingkai situs jahat (<em>clickjacking</em>).</li>
+      <li><strong>Same-origin</strong>: iframe dari domain lain tidak bisa
+        membaca DOM halaman induk, dan sebaliknya — kecuali diizinkan
+        <code>postMessage</code>.</li>
+      <li><strong>HTTPS</strong>: jangan memuat iframe HTTP di halaman HTTPS;
+        browser memblokir konten campuran.</li>
+      <li><strong><code>referrerpolicy</code></strong> membatasi informasi
+        halaman asal yang dikirim ke tujuan.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">iframe terkunci</div>
+<pre><code>&lt;iframe src="https://contoh-pihak-ketiga.com/widget"
+        title="Widget cuaca"
+        sandbox="allow-scripts"
+        referrerpolicy="no-referrer"
+        loading="lazy"&gt;
+&lt;/iframe&gt;</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Jika iframe kosong</strong>
+      Buka DevTools -> Console. Sering ada pesan “Refused to display ... in a
+      frame” yang berarti situs tujuan melarang dibingkai. Itu keputusan
+      pemilik situs, bukan bug di HTML-mu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Embed YouTube dan Google Maps</h2>
+
+    <h3>YouTube</h3>
+    <p>
+      Gunakan tombol <strong>Share → Embed</strong> di YouTube, lalu salin
+      kodenya. Untuk privasi lebih baik, gunakan domain
+      <code>youtube-nocookie.com</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">embed video</div>
+<pre><code>&lt;iframe width="560" height="315"
+  src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+  title="Judul video yang jelas"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write;
+         encrypted-media; gyroscope; picture-in-picture;
+         web-share"
+  referrerpolicy="strict-origin-when-cross-origin"
+  allowfullscreen&gt;
+&lt;/iframe&gt;</code></pre>
+    </div>
+
+    <ul>
+      <li>Ganti <code>VIDEO_ID</code> dengan ID video, bukan URL lengkap.</li>
+      <li><code>title</code> harus menjelaskan isi video.</li>
+      <li><code>allowfullscreen</code> agar bisa layar penuh.</li>
+      <li>Pertimbangkan <em>privacy-enhanced mode</em> dan kebijakan cookie di
+        wilayahmu.</li>
+      <li>Cara ini membutuhkan internet; tanpa koneksi, iframe hanya kosong.</li>
+    </ul>
+
+    <h3>Google Maps</h3>
+    <p>
+      Buka Google Maps → <strong>Share → Embed a map</strong> → salin
+      <code>iframe</code>. Jangan mengarang URL peta; formatnya panjang dan
+      spesifik.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">peta</div>
+<pre><code>&lt;iframe
+  src="https://www.google.com/maps/embed?pb=KODE_DARI_GOOGLE"
+  title="Lokasi Kopi Nusantara di Bandung"
+  width="600" height="400"
+  style="border:0" loading="lazy"
+  referrerpolicy="no-referrer-when-downgrade"
+  allowfullscreen&gt;
+&lt;/iframe&gt;</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Selalu sediakan alternatif</strong>
+      Di bawah peta/video, beri tautan biasa:
+      <code>&lt;a href="..."&gt;Buka di Google Maps&lt;/a&gt;</code>. Jika
+      iframe diblokir atau pengguna memakai pembaca layar, tautan itu tetap
+      berguna.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> object dan embed</h2>
+
+    <p>
+      Sebelum <code>iframe</code> populer, ada <code>object</code> dan
+      <code>embed</code> untuk PDF, Flash, atau media. Flash sudah mati;
+      untuk PDF, <code>object</code> masih bisa dipakai, tetapi dukungan
+      tampilan berbeda-beda.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">PDF dengan object</div>
+<pre><code>&lt;object data="dokumen.pdf" type="application/pdf"
+        width="600" height="400"&gt;
+  &lt;p&gt;
+    Browser tidak bisa menampilkan PDF.
+    &lt;a href="dokumen.pdf"&gt;Unduh dokumen&lt;/a&gt;.
+  &lt;/p&gt;
+&lt;/object&gt;</code></pre>
+    </div>
+
+    <p>
+      <code>embed</code> adalah elemen void untuk plugin. Penggunaannya
+      jarang dan kurang ramah aksesibilitas. Untuk media, gunakan
+      <code>audio</code>/<code>video</code>; untuk halaman lain, gunakan
+      <code>iframe</code>.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Aksesibilitas</h2>
+
+    <ul>
+      <li><strong><code>title</code> wajib</strong> pada iframe. Pembaca layar
+        mengumumkannya sebagai “frame” beserta judul.</li>
+      <li><strong>Jangan memakai iframe untuk konten utama</strong> yang bisa
+        ditulis langsung. Iframe menyulitkan pencarian, zoom, dan navigasi.</li>
+      <li><strong>Konten di dalam iframe</strong> harus punya bahasa dan
+        heading sendiri yang benar.</li>
+      <li><strong>Jangan membuat jebakan keyboard</strong>; iframe sebaiknya
+        tidak menangkap Tab tanpa jalan keluar.</li>
+      <li><strong>Sediakan tautan alternatif</strong> di luar iframe.</li>
+      <li><strong>Hindari iframe setinggi layar penuh</strong> yang membuat
+        pengguna tersesat; beri batas tinggi dan gulir yang jelas.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Iframe dengan judul dan tautan alternatif</p>
+      <iframe src="contoh-layout.html"
+              title="Pratinjau halaman contoh Kopi Nusantara"
+              width="100%" height="220" loading="lazy"
+              style="border:1px solid var(--line);border-radius:8px;background:#fff">
+        <a href="contoh-layout.html">Buka halaman contoh</a>
+      </iframe>
+      <p style="margin:.5rem 0 0">
+        <a href="contoh-layout.html">Buka halaman contoh di tab penuh &rarr;</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Tanpa <code>title</code></strong> → pembaca layar hanya
+        mengumumkan “frame”.</li>
+      <li><strong><code>frameborder</code>/<code>scrolling</code></strong> →
+        atribut usang; gunakan CSS.</li>
+      <li><strong>Ukuran tetap besar</strong> → merusak layout ponsel; gunakan
+        <code>width="100%"</code> + CSS.</li>
+      <li><strong>Tidak ada <code>loading="lazy"</code></strong> → semua iframe
+        dimuat sekaligus.</li>
+      <li><strong>Sandbox terlalu longgar</strong> → risiko keamanan.</li>
+      <li><strong>Menyematkan seluruh situs orang lain</strong> → melanggar
+        hak cipta dan bisa diblokir.</li>
+      <li><strong>Mengandalkan iframe untuk konten yang perlu diindeks</strong>
+        → mesin pencari mungkin tidak membacanya.</li>
+      <li><strong>HTTP di halaman HTTPS</strong> → diblokir sebagai mixed
+        content.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Sematkan <code>contoh-layout.html</code> dengan tinggi 300 px, judul
+        yang jelas, dan <code>loading="lazy"</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat iframe <code>srcdoc</code> berisi satu paragraf dan satu link.
+        Beri <code>sandbox</code> tanpa izin apa pun.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Cari satu video YouTube, salin kode embed resminya, lalu ganti domain
+        menjadi <code>youtube-nocookie.com</code>. Jelaskan perbedaannya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Sematkan peta lokasi fiktif dari Google Maps. Tambahkan tautan
+        “Buka di Google Maps” di bawahnya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Jelaskan kapan memakai <code>sandbox</code> dengan
+        <code>allow-scripts</code> saja, dan mengapa menambahkan
+        <code>allow-same-origin</code> bisa berbahaya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Kontak” dengan peta, form kontak, dan tautan alternatif.
+        Uji dengan internet dimatikan: apa yang tetap berfungsi?
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="16_aksesibilitas.html">&larr; Materi 16: Aksesibilitas</a>
+    <a href="18_best_practice.html">Materi 18: Best Practice &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 17 · Iframe &amp; Embed · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

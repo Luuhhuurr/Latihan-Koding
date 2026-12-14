@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  PROYEK 19 - HALAMAN PROFIL
+  =============================================================================
+
+  GABUNGAN MATERI : 01-16
+  ESTIMASI        : 2-3 jam
+  FILE            : 03_proyek/19_proyek_profil.html
+
+  BRIEF:
+    Buat halaman profil satu halaman yang berisi:
+      - header dengan nama dan navigasi
+      - hero dengan foto/ilustrasi dan ajakan
+      - tentang saya + fakta singkat
+      - daftar keahlian
+      - tiga kartu proyek
+      - tabel jadwal
+      - form kontak yang valid
+      - footer dengan kontak
+
+  YANG DILATIH:
+    Struktur dokumen, heading, paragraf, format teks, link, gambar,
+    list, tabel, semantic layout, label form, validasi, aksesibilitas,
+    dan CSS seperlunya.
+
+  CATATAN:
+    Ini contoh REFERENSI. Kerjakan versimu sendiri dulu, baru bandingkan.
+    Cari komentar "TODO" untuk tugas pengembangan.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rani Pratama — Web Developer Pemula</title>
+  <meta name="description" content="Halaman profil Rani Pratama: tentang saya, proyek, jadwal, dan kontak. Contoh proyek akhir kurikulum HTML.">
+  <meta name="theme-color" content="#7c2d12">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    /* ---------------------------------------------------------------------
+       Tema halaman profil. CSS ini bagian dari proyek, bukan materi utama.
+       --------------------------------------------------------------------- */
+    :root {
+      --krem: #fdf6ec;
+      --putih: #fffdf8;
+      --kopi: #2b1b12;
+      --kopi-muda: #7c2d12;
+      --aksen: #b45309;
+      --aksen-terang: #f59e0b;
+      --garis: #e7d8c6;
+      --redup: #6b5a4c;
+      --hijau: #166534;
+      --merah: #991b1b;
+      --radius: 16px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--krem);
+      color: var(--kopi);
+      font: 16px/1.7 var(--font);
+    }
+    img { max-width: 100%; height: auto; }
+    a { color: var(--kopi-muda); }
+    a:hover { color: var(--aksen); }
+
+    .wrap {
+      width: min(1080px, calc(100% - 2rem));
+      margin-inline: auto;
+    }
+
+    /* Konten utama memakai lebar yang sama dengan .wrap, tanpa perlu
+       menambah elemen pembungkus di setiap section. */
+    main > .hero,
+    main > .bagian {
+      width: min(1080px, calc(100% - 2rem));
+      margin-inline: auto;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--aksen-terang);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .lewati {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 50;
+      background: var(--kopi);
+      color: #fff;
+      padding: .7rem 1rem;
+      font-weight: 700;
+    }
+    .lewati:focus { left: 0; }
+
+    /* Header ------------------------------------------------------------- */
+    .situs-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 248, .96);
+      border-bottom: 1px solid var(--garis);
+      backdrop-filter: blur(8px);
+    }
+    .header-dalam {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .8rem 0;
+      flex-wrap: wrap;
+    }
+    .merek {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-decoration: none;
+      color: var(--kopi);
+    }
+    .merek span {
+      display: inline-grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 10px;
+      background: var(--kopi-muda);
+      color: #fff;
+      font-size: .9rem;
+    }
+    .nav-utama ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .nav-utama a {
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .94rem;
+      color: var(--redup);
+    }
+    .nav-utama a:hover { color: var(--kopi-muda); }
+
+    /* Hero --------------------------------------------------------------- */
+    main { padding-bottom: 3rem; }
+    main:focus { outline: none; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      padding: 3.2rem 0 2.8rem;
+      scroll-margin-top: 4.5rem;
+    }
+    .eyebrow {
+      margin: 0 0 .4rem;
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--aksen);
+    }
+    .hero h1 {
+      margin: 0 0 .8rem;
+      font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--kopi-muda);
+      border-bottom: 5px solid var(--aksen-terang);
+    }
+    .tagline {
+      margin: 0 0 1.2rem;
+      max-width: 52ch;
+      font-size: 1.06rem;
+      color: var(--redup);
+    }
+    .aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      margin: 0;
+    }
+    .tombol {
+      display: inline-block;
+      padding: .65rem 1.2rem;
+      border-radius: 9px;
+      background: var(--kopi-muda);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      border: 2px solid var(--kopi-muda);
+    }
+    .tombol:hover { background: var(--kopi); color: #fff; }
+    .tombol-garis {
+      background: transparent;
+      color: var(--kopi-muda);
+    }
+    .tombol-garis:hover { background: #fdf0dd; color: var(--kopi); }
+    .foto-profil {
+      margin: 0;
+      justify-self: center;
+    }
+    .foto-profil img {
+      width: min(320px, 100%);
+      border-radius: 28px;
+      border: 6px solid #fff;
+      box-shadow: 0 18px 40px rgba(43, 27, 18, .18);
+      display: block;
+    }
+    .foto-profil figcaption {
+      margin-top: .6rem;
+      text-align: center;
+      font-size: .85rem;
+      color: var(--redup);
+    }
+
+    /* Bagian umum -------------------------------------------------------- */
+    .bagian {
+      padding: 2.5rem 0;
+      border-top: 1px solid var(--garis);
+      scroll-margin-top: 4.5rem;
+    }
+    .judul-bagian {
+      margin: 0 0 .4rem;
+      font-size: 1.7rem;
+      letter-spacing: -.02em;
+    }
+    .sub-bagian {
+      margin: 0 0 1.4rem;
+      color: var(--redup);
+    }
+    .dua-kolom {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .kartu {
+      background: var(--putih);
+      border: 1px solid var(--garis);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+    }
+    .kartu h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+    .kartu p { margin: 0; color: var(--redup); font-size: .95rem; }
+
+    .fakta {
+      margin: 0;
+    }
+    .fakta dt {
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--aksen);
+      margin-top: .8rem;
+    }
+    .fakta dt:first-child { margin-top: 0; }
+    .fakta dd { margin: .1rem 0 0; }
+
+    .keahlian {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: .6rem 1.4rem;
+    }
+    .keahlian li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .45rem 0;
+      border-bottom: 1px dashed var(--garis);
+    }
+    .keahlian span { font-weight: 600; font-size: .95rem; white-space: nowrap; }
+    .keahlian meter { width: 90px; height: .8rem; }
+
+    /* Proyek ------------------------------------------------------------- */
+    .grid-proyek {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+    .proyek {
+      display: flex;
+      flex-direction: column;
+      background: var(--putih);
+      border: 1px solid var(--garis);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .proyek:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(43, 27, 18, .12);
+    }
+    .proyek img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #f5e7d4;
+    }
+    .proyek-isi {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      padding: 1rem 1.1rem 1.2rem;
+      flex: 1;
+    }
+    .proyek-isi h3 { margin: 0; font-size: 1.1rem; }
+    .proyek-isi p { margin: 0; font-size: .92rem; color: var(--redup); }
+    .tag {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .tag li {
+      background: #fdf0dd;
+      color: var(--kopi-muda);
+      border: 1px solid #f3d9b7;
+      border-radius: 999px;
+      padding: .05rem .55rem;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .proyek-isi a {
+      margin-top: auto;
+      padding-top: .4rem;
+      font-weight: 700;
+      font-size: .92rem;
+      text-decoration: none;
+    }
+    .proyek-isi a:hover { text-decoration: underline; }
+
+    /* Tabel -------------------------------------------------------------- */
+    .tabel-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .95rem;
+      min-width: 520px;
+    }
+    caption {
+      text-align: left;
+      padding-bottom: .6rem;
+      font-weight: 700;
+      color: var(--redup);
+    }
+    th, td {
+      border: 1px solid var(--garis);
+      padding: .6rem .75rem;
+      text-align: left;
+    }
+    thead th { background: #f6e8d6; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+    tbody tr:nth-child(even) { background: #fffaf2; }
+    tfoot td { background: #f6e8d6; font-weight: 700; }
+
+    /* Form --------------------------------------------------------------- */
+    .form-kontak {
+      display: grid;
+      gap: 1rem;
+      max-width: 640px;
+    }
+    .form-baris {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: .3rem; }
+    .field label { font-weight: 700; font-size: .92rem; }
+    .field input,
+    .field select,
+    .field textarea {
+      font: inherit;
+      width: 100%;
+      padding: .55rem .7rem;
+      border: 1px solid #d8c6b2;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--kopi);
+    }
+    .field textarea { resize: vertical; min-height: 7rem; }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--aksen);
+      outline: 3px solid #fde68a;
+      outline-offset: 1px;
+    }
+    .field small { color: var(--redup); font-size: .82rem; }
+    .cek {
+      display: flex;
+      gap: .55rem;
+      align-items: flex-start;
+      font-size: .92rem;
+    }
+    .cek input { margin-top: .3rem; }
+    .form-kontak button {
+      justify-self: start;
+      font: inherit;
+      font-weight: 700;
+      padding: .65rem 1.4rem;
+      border: 0;
+      border-radius: 9px;
+      background: var(--kopi-muda);
+      color: #fff;
+      cursor: pointer;
+    }
+    .form-kontak button:hover { background: var(--kopi); }
+    .catatan-form {
+      margin: 0;
+      font-size: .85rem;
+      color: var(--redup);
+    }
+
+    /* Footer ------------------------------------------------------------- */
+    .situs-footer {
+      background: var(--kopi);
+      color: #e7d8c6;
+      padding: 2rem 0;
+      font-size: .9rem;
+    }
+    .footer-dalam {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .situs-footer a { color: #fbbf24; }
+    .situs-footer address { font-style: normal; }
+    .situs-footer ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+    }
+    .situs-footer h2 {
+      margin: 0 0 .4rem;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #fbbf24;
+    }
+
+    /* Brief proyek ------------------------------------------------------- */
+    .brief {
+      margin: 1.2rem 0 0;
+      background: #fff7e8;
+      border: 1px solid #f0d9b5;
+      border-radius: 12px;
+      padding: .7rem 1rem;
+      font-size: .92rem;
+    }
+    .brief summary { cursor: pointer; font-weight: 700; color: var(--kopi-muda); }
+    .brief ul { margin: .6rem 0 0; padding-left: 1.2rem; }
+
+    /* Responsif ---------------------------------------------------------- */
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding-top: 2rem; }
+      .foto-profil { order: -1; }
+      .foto-profil img { width: 200px; }
+      .dua-kolom { grid-template-columns: 1fr; }
+      .form-baris { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<a class="lewati" href="#utama">Lewati ke konten utama</a>
+
+<header class="situs-header">
+  <div class="wrap header-dalam">
+    <a class="merek" href="#atas">
+      <span>RP</span> Rani Pratama
+    </a>
+    <nav class="nav-utama" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#proyek">Proyek</a></li>
+        <li><a href="#jadwal">Jadwal</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="utama" tabindex="-1">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="atas" aria-labelledby="judul-hero">
+    <div>
+      <p class="eyebrow">Halo, saya</p>
+      <h1 id="judul-hero">Rani <em>Pratama</em></h1>
+      <p class="tagline">
+        Pemula yang serius belajar web. Saya suka membuat halaman yang rapi,
+        mudah dibaca, dan bisa dipakai semua orang — dimulai dari HTML yang
+        benar.
+      </p>
+      <p class="aksi">
+        <a class="tombol" href="#proyek">Lihat proyek</a>
+        <a class="tombol tombol-garis" href="#kontak">Hubungi saya</a>
+      </p>
+
+      <details class="brief">
+        <summary>Brief proyek &amp; checklist (buka sebelum menyalin)</summary>
+        <p style="margin:.5rem 0 0">
+          Kerjakan versimu sendiri lebih dulu. Halaman ini adalah referensi,
+          bukan templat untuk disalin mentah.
+        </p>
+        <ul>
+          <li>Struktur dokumen lengkap: doctype, lang, charset, viewport, title, description.</li>
+          <li>Satu <code>h1</code>, heading berurutan, ada <code>main</code>.</li>
+          <li>Minimal tiga gambar dengan <code>alt</code> yang tepat.</li>
+          <li>Navigasi memakai <code>nav</code> + <code>ul</code>.</li>
+          <li>Tabel dengan <code>caption</code>, <code>thead</code>, dan <code>scope</code>.</li>
+          <li>Form dengan label, validasi, dan tombol bertipe jelas.</li>
+          <li>Bisa dinavigasi dengan <kbd>Tab</kbd>; fokus terlihat.</li>
+          <li>Tidak ada gulir horizontal di lebar 360 px.</li>
+        </ul>
+      </details>
+    </div>
+
+    <figure class="foto-profil">
+      <img src="../assets/foto-profil.svg"
+           alt="Ilustrasi avatar Rani Pratama memakai kacamata"
+           width="320" height="320">
+      <figcaption>Ilustrasi, bukan foto asli.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== TENTANG ===================== -->
+  <section class="bagian" id="tentang" aria-labelledby="judul-tentang">
+    <h2 class="judul-bagian" id="judul-tentang">Tentang saya</h2>
+    <p class="sub-bagian">Belajar sambil membangun, bukan menonton tutorial saja.</p>
+
+    <div class="dua-kolom">
+      <div>
+        <p>
+          Saya mulai belajar web karena ingin membuat arsip resep keluarga
+          yang bisa diakses dari mana saja. Dari situ saya sadar bahwa halaman
+          yang “jalan” belum tentu halaman yang baik: ada struktur, akses,
+          dan kejelasan yang perlu dipelajari.
+        </p>
+        <p>
+          Saat ini saya fokus pada HTML semantik dan aksesibilitas. Proyek
+          berikutnya adalah menambahkan CSS yang lebih rapi, lalu JavaScript
+          untuk interaksi ringan.
+        </p>
+        <p style="margin-bottom:0">
+          Di luar coding, saya suka menyeduh kopi manual brew dan mencatat
+          rasio yang berhasil.
+        </p>
+
+        <!-- TODO 1: ganti paragraf di atas dengan ceritamu sendiri. -->
+
+        <h3 style="margin:1.4rem 0 .2rem">Keahlian</h3>
+        <ul class="keahlian">
+          <li><span>HTML semantik</span> <meter value="85" min="0" max="100">85%</meter></li>
+          <li><span>Aksesibilitas</span> <meter value="70" min="0" max="100">70%</meter></li>
+          <li><span>CSS dasar</span> <meter value="60" min="0" max="100">60%</meter></li>
+          <li><span>Git dasar</span> <meter value="45" min="0" max="100">45%</meter></li>
+        </ul>
+      </div>
+
+      <aside class="kartu" aria-labelledby="judul-fakta">
+        <h3 id="judul-fakta">Fakta singkat</h3>
+        <dl class="fakta">
+          <dt>Domisili</dt>
+          <dd>Bandung, Indonesia</dd>
+          <dt>Fokus</dt>
+          <dd>HTML, aksesibilitas, CSS dasar</dd>
+          <dt>Sedang belajar</dt>
+          <dd><time datetime="2026-11">November 2026</time>: proyek website 3 halaman</dd>
+          <dt>Status</dt>
+          <dd>Terbuka untuk proyek kecil</dd>
+        </dl>
+        <p style="margin:1rem 0 0;font-size:.85rem;color:var(--redup)">
+          <strong>Catatan:</strong> ini data fiktif untuk latihan.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== PROYEK ===================== -->
+  <section class="bagian" id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="judul-bagian" id="judul-proyek">Proyek</h2>
+    <p class="sub-bagian">Tiga latihan yang menggabungkan struktur, data, dan media.</p>
+
+    <div class="grid-proyek">
+
+      <article class="proyek">
+        <img src="../assets/produk-kopi.svg"
+             alt="Ilustrasi cangkir kopi untuk proyek katalog"
+             width="400" height="300" loading="lazy">
+        <div class="proyek-isi">
+          <h3>Katalog Kopi</h3>
+          <p>Halaman daftar produk dengan tabel harga dan filter sederhana.</p>
+          <ul class="tag">
+            <li>Tabel</li>
+            <li>Form</li>
+            <li>Responsif</li>
+          </ul>
+          <a href="20_proyek_data_form.html">Lihat contoh proyek &rarr;</a>
+        </div>
+      </article>
+
+      <article class="proyek">
+        <img src="../assets/produk-buku.svg"
+             alt="Ilustrasi buku untuk proyek halaman artikel"
+             width="400" height="300" loading="lazy">
+        <div class="proyek-isi">
+          <h3>Halaman Artikel</h3>
+          <p>Artikel dengan heading rapi, kutipan, gambar, dan sidebar.</p>
+          <ul class="tag">
+            <li>Semantik</li>
+            <li>Artikel</li>
+            <li>Tipografi</li>
+          </ul>
+          <a href="../02_semantik/contoh-layout.html">Lihat contoh halaman &rarr;</a>
+        </div>
+      </article>
+
+      <article class="proyek">
+        <img src="../assets/produk-headphone.svg"
+             alt="Ilustrasi headphone untuk proyek halaman media"
+             width="400" height="300" loading="lazy">
+        <div class="proyek-isi">
+          <h3>Galeri Media</h3>
+          <p>Halaman audio dan video dengan poster, caption, dan kontrol.</p>
+          <ul class="tag">
+            <li>Audio</li>
+            <li>Video</li>
+            <li>Subtitle</li>
+          </ul>
+          <a href="../01_dasar/11_audio_video.html">Lihat contoh media &rarr;</a>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- TODO 2: tambahkan satu kartu proyek dengan gambar dan link sendiri. -->
+  </section>
+
+  <!-- ===================== JADWAL ===================== -->
+  <section class="bagian" id="jadwal" aria-labelledby="judul-jadwal">
+    <h2 class="judul-bagian" id="judul-jadwal">Jadwal belajar</h2>
+    <p class="sub-bagian">Waktu yang saya sisihkan setiap minggu.</p>
+
+    <div class="tabel-wrap">
+      <table>
+        <caption>Jadwal belajar dan mentoring (contoh)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hari</th>
+            <th scope="col">Jam</th>
+            <th scope="col">Kegiatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Senin</th>
+            <td>19.00–21.00</td>
+            <td>Belajar HTML &amp; latihan</td>
+          </tr>
+          <tr>
+            <th scope="row">Rabu</th>
+            <td>19.00–20.30</td>
+            <td>Review kode dan aksesibilitas</td>
+          </tr>
+          <tr>
+            <th scope="row">Sabtu</th>
+            <td>09.00–12.00</td>
+            <td>Proyek kecil / mentoring</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Total per minggu</td>
+            <td>± 7 jam</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- TODO 3: tambah satu baris jadwal dan perbarui total di tfoot. -->
+  </section>
+
+  <!-- ===================== KONTAK ===================== -->
+  <section class="bagian" id="kontak" aria-labelledby="judul-kontak">
+    <h2 class="judul-bagian" id="judul-kontak">Kontak</h2>
+    <p class="sub-bagian">Punya pertanyaan atau mau bekerja sama? Kirim pesan.</p>
+
+    <form class="form-kontak" action="#kontak" method="get">
+      <div class="form-baris">
+        <div class="field">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" name="nama" autocomplete="name"
+                 placeholder="Nama lengkap" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email"
+                 placeholder="nama@contoh.id" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="topik">Topik</label>
+        <select id="topik" name="topik" required>
+          <option value="">-- Pilih topik --</option>
+          <option value="proyek">Tawaran proyek</option>
+          <option value="kolaborasi">Kolaborasi belajar</option>
+          <option value="lain">Lainnya</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pesan">Pesan</label>
+        <textarea id="pesan" name="pesan" rows="5" minlength="20"
+                  maxlength="800" required
+                  aria-describedby="bantuan-pesan"
+                  placeholder="Tulis pesanmu di sini..."></textarea>
+        <small id="bantuan-pesan">Minimal 20 karakter, maksimal 800.</small>
+      </div>
+
+      <label class="cek">
+        <input type="checkbox" name="setuju" value="ya" required>
+        <span>Saya setuju dihubungi melalui email yang saya tulis.</span>
+      </label>
+
+      <button type="submit">Kirim pesan</button>
+      <p class="catatan-form">
+        Form demo tidak mengirim data ke server. Setelah submit, parameter
+        muncul di URL — bukti bahwa method GET bekerja.
+      </p>
+    </form>
+
+    <!-- TODO 4: tambahkan field nomor telepon dengan type="tel" dan pattern. -->
+  </section>
+
+</main>
+
+<footer class="situs-footer">
+  <div class="wrap footer-dalam">
+    <div>
+      <h2>Kontak</h2>
+      <address>
+        Rani Pratama<br>
+        Bandung, Indonesia<br>
+        <a href="mailto:rani@contoh.id">rani@contoh.id</a>
+      </address>
+    </div>
+    <div>
+      <h2>Navigasi</h2>
+      <ul>
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#proyek">Proyek</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+        <li><a href="../index.html">Daftar materi</a></li>
+      </ul>
+    </div>
+    <p style="margin:0;align-self:flex-end">
+      &copy; <time datetime="2026">2026</time> Rani Pratama. Contoh proyek latihan.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

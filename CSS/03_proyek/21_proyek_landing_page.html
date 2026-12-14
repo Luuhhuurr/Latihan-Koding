@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 21 - PROYEK 1: LANDING PAGE PRODUK
+  =============================================================================
+
+  PRASYARAT : materi 11 (flexbox), 12 (grid), 13 (responsive), 17 (transisi)
+  ESTIMASI  : 90 menit
+  FILE      : 03_proyek/21_proyek_landing_page.html
+
+  PETA BAGIAN:
+    1. Brief dan requirement proyek
+    2. Wireframe kasar (sebelum ada CSS)
+    3. Hasil akhir: landing page yang jalan
+    4. Struktur HTML proyek
+    5. CSS lengkap proyek
+    6. Penjelasan CSS: property dan alasan nilainya
+    +  Latihan
+
+  CATATAN:
+    Semua kelas CSS proyek memakai awalan sendiri (.landing, .kartu-produk,
+    .site-header) supaya tidak menabrak kelas halaman materi seperti
+    .kartu atau .grid-2.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 21 — Proyek 1: Landing Page Produk</title>
+  <meta name="description" content="Materi CSS 03_proyek: membangun landing page satu produk dari nol, lengkap dengan brief, wireframe, HTML/CSS jadi, dan penjelasan setiap pilihan CSS.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+
+  <!-- --- proyek 21: landing page CatatanKu --- -->
+  <style>
+    /* =======================================================================
+       PROYEK 21 - CSS LANDING PAGE "CatatanKu"
+       ---------------------------------------------------------------------------
+       Semua selector diawali .landing supaya CSS proyek ini tidak memengaruhi
+       halaman materi ini, dan tidak menabrak kelas dari materi.css
+       (.kartu, .grid-2, .demo, .catatan, dan sejenisnya).
+
+       Urutan file:
+         1. Token warna dan reset lokal
+         2. Tombol dan link
+         3. Header + navigasi
+         4. Hero
+         5. Kartu fitur
+         6. Langkah
+         7. Harga
+         8. CTA penutup
+         9. Footer
+        10. Media query
+       ======================================================================= */
+
+    .landing {
+      --l-ink: #111827;
+      --l-muted: #5b6478;
+      --l-line: #e4e7f0;
+      --l-bg: #f6f7fb;
+      --l-card: #ffffff;
+      --l-brand: #4f46e5;
+      --l-brand-dark: #3730a3;
+      --l-accent: #0e7490;
+      --l-radius: 16px;
+
+      margin: 1rem 0;
+      border: 1px solid var(--l-line);
+      border-radius: 18px;
+      background: var(--l-bg);
+      color: var(--l-ink);
+      font-size: .95rem;
+      line-height: 1.65;
+    }
+
+    .landing *,
+    .landing *::before,
+    .landing *::after { box-sizing: border-box; }
+
+    .landing h2,
+    .landing h3 {
+      margin: 0 0 .5rem;
+      line-height: 1.2;
+      letter-spacing: -.015em;
+    }
+
+    .landing p { margin: 0 0 .8rem; }
+    .landing p:last-child { margin-bottom: 0; }
+
+    .landing ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .landing a {
+      color: var(--l-brand);
+      text-decoration: none;
+    }
+
+    .landing a:hover { color: var(--l-brand-dark); }
+
+    .landing img { max-width: 100%; display: block; }
+
+    /* 2. Tombol dan link ---------------------------------------------------- */
+    .landing .tombol-utama,
+    .landing .tombol-hantu {
+      display: inline-block;
+      padding: .7rem 1.35rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--l-brand);
+      font-weight: 700;
+      font-size: .92rem;
+      transition: transform .15s ease, background .15s ease, color .15s ease;
+    }
+
+    .landing .tombol-utama {
+      background: var(--l-brand);
+      color: #fff;
+    }
+
+    .landing .tombol-utama:hover {
+      background: var(--l-brand-dark);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .landing .tombol-hantu {
+      background: transparent;
+      color: var(--l-brand);
+    }
+
+    .landing .tombol-hantu:hover {
+      background: var(--l-brand);
+      color: #fff;
+    }
+
+    /* 3. Header + navigasi -------------------------------------------------- */
+    .landing .site-header {
+      background: var(--l-card);
+      border-bottom: 1px solid var(--l-line);
+    }
+
+    .landing .site-header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem 1rem;
+      padding: .85rem 1.4rem;
+    }
+
+    .landing .site-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--l-ink);
+    }
+
+    .landing .site-brand span {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--l-brand);
+      color: #fff;
+      font-size: .9rem;
+    }
+
+    .landing .site-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .2rem;
+    }
+
+    .landing .site-nav a {
+      display: inline-block;
+      padding: .35rem .7rem;
+      border-radius: 999px;
+      color: var(--l-muted);
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    .landing .site-nav a:hover {
+      background: #eef0ff;
+      color: var(--l-brand);
+    }
+
+    /* 4. Hero --------------------------------------------------------------- */
+    .landing .hero {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 2rem;
+      align-items: center;
+      padding: 2.6rem 1.4rem 2.4rem;
+    }
+
+    .landing .hero-label {
+      margin: 0 0 .4rem;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--l-accent);
+    }
+
+    .landing .hero-judul {
+      margin: 0 0 .7rem;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+    }
+
+    .landing .hero-sub {
+      max-width: 46ch;
+      color: var(--l-muted);
+    }
+
+    .landing .hero-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin: 1.1rem 0 1.3rem;
+    }
+
+    .landing .hero-poin {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .8rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--l-line);
+    }
+
+    .landing .hero-poin strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--l-brand);
+    }
+
+    .landing .hero-poin span {
+      font-size: .78rem;
+      color: var(--l-muted);
+    }
+
+    /* Mockup aplikasi di sisi kanan hero */
+    .landing .hero-mockup {
+      background: var(--l-card);
+      border: 1px solid var(--l-line);
+      border-radius: var(--l-radius);
+      box-shadow: 0 18px 40px rgba(17, 24, 39, .09);
+      overflow: hidden;
+    }
+
+    .landing .mockup-bar {
+      display: flex;
+      gap: .35rem;
+      padding: .55rem .8rem;
+      border-bottom: 1px solid var(--l-line);
+      background: #fafbff;
+    }
+
+    .landing .mockup-bar i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d7dbe8;
+    }
+
+    .landing .mockup-body { padding: .9rem; }
+
+    .landing .mockup-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      padding: .6rem 0;
+      border-bottom: 1px dashed var(--l-line);
+    }
+
+    .landing .mockup-item:last-child { border-bottom: 0; }
+
+    .landing .mockup-item i {
+      flex: 0 0 auto;
+      width: 12px;
+      height: 12px;
+      margin-top: .25rem;
+      border-radius: 4px;
+      background: var(--l-brand);
+      opacity: .25;
+    }
+
+    .landing .mockup-item b {
+      display: block;
+      font-size: .86rem;
+    }
+
+    .landing .mockup-item small {
+      color: var(--l-muted);
+      font-size: .76rem;
+    }
+
+    /* 5. Kartu fitur -------------------------------------------------------- */
+    .landing .bagian-fitur {
+      padding: 2.2rem 1.4rem;
+      background: var(--l-card);
+      border-top: 1px solid var(--l-line);
+      border-bottom: 1px solid var(--l-line);
+    }
+
+    .landing .bagian-judul {
+      max-width: 54ch;
+      margin-bottom: 1.4rem;
+    }
+
+    .landing .bagian-judul h2 {
+      margin: 0 0 .4rem;
+      font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+    }
+
+    .landing .bagian-judul p {
+      margin: 0;
+      color: var(--l-muted);
+    }
+
+    .landing .grid-produk {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .landing .kartu-produk {
+      padding: 1.1rem 1.15rem;
+      background: var(--l-bg);
+      border: 1px solid var(--l-line);
+      border-radius: var(--l-radius);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .landing .kartu-produk:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(17, 24, 39, .08);
+    }
+
+    .landing .kartu-produk .ikon {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: .6rem;
+      border-radius: 11px;
+      background: #eef0ff;
+      font-size: 1.1rem;
+    }
+
+    .landing .kartu-produk h3 {
+      margin: 0 0 .3rem;
+      font-size: 1.02rem;
+    }
+
+    .landing .kartu-produk p {
+      margin: 0;
+      font-size: .88rem;
+      color: var(--l-muted);
+    }
+
+    /* 6. Langkah ------------------------------------------------------------ */
+    .landing .bagian-langkah { padding: 2.2rem 1.4rem; }
+
+    .landing .grid-langkah {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      counter-reset: langkah;
+    }
+
+    .landing .grid-langkah li {
+      position: relative;
+      padding: 1rem 1rem 1rem 2.9rem;
+      background: var(--l-card);
+      border: 1px solid var(--l-line);
+      border-radius: 12px;
+    }
+
+    .landing .grid-langkah li::before {
+      counter-increment: langkah;
+      content: counter(langkah);
+      position: absolute;
+      left: .9rem;
+      top: 1rem;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--l-brand);
+      color: #fff;
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .landing .grid-langkah b {
+      display: block;
+      margin-bottom: .2rem;
+      font-size: .98rem;
+    }
+
+    .landing .grid-langkah p {
+      margin: 0;
+      font-size: .86rem;
+      color: var(--l-muted);
+    }
+
+    /* 7. Harga -------------------------------------------------------------- */
+    .landing .bagian-harga {
+      padding: 2.2rem 1.4rem;
+      background: var(--l-card);
+      border-top: 1px solid var(--l-line);
+    }
+
+    .landing .grid-harga {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .landing .kartu-harga {
+      display: flex;
+      flex-direction: column;
+      padding: 1.2rem;
+      background: var(--l-bg);
+      border: 1px solid var(--l-line);
+      border-radius: var(--l-radius);
+      text-align: center;
+    }
+
+    .landing .kartu-harga.populer {
+      border-color: var(--l-brand);
+      box-shadow: 0 16px 34px rgba(79, 70, 229, .18);
+    }
+
+    .landing .kartu-harga .nama {
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .landing .kartu-harga .harga {
+      margin: .3rem 0 .8rem;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .landing .kartu-harga .harga small {
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--l-muted);
+    }
+
+    .landing .kartu-harga ul {
+      margin-bottom: 1rem;
+      font-size: .86rem;
+      color: var(--l-muted);
+      text-align: left;
+    }
+
+    .landing .kartu-harga li {
+      padding: .2rem 0;
+    }
+
+    .landing .kartu-harga .tombol-utama,
+    .landing .kartu-harga .tombol-hantu {
+      margin-top: auto;
+      text-align: center;
+    }
+
+    /* 8. CTA penutup -------------------------------------------------------- */
+    .landing .cta-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.6rem 1.4rem;
+      padding: 1.4rem 1.5rem;
+      background: #eef0ff;
+      border: 1px solid #d5d8ff;
+      border-radius: var(--l-radius);
+    }
+
+    .landing .cta-band h2 {
+      margin: 0 0 .2rem;
+      font-size: 1.25rem;
+    }
+
+    .landing .cta-band p {
+      margin: 0;
+      color: var(--l-muted);
+      font-size: .9rem;
+    }
+
+    /* 9. Footer ------------------------------------------------------------- */
+    .landing .site-footer {
+      padding: 1.4rem;
+      border-top: 1px solid var(--l-line);
+      background: var(--l-card);
+      font-size: .82rem;
+      color: var(--l-muted);
+      text-align: center;
+    }
+
+    .landing .site-footer a { color: var(--l-brand); }
+
+    /* 10. Media query ------------------------------------------------------- */
+    @media (max-width: 720px) {
+      .landing .hero { grid-template-columns: 1fr; }
+      .landing .hero-poin { grid-template-columns: 1fr; }
+      .landing .cta-band { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .landing .tombol-utama,
+      .landing .tombol-hantu,
+      .landing .kartu-produk { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 03_proyek · Materi 21</p>
+    <h1>Proyek 1: Landing Page Produk</h1>
+    <p class="ringkas">
+      Landing page adalah halaman yang harus menjual satu hal dalam satu
+      layar penuh. Di sini kita merakit satu halaman utuh dari brief,
+      wireframe, HTML semantik, sampai CSS responsif yang benar-benar jalan.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 90 menit</li>
+      <li>Prasyarat: materi 11–13, 17</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Brief dan requirement</a></li>
+      <li><a href="#bagian-2">Wireframe kasar</a></li>
+      <li><a href="#bagian-3">Hasil akhir yang jalan</a></li>
+      <li><a href="#bagian-4">Struktur HTML proyek</a></li>
+      <li><a href="#bagian-5">CSS lengkap proyek</a></li>
+      <li><a href="#bagian-6">Penjelasan CSS</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menyusun brief proyek: satu produk, satu audiens, satu aksi utama.</li>
+      <li>Menerjemahkan wireframe kasar menjadi struktur HTML semantik.</li>
+      <li>Memakai CSS Grid dan Flexbox untuk menyusun layout landing page.</li>
+      <li>Menjelaskan alasan di balik nilai setiap property CSS yang dipakai.</li>
+      <li>Menyusun breakpoint agar landing page tetap rapi di layar sempit.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Brief dan requirement proyek</h2>
+
+    <p>
+      Sebelum membuka editor, tulis dulu brief. Tanpa brief, CSS hanya
+      jadi kumpulan gaya yang \"kelihatan bagus\" tanpa alasan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">brief-catatan-ku.md</div>
+<pre><code>PRODUK   : CatatanKu - aplikasi catatan cepat untuk satu orang
+AUDIENS  : pelajar dan pekerja yang banyak ide tapi malas mengatur
+MISI     : visitor langsung paham apa produk ini, lalu klik "Mulai gratis"
+
+BLOK HALAMAN (urutan dari atas):
+  1. Header + navigasi (4 menu, 1 tombol CTA)
+  2. Hero   : 1 judul, 1 subjudul, 2 tombol, 3 angka, mockup aplikasi
+  3. Fitur  : 3 kartu
+  4. Langkah: 3 langkah pemakaian
+  5. Harga  : 3 paket (1 paket ditandai "populer")
+  6. CTA    : ajakan menutup
+  7. Footer : 1 baris
+
+SYARAT TEKNIS:
+  - HTML semantik: header, nav, main, section, article, footer
+  - CSS murni, tanpa framework dan tanpa JavaScript
+  - 1 file HTML + 1 file CSS
+  - Rapi di lebar 360px sampai 1200px
+  - Semua warna dan ukuran berulang memakai custom property</code></pre>
+    </div>
+
+    <table>
+      <caption>Requirement yang bisa diuji</caption>
+      <thead>
+        <tr>
+          <th scope="col">Requirement</th>
+          <th scope="col">Cara mengujinya</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Terdapat satu tombol aksi utama</td>
+          <td>Mencari kata "Mulai gratis"; harus ada tepat satu.</td>
+        </tr>
+        <tr>
+          <td>Tidak ada elemen yang meluber keluar layar</td>
+          <td>Perkecil jendela ke 360px, tidak muncul scroll horizontal.</td>
+        </tr>
+        <tr>
+          <td>Semua warna berasal dari token</td>
+          <td>Mencari hex warna langsung di luar blok <code>:root</code>.</td>
+        </tr>
+        <tr>
+          <td>Struktur tetap terbaca tanpa CSS</td>
+          <td>Matikan CSS di DevTools, urutan blok masih logis.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Kenapa brief ditulis dulu</strong>
+      Brief memaksa kita memutuskan <em>apa yang paling penting</em>. Tanpa
+      keputusan itu, landing page berubah jadi daftar panjang fitur yang
+      tidak fokus dan tidak ada yang mengklik.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Wireframe kasar</h2>
+
+    <p>
+      Wireframe adalah gambar kasar pakai teks. Tujuannya bukan cantik,
+      tapi menyepakati <strong>urutan dan letak blok</strong> sebelum
+      menulis CSS.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">wireframe-landing.txt</div>
+<pre><code>+--------------------------------------------------------------+
+| [Logo] CatatanKu          Fitur  Harga  Mulai   [Coba gratis]|
++--------------------------------------------------------------+
+|                                                           |
+|  [label kecil]                                            |
+|  Semua ide kamu,                                          |
+|  dalam satu tempat.        +---------------------------+ |
+|                             | . o .  windows aplikasi   | |
+|  Catatan cepat, tag otomatis| - Rapat jam 9             | |
+|  dan cari dalam satu detik.| - Ide produk baru         | |
+|                             | - Bacaan sore             | |
+|  [Mulai gratis] [Lihat fitur]  +---------------------------+ |
+|                                                           |
+|  10 rb    3 dtk    4.9/5                                    |
++--------------------------------------------------------------+
+|                  FITUR                    (latar berbeda)  |
+|  [kartu 1]      [kartu 2]      [kartu 3]                   |
++--------------------------------------------------------------+
+|  [kartu langkah 1] [kartu langkah 2] [kartu langkah 3]      |
++--------------------------------------------------------------+
+|  HARGA  (3 paket, tengah diberi garis brand)                |
+|  [Gratis]        [Pro, SOROTAN]      [Tim]                  |
++--------------------------------------------------------------+
+|  [Ajakan menutup + tombol]                                 |
++--------------------------------------------------------------+
+|                  Footer satu baris                          |
++--------------------------------------------------------------+</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Aturan praktis</strong>
+      Kalau dua elemen terasa sama penting, itu tanda bloknya belum
+      dipotong. Landing page yang baik biasanya punya satu blok yang paling
+      besar dan paling terang — di sini <strong>hero</strong>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Hasil akhir: landing page yang jalan</h2>
+
+    <p>
+      Ini hasil akhir proyek. Buka file ini di browser, lalu perkecil
+      jendelanya sampai sekitar 700px untuk melihat layout berubah.
+    </p>
+
+    <p class="demo-label">Hasil render asli — landing page CatatanKu</p>
+
+    <div class="landing">
+      <header class="site-header">
+        <div class="site-header-inner">
+          <a class="site-brand" href="#"><span>&#9998;</span> CatatanKu</a>
+          <nav class="site-nav" aria-label="Navigasi produk">
+            <ul>
+              <li><a href="#fitur">Fitur</a></li>
+              <li><a href="#harga">Harga</a></li>
+              <li><a href="#mulai">Cara kerja</a></li>
+            </ul>
+          </nav>
+          <a class="tombol-utama" href="#mulai">Coba gratis</a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="hero-label">Catatan cepat, tanpa ribet</p>
+          <h2 class="hero-judul">Semua ide kamu, dalam satu tempat.</h2>
+          <p class="hero-sub">
+            CatatanKu menangkap ide yang muncul di tengah jalan, otomatis
+            memberi tag, dan kamu bisa mencarinya dalam hitungan detik.
+          </p>
+          <p class="hero-aksi">
+            <a class="tombol-utama" href="#mulai">Mulai gratis</a>
+            <a class="tombol-hantu" href="#fitur">Lihat fitur</a>
+          </p>
+          <ul class="hero-poin">
+            <li><strong>10 rb</strong><span>pengguna aktif</span></li>
+            <li><strong>3 dtk</strong><span>rata-rata mencari catatan</span></li>
+            <li><strong>4.9/5</strong><span>penilaian pengguna</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-mockup">
+          <div class="mockup-bar"><i></i><i></i><i></i></div>
+          <div class="mockup-body">
+            <div class="mockup-item">
+              <i></i>
+              <div><b>Rapat dengan tim produk</b><small>09:00 &middot; tag: kerja</small></div>
+            </div>
+            <div class="mockup-item">
+              <i></i>
+              <div><b>Ide fitur onboarding</b><small>Kemarin &middot; tag: ide</small></div>
+            </div>
+            <div class="mockup-item">
+              <i></i>
+              <div><b>Bacaan sore: basket case</b><small>Senin &middot; tag: bacaan</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bagian-fitur" id="fitur">
+        <div class="bagian-judul">
+          <h2>Tiga yang paling sering dipakai</h2>
+          <p>Fitur tidak banyak, tapi semuanya menyelesaikan masalah nyata.</p>
+        </div>
+        <div class="grid-produk">
+          <article class="kartu-produk">
+            <div class="ikon">&#9998;</div>
+            <h3>Tulis secepat kilat</h3>
+            <p>Satu pintasan keyboard membuka catatan kosong, tanpa perlu
+              memilih folder dulu.</p>
+          </article>
+          <article class="kartu-produk">
+            <div class="ikon">&#127991;</div>
+            <h3>Tag otomatis</h3>
+            <p>Kata kunci sering kamu pakai dicek otomatis dan dikelompokkan
+              sendiri.</p>
+          </article>
+          <article class="kartu-produk">
+            <div class="ikon">&#128269;</div>
+            <h3>Cari instan</h3>
+            <p>Hasil muncul sambil kamu mengetik. Tidak perlu tekan Enter
+              untuk melihat hasil.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="bagian-langkah" id="mulai">
+        <div class="bagian-judul">
+          <h2>Mulai dalam tiga langkah</h2>
+          <p>Tidak ada kartu kredit, tidak ada installer.</p>
+        </div>
+        <ol class="grid-langkah">
+          <li>
+            <b>Buat akun</b>
+            <p>Cukup email. Versi gratis langsung bisa dipakai.</p>
+          </li>
+          <li>
+            <b>Pasang pintasan</b>
+            <p>Tekan Ctrl+Alt+N untuk menangkap ide di tengah aktivitas.</p>
+          </li>
+          <li>
+            <b>Biarkan terorganisir</b>
+            <p>Tag dan pencarian bekerja sendiri, kamu cukup menulis.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="bagian-harga" id="harga">
+        <div class="bagian-judul">
+          <h2>Harga yang jujur</h2>
+          <p>Bayar hanya kalau memang sudah terbantu.</p>
+        </div>
+        <div class="grid-harga">
+          <div class="kartu-harga">
+            <span class="nama">Gratis</span>
+            <p class="harga">Rp0 <small>/ bulan</small></p>
+            <ul>
+              <li>100 catatan</li>
+              <li>1 perangkat</li>
+              <li>Pencarian dasar</li>
+            </ul>
+            <a class="tombol-hantu" href="#mulai">Mulai</a>
+          </div>
+          <div class="kartu-harga populer">
+            <span class="nama">Pro</span>
+            <p class="harga">Rp49k <small>/ bulan</small></p>
+            <ul>
+              <li>Catatan tanpa batas</li>
+              <li>5 perangkat</li>
+              <li>Tag otomatis</li>
+            </ul>
+            <a class="tombol-utama" href="#mulai">Coba gratis 14 hari</a>
+          </div>
+          <div class="kartu-harga">
+            <span class="nama">Tim</span>
+            <p class="harga">Rp149k <small>/ bulan</small></p>
+            <ul>
+              <li>Semua fitur Pro</li>
+              <li>Anggota tak terbatas</li>
+              <li>Riwayat bersama</li>
+            </ul>
+            <a class="tombol-hantu" href="#mulai">Hubungi kami</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-band">
+        <div>
+          <h2>Ide berikutnya tidak menunggu</h2>
+          <p>Gratis selamanya untuk catatan pertama kamu.</p>
+        </div>
+        <a class="tombol-utama" href="#mulai">Buka CatatanKu</a>
+      </section>
+
+      <footer class="site-footer">
+        &copy; 2026 CatatanKu. Situs fiktif untuk latihan CSS.
+      </footer>
+    </div>
+
+    <aside class="tips">
+      <strong>Coba sekarang</strong>
+      <ul style="margin:.35rem 0 0">
+        <li>Perkecil jendela: kartu fitur dan harga berubah jumlah kolomnya.</li>
+        <li>Arahkan kursor ke kartu fitur: kartu terangkat sedikit
+          (<code>transform</code>).</li>
+        <li>Klik kartu harga tengah: garis brand dan bayangan menandai paket
+          populer.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Struktur HTML proyek</h2>
+
+    <p>
+      Perhatikan dulu: <strong>tidak ada satu pun property CSS di dalam
+      HTML</strong>. Semua gaya ada di file CSS terpisah. Ini membuat file
+      HTML bisa dipakai ulang dan mudah direview.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;CatatanKu - semua ide dalam satu tempat&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;header class="site-header"&gt;
+    &lt;div class="site-header-inner"&gt;
+      &lt;a class="site-brand" href="#"&gt;&lt;span&gt;&amp;#9998;&lt;/span&gt; CatatanKu&lt;/a&gt;
+      &lt;nav class="site-nav" aria-label="Navigasi produk"&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;a href="#fitur"&gt;Fitur&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#harga"&gt;Harga&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#mulai"&gt;Cara kerja&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+      &lt;a class="tombol-utama" href="#mulai"&gt;Coba gratis&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;section class="hero"&gt;
+      &lt;div&gt;
+        &lt;p class="hero-label"&gt;Catatan cepat, tanpa ribet&lt;/p&gt;
+        &lt;h1 class="hero-judul"&gt;Semua ide kamu, dalam satu tempat.&lt;/h1&gt;
+        &lt;p class="hero-sub"&gt;CatatanKu menangkap ide yang muncul di tengah jalan...&lt;/p&gt;
+        &lt;p class="hero-aksi"&gt;
+          &lt;a class="tombol-utama" href="#mulai"&gt;Mulai gratis&lt;/a&gt;
+          &lt;a class="tombol-hantu" href="#fitur"&gt;Lihat fitur&lt;/a&gt;
+        &lt;/p&gt;
+        &lt;ul class="hero-poin"&gt;
+          &lt;li&gt;&lt;strong&gt;10 rb&lt;/strong&gt;&lt;span&gt;pengguna aktif&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;strong&gt;3 dtk&lt;/strong&gt;&lt;span&gt;rata-rata mencari&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;strong&gt;4.9/5&lt;/strong&gt;&lt;span&gt;penilaian pengguna&lt;/span&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+
+      &lt;div class="hero-mockup"&gt;
+        &lt;div class="mockup-bar"&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+        &lt;div class="mockup-body"&gt;
+          &lt;div class="mockup-item"&gt;&lt;i&gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;Rapat dengan tim produk&lt;/b&gt;&lt;small&gt;09:00 &amp;middot; tag: kerja&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="mockup-item"&gt;&lt;i&gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;Ide fitur onboarding&lt;/b&gt;&lt;small&gt;Kemarin &amp;middot; tag: ide&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class="bagian-fitur" id="fitur"&gt;
+      &lt;div class="bagian-judul"&gt;
+        &lt;h2&gt;Tiga yang paling sering dipakai&lt;/h2&gt;
+        &lt;p&gt;Fitur tidak banyak, tapi semuanya menyelesaikan masalah nyata.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="grid-produk"&gt;
+        &lt;article class="kartu-produk"&gt;
+          &lt;div class="ikon"&gt;&amp;#9998;&lt;/div&gt;
+          &lt;h3&gt;Tulis secepat kilat&lt;/h3&gt;
+          &lt;p&gt;Satu pintasan keyboard membuka catatan kosong...&lt;/p&gt;
+        &lt;/article&gt;
+        &lt;article class="kartu-produk"&gt;
+          &lt;div class="ikon"&gt;&amp;#127991;&lt;/div&gt;
+          &lt;h3&gt;Tag otomatis&lt;/h3&gt;
+          &lt;p&gt;Kata kunci sering kamu pakai dicek otomatis...&lt;/p&gt;
+        &lt;/article&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class="bagian-langkah"&gt;
+      &lt;ol class="grid-langkah"&gt;
+        &lt;li&gt;&lt;b&gt;Buat akun&lt;/b&gt;&lt;p&gt;Cukup email.&lt;/p&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Pasang pintasan&lt;/b&gt;&lt;p&gt;Ctrl+Alt+N.&lt;/p&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Biarkan terorganisir&lt;/b&gt;&lt;p&gt;Tag bekerja sendiri.&lt;/p&gt;&lt;/li&gt;
+      &lt;/ol&gt;
+    &lt;/section&gt;
+
+    &lt;section class="bagian-harga" id="harga"&gt;
+      &lt;div class="grid-harga"&gt;
+        &lt;div class="kartu-harga"&gt;&lt;span class="nama"&gt;Gratis&lt;/span&gt;&lt;p class="harga"&gt;Rp0&lt;/p&gt;...&lt;/div&gt;
+        &lt;div class="kartu-harga populer"&gt;&lt;span class="nama"&gt;Pro&lt;/span&gt;&lt;p class="harga"&gt;Rp49k&lt;/p&gt;...&lt;/div&gt;
+        &lt;div class="kartu-harga"&gt;&lt;span class="nama"&gt;Tim&lt;/span&gt;&lt;p class="harga"&gt;Rp149k&lt;/p&gt;...&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class="cta-band"&gt;
+      &lt;div&gt;
+        &lt;h2&gt;Ide berikutnya tidak menunggu&lt;/h2&gt;
+        &lt;p&gt;Gratis selamanya untuk catatan pertama kamu.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;a class="tombol-utama" href="#mulai"&gt;Buka CatatanKu&lt;/a&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="site-footer"&gt;
+    &amp;copy; 2026 CatatanKu. Situs fiktif untuk latihan CSS.
+  &lt;/footer&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <p>Empat hal yang perlu dicatat dari struktur di atas:</p>
+    <ul>
+      <li><strong>Urutan elemen mengikuti urutan visual.</strong> Hero -&gt;
+        fitur -&gt; langkah -&gt; harga -&gt; CTA. Kalau CSS gagal dimuat, isi
+        halaman masih bisa dibaca dengan benar.</li>
+      <li><strong>Navigasi memakai <code>href="#fitur"</code></strong>, bukan
+        tautan ke file lain. Semua isi ada di satu halaman.</li>
+      <li><strong>Setiap blok punya <code>id</code></strong> supaya bisa
+        dituju lewat tautan anchor.</li>
+      <li><strong>Mockup aplikasi memakai <code>&lt;div&gt;</code> dan
+        <code>&lt;i&gt;</code></strong> sebagai kotak dekoratif, bukan
+        <code>&lt;img&gt;</code> — supaya tetap tajam di ukuran berapa pun dan
+        tidak perlu file gambar.</li>
+    </ul>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai <code>&lt;div&gt;</code> untuk segalanya</strong>
+      Kotak dekoratif boleh <code>&lt;div&gt;</code>, tapi judul, daftar, dan
+      paragraf harus pakai <code>&lt;h1&gt;</code>, <code>&lt;ul&gt;</code>,
+      <code>&lt;p&gt;</code>. Penting untuk pembaca layar dan untuk mesin
+      pencari.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> CSS lengkap proyek</h2>
+
+    <p>
+      Simpan blok ini sebagai <code>style.css</code> di folder yang sama
+      dengan <code>index.html</code>. Perhatikan bahwa setiap selector
+      diawali <code>.landing</code>: ini adalah penanda bahwa CSS ini milik
+      proyek, bukan milik halaman materi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">style.css</div>
+<pre><code>/* ===== 1. Token dan reset lokal ===== */
+.landing {
+  --l-ink: #111827;
+  --l-muted: #5b6478;
+  --l-line: #e4e7f0;
+  --l-bg: #f6f7fb;
+  --l-card: #ffffff;
+  --l-brand: #4f46e5;
+  --l-brand-dark: #3730a3;
+  --l-accent: #0e7490;
+  --l-radius: 16px;
+
+  margin: 1rem 0;
+  border: 1px solid var(--l-line);
+  border-radius: 18px;
+  background: var(--l-bg);
+  color: var(--l-ink);
+  font-size: .95rem;
+  line-height: 1.65;
+}
+.landing *, .landing *::before, .landing *::after { box-sizing: border-box; }
+.landing h2, .landing h3 { margin: 0 0 .5rem; line-height: 1.2; }
+.landing p { margin: 0 0 .8rem; }
+.landing ul { margin: 0; padding: 0; list-style: none; }
+.landing a { color: var(--l-brand); text-decoration: none; }
+.landing a:hover { color: var(--l-brand-dark); }
+
+/* ===== 2. Tombol ===== */
+.landing .tombol-utama,
+.landing .tombol-hantu {
+  display: inline-block;
+  padding: .7rem 1.35rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--l-brand);
+  font-weight: 700;
+  font-size: .92rem;
+  transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+.landing .tombol-utama { background: var(--l-brand); color: #fff; }
+.landing .tombol-utama:hover {
+  background: var(--l-brand-dark); color: #fff; transform: translateY(-2px);
+}
+.landing .tombol-hantu { background: transparent; color: var(--l-brand); }
+.landing .tombol-hantu:hover { background: var(--l-brand); color: #fff; }
+
+/* ===== 3. Header ===== */
+.landing .site-header { background: var(--l-card); border-bottom: 1px solid var(--l-line); }
+.landing .site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  padding: .85rem 1.4rem;
+}
+.landing .site-brand {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: 1.15rem; font-weight: 800; color: var(--l-ink);
+}
+.landing .site-brand span {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 9px;
+  background: var(--l-brand); color: #fff; font-size: .9rem;
+}
+.landing .site-nav ul { display: flex; flex-wrap: wrap; gap: .2rem; }
+.landing .site-nav a {
+  display: inline-block; padding: .35rem .7rem; border-radius: 999px;
+  color: var(--l-muted); font-size: .88rem; font-weight: 600;
+}
+.landing .site-nav a:hover { background: #eef0ff; color: var(--l-brand); }
+
+/* ===== 4. Hero ===== */
+.landing .hero {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 2rem;
+  align-items: center;
+  padding: 2.6rem 1.4rem 2.4rem;
+}
+.landing .hero-label {
+  margin: 0 0 .4rem; font-size: .72rem; font-weight: 800;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--l-accent);
+}
+.landing .hero-judul {
+  margin: 0 0 .7rem; font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+.landing .hero-sub { max-width: 46ch; color: var(--l-muted); }
+.landing .hero-aksi {
+  display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.1rem 0 1.3rem;
+}
+.landing .hero-poin {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem;
+  padding-top: 1rem; border-top: 1px solid var(--l-line);
+}
+.landing .hero-poin strong { display: block; font-size: 1.25rem; color: var(--l-brand); }
+.landing .hero-poin span { font-size: .78rem; color: var(--l-muted); }
+
+/* ===== 5. Kartu fitur ===== */
+.landing .bagian-fitur {
+  padding: 2.2rem 1.4rem; background: var(--l-card);
+  border-top: 1px solid var(--l-line); border-bottom: 1px solid var(--l-line);
+}
+.landing .bagian-judul { max-width: 54ch; margin-bottom: 1.4rem; }
+.landing .bagian-judul h2 { margin: 0 0 .4rem; font-size: clamp(1.3rem, 2.6vw, 1.8rem); }
+.landing .bagian-judul p { margin: 0; color: var(--l-muted); }
+.landing .grid-produk {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;
+}
+.landing .kartu-produk {
+  padding: 1.1rem 1.15rem; background: var(--l-bg);
+  border: 1px solid var(--l-line); border-radius: var(--l-radius);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.landing .kartu-produk:hover {
+  transform: translateY(-3px); box-shadow: 0 14px 28px rgba(17, 24, 39, .08);
+}
+.landing .kartu-produk .ikon {
+  display: grid; place-items: center; width: 38px; height: 38px;
+  margin-bottom: .6rem; border-radius: 11px; background: #eef0ff; font-size: 1.1rem;
+}
+.landing .kartu-produk h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
+.landing .kartu-produk p { margin: 0; font-size: .88rem; color: var(--l-muted); }
+
+/* ===== 6. Langkah ===== */
+.landing .bagian-langkah { padding: 2.2rem 1.4rem; }
+.landing .grid-langkah {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem; counter-reset: langkah;
+}
+.landing .grid-langkah li {
+  position: relative; padding: 1rem 1rem 1rem 2.9rem;
+  background: var(--l-card); border: 1px solid var(--l-line); border-radius: 12px;
+}
+.landing .grid-langkah li::before {
+  counter-increment: langkah; content: counter(langkah);
+  position: absolute; left: .9rem; top: 1rem;
+  display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--l-brand); color: #fff;
+  font-size: .8rem; font-weight: 800;
+}
+.landing .grid-langkah b { display: block; margin-bottom: .2rem; font-size: .98rem; }
+.landing .grid-langkah p { margin: 0; font-size: .86rem; color: var(--l-muted); }
+
+/* ===== 7. Harga ===== */
+.landing .bagian-harga {
+  padding: 2.2rem 1.4rem; background: var(--l-card); border-top: 1px solid var(--l-line);
+}
+.landing .grid-harga {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem; align-items: stretch;
+}
+.landing .kartu-harga {
+  display: flex; flex-direction: column; padding: 1.2rem;
+  background: var(--l-bg); border: 1px solid var(--l-line);
+  border-radius: var(--l-radius); text-align: center;
+}
+.landing .kartu-harga.populer {
+  border-color: var(--l-brand); box-shadow: 0 16px 34px rgba(79, 70, 229, .18);
+}
+.landing .kartu-harga .nama { font-weight: 700; font-size: .95rem; }
+.landing .kartu-harga .harga {
+  margin: .3rem 0 .8rem; font-size: 1.8rem; font-weight: 800; letter-spacing: -.02em;
+}
+.landing .kartu-harga .harga small { font-size: .8rem; font-weight: 500; color: var(--l-muted); }
+.landing .kartu-harga ul { margin-bottom: 1rem; font-size: .86rem; color: var(--l-muted); text-align: left; }
+.landing .kartu-harga li { padding: .2rem 0; }
+.landing .kartu-harga .tombol-utama,
+.landing .kartu-harga .tombol-hantu { margin-top: auto; text-align: center; }
+
+/* ===== 8. CTA dan footer ===== */
+.landing .cta-band {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1rem; margin: 1.6rem 1.4rem; padding: 1.4rem 1.5rem;
+  background: #eef0ff; border: 1px solid #d5d8ff; border-radius: var(--l-radius);
+}
+.landing .cta-band h2 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.landing .cta-band p { margin: 0; color: var(--l-muted); font-size: .9rem; }
+.landing .site-footer {
+  padding: 1.4rem; border-top: 1px solid var(--l-line); background: var(--l-card);
+  font-size: .82rem; color: var(--l-muted); text-align: center;
+}
+
+/* ===== 9. Responsif ===== */
+@media (max-width: 720px) {
+  .landing .hero { grid-template-columns: 1fr; }
+  .landing .hero-poin { grid-template-columns: 1fr; }
+  .landing .cta-band { flex-direction: column; align-items: flex-start; }
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa CSS proyek memakai awalan <code>.landing</code></strong>
+      Pada halaman materi ini, CSS proyek dan CSS halaman berada di satu
+      file. Awalan kelas membuat batas keduanya jelas: <code>.landing</code>
+      hanya berlaku di dalam proyek, dan tidak pernah menabrak
+      <code>.kartu</code> atau <code>.grid-2</code> milik halaman materi.
+      Pada proyek asli, blok ini dipindah ke <code>style.css</code> dan
+      awalan itu boleh dibuang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Penjelasan CSS: property dan alasannya</h2>
+
+    <h3>Token warna</h3>
+    <p>
+      Semua warna yang dipakai berulang disimpan di
+      <code>:root</code> sebagai custom property. Alasannya: mengganti tema
+      brand cukup mengubah satu blok, bukan mencari-cari hex code di
+      seluruh file.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">token warna</div>
+<pre><code>:root {
+  --l-brand: #4f46e5;      /* warna utama, dipakai tombol & aksen */
+  --l-brand-dark: #3730a3; /* versi gelap untuk state :hover */
+  --l-muted: #5b6478;      /* teks sekunder, kontrasnya tetap aman */
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Property utama dan alasan nilainya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Property</th>
+          <th scope="col">Nilai di proyek</th>
+          <th scope="col">Kenapa nilai itu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>max-width</code> + <code>ch</code></td>
+          <td><code>max-width: 46ch</code></td>
+          <td>Saturan <code>ch</code> basing lebar huruf nol, jadi panjang
+            paragraf selalu nyaman dibaca di layar lebar maupun sempit.</td>
+        </tr>
+        <tr>
+          <td><code>clamp()</code></td>
+          <td><code>clamp(1.7rem, 4vw, 2.5rem)</code></td>
+          <td>Ukuran judul menyesuaikan lebar layar antara batas minimum
+            dan maksimum. Menggantikan beberapa media query.</td>
+        </tr>
+        <tr>
+          <td><code>grid-template-columns</code></td>
+          <td><code>1.05fr .95fr</code></td>
+          <td>Kolom teks sedikit lebih lebar dari mockup. Pecahan
+            <code>fr</code> membuat lebar mengikuti sisa ruang.</td>
+        </tr>
+        <tr>
+          <td><code>repeat(auto-fit, minmax(200px, 1fr))</code></td>
+          <td>di <code>.grid-produk</code></td>
+          <td>Jumlah kolom menyesuaikan ruang yang ada, tanpa menulis
+            media query per lebar layar.</td>
+        </tr>
+        <tr>
+          <td><code>gap</code></td>
+          <td><code>gap: 1rem</code></td>
+          <td>Jarak antar kartu. Pakai <code>gap</code> supaya tidak perlu
+            <code>margin</code> yang bisa<double</code> pada kolom terakhir.</td>
+        </tr>
+        <tr>
+          <td><code>align-items</code></td>
+          <td><code>center</code> di <code>.hero</code></td>
+          <td>Menyamakan tinggi kolom hero agar mockup berada di tengah
+            teks, bukan menempel di atas.</td>
+        </tr>
+        <tr>
+          <td><code>flex-wrap: wrap</code></td>
+          <td>di header dan tombol</td>
+          <td>Kalau tidak muat, item turun ke baris berikutnya alih-alih
+            meluber keluar layar.</td>
+        </tr>
+        <tr>
+          <td><code>gap: .6rem 1rem</code></td>
+          <td>di <code>.site-header-inner</code></td>
+          <td>Nilai pertama untuk jarak vertikal, kedua untuk horizontal.
+            Syntax satu nilai berarti baris, dua nilai berarti kolom.</td>
+        </tr>
+        <tr>
+          <td><code>position: relative</code></td>
+          <td>di <code>.grid-langkah li</code></td>
+          <td>Disebut supaya <code>::before</code> bisa diposisikan relatif
+            terhadap kartu, bukan terhadap halaman.</td>
+        </tr>
+        <tr>
+          <td><code>counter-reset</code> + <code>counter-increment</code></td>
+          <td>di <code>.grid-langkah</code></td>
+          <td>Nomor langkah dibuat otomatis oleh CSS. Ubah urutan di
+            HTML, nomornya ikut berubah tanpa disentuh manual.</td>
+        </tr>
+        <tr>
+          <td><code>margin-top: auto</code></td>
+          <td>di tombol kartu harga</td>
+          <td>Tombol terdorong ke bawah kartu sehingga semua tombol harga
+            sejajar satu sama lain, despite perbedaan panjang daftar.</td>
+        </tr>
+        <tr>
+          <td><code>transition</code></td>
+          <td><code>.15s ease</code></td>
+          <td>Durasi pendek supaya terasa responsif. <code>ease</code>
+            membuat perubahan terasa halus, bukan melompat.</td>
+        </tr>
+        <tr>
+          <td><code>transform: translateY()</code></td>
+          <td><code>-2px</code> / <code>-3px</code></td>
+          <td>Angka negatif = ke atas. Menggeser elemen secara visual tanpa
+            memengaruhi flow, jadi tidak ada layout yang bergeser.</td>
+        </tr>
+        <tr>
+          <td><code>border-radius: 999px</code></td>
+          <td>di tombol</td>
+          <td>Nilai sangat besar membuat radius melengkung penuh di kedua
+            sisi, hasilnya bentuk pil.</td>
+        </tr>
+        <tr>
+          <td><code>box-shadow</code></td>
+          <td><code>0 16px 34px rgba(...)</code></td>
+          <td>Tiga nilai = offset-x, offset-y, blur. Warna dengan alpha
+            membuat bayangan lembut dan tidak meneras.</td>
+        </tr>
+        <tr>
+          <td><code>box-sizing: border-box</code></td>
+          <td>untuk semua elemen proyek</td>
+          <td>Lebar kartu = <code>width</code> + <code>padding</code> +
+            <code>border</code> sekaligus. Tanpa ini, padding membuat
+            kartu melebar melewati kolom grid.</td>
+        </tr>
+        <tr>
+          <td><code>@media (max-width: 720px)</code></td>
+          <td>satu breakpoint</td>
+          <td>Hanya satu titik henti. Grid dan flex sudah menangani
+            sebagian besar kebutuhan, jadi breakpoint tidak perlu banyak.</td>
+        </tr>
+        <tr>
+          <td><code>prefers-reduced-motion</code></td>
+          <td><code>reduce</code></td>
+          <td>Sebagian pengguna meminta animasi dimatikan. Kalau
+            <code>transition: none</code> dipasang di sini, semua transisi
+            dimatikan hanya untuk mereka.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Kesalahan klasik: <code>margin</code> di dalam grid</strong>
+      Kalau kartu diberi <code>margin</code> per sisi, jarak antar kartu
+      jadi tidak sama dan sisi luar grid ikut melebar. Pakai
+      <code>gap</code> untuk jarak antar item dan <code>padding</code> untuk
+      jarak ke tepi wadah.
+    </aside>
+
+    <h3>Urutan Cascade di dalam proyek</h3>
+    <p>
+      Spesifisitas tidak serum yang terlihat. Perhatikan urutan berikut
+      dalam file CSS proyek:
+    </p>
+    <ol>
+      <li><code>.landing .tombol-utama</code> — selector paling umum.</li>
+      <li><code>.landing .tombol-utama:hover</code> — pseudo-class menambah
+        satu tingkat, jadi menang atas aturan biasa.</li>
+      <li><code>.landing .kartu-harga.populer</code> — dua kelas, menang atas
+        <code>.landing .kartu-harga</code>.</li>
+    </ol>
+    <p>
+      Karena itu tidak ada satu pun <code>!important</code> di proyek ini.
+      Kalau kamu butuh <code>!important</code>, biasanya masalahnya ada di
+      struktur HTML atau di urutan penulisan file.
+    </p>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan di file baru, jangan mengedit file materi ini. Setiap tugas
+      punya tingkat kesulitan berbeda.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat folder <code>landing-catatan</code> berisi <code>index.html</code>
+        dan <code>style.css</code>. Tulis ulang struktur HTML landing page
+        di atas (header, hero, fitur, langkah, harga, CTA, footer) tanpa
+        menyalin CSS sama sekali. Pastikan halaman masih punya isi yang
+        terbaca.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Bangun blok <strong>header</strong>: brand di kiri, navigasi di
+        tengah, tombol di kanan. Gunakan Flexbox dengan
+        <code>justify-content: space-between</code> dan
+        <code>align-items: center</code>. Jelaskan apa yang terjadi kalau
+        <code>flex-wrap: wrap</code> dihapus saat jendela dikecilkan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Bangun blok <strong>hero</strong> dua kolom dengan CSS Grid. Kolom
+        kiri berisi teks, kolom kanan berisi mockup. Gunakan
+        <code>minmax()</code> atau <code>fr</code> dan jelaskan hasilnya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat <strong>grid fitur</strong> yang otomatis berubah jumlah
+        kolomnya. Targetkan: 3 kolom di layar lebar, 2 di tablet,
+        1 di ponsel. Uji dengan mengecilkan jendela, bukan dengan menebak
+        nilai <code>px</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat <strong>kartu harga</strong> dengan tiga paket. Paket tengah
+        harus terlihat berbeda (tebal, garis brand, atau bayangan lebih
+        besar). Pastikan tombol di ketiga kartu tetap sejajar Horizontal
+        meski panjang daftar fitur berbeda. Jelaskan property yang kamu
+        pakai untuk itu.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan <strong>efek hover</strong> pada kartu fitur (mengambang
+        ke atas) dan pada tombol (gelap + bergeser). Gunakan
+        <code>transition</code> dengan durasi di bawah 200ms.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Refactor seluruh CSS proyekmu: pindahkan semua warna, radius, dan
+        font ke custom property di <code>:root</code>. Ubah seluruh tema
+        warna dengan mengedit lima baris. Jelaskan mengapa ini lebih mudah
+        dirawat daripada mencari-cari hex code.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat versi <strong>gelap</strong> dari landing page dengan
+        <code>prefers-color-scheme</code>. Pastikan semua teks masih
+        terbaca. Jelaskan Kenapa tidak cukup hanya membalik warna teks dan
+        latar.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="22_proyek_dashboard.html">Materi 22: Proyek Dashboard &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 21 · Proyek 1: Landing Page Produk · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

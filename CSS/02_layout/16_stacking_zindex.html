@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 16 - STACKING & Z-INDEX
+  =============================================================================
+
+  PRASYARAT : materi 15 (pseudo)
+  ESTIMASI  : 40 menit
+  FILE      : 02_layout/16_stacking_zindex.html
+
+  PETA BAGIAN:
+    1. Kapan elemen saling menutupi
+    2. Stacking context
+    3. z-index
+    4. Properti yang membuat stacking context
+    5. Mengatur lapis tanpa z-index
+    +  Latihan
+
+  CATATAN:
+    Stacking context menjelaskan kenapa z-index sebesar
+    kadang tidak berhasil. Setelah paham bahwa setiap
+    stacking context punya urutan sendiri, masalah
+    "kenapa z-index 9999 masih ketutup?" selesai.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 16 — Stacking &amp; Z-Index</title>
+  <meta name="description" content="Materi CSS 16: stacking context, cara kerja z-index, properti yang membuat stacking context baru, dan cara menyelesaikan elemen yang tertutup.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 16 --- */
+    .demo-16-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-16-panel {
+      flex: 1 1 230px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-16-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-16-panggung {
+      position: relative;
+      height: 170px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .demo-16-kartu {
+      position: absolute;
+      width: 130px;
+      padding: .45rem .65rem;
+      border-radius: 8px;
+      color: #fff;
+      font-size: .82rem;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .18);
+    }
+
+    .demo-16-kartu[data-isi="a"] { background: #64748b; left: 14px; top: 18px; }
+    .demo-16-kartu[data-isi="b"] { background: #4f46e5; left: 60px; top: 54px; }
+    .demo-16-kartu[data-isi="c"] { background: #b45309; left: 106px; top: 90px; }
+
+    .demo-16-konteks {
+      position: relative;
+      z-index: 1;
+      height: 170px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .demo-16-konteks .demo-16-kartu { z-index: 9999; }
+
+    .demo-16-konteks-luar {
+      position: relative;
+      z-index: 5;
+      border: 2px dashed #b45309;
+      border-radius: 8px;
+      padding: .5rem;
+      background: #fffbeb;
+    }
+
+    .demo-16-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-16-pilihan {
+      display: grid;
+      gap: .35rem;
+      margin: .7rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: .82rem;
+    }
+
+    .demo-16-pilihan li {
+      display: flex;
+      align-items: flex-start;
+      gap: .45rem;
+    }
+
+    .demo-16-warna {
+      width: .9rem;
+      height: .9rem;
+      flex: 0 0 auto;
+      margin-top: .2rem;
+      border-radius: 3px;
+      border: 1px solid #94a3b8;
+    }
+
+    .demo-16-warna[data-warna="abu"] { background: #64748b; }
+    .demo-16-warna[data-warna="ungu"] { background: #4f46e5; }
+    .demo-16-warna[data-warna="jingga"] { background: #b45309; }
+
+    .demo-16-alat {
+      display: grid;
+      gap: .4rem;
+      font-size: .86rem;
+    }
+
+    .demo-16-alat label { font-weight: 600; }
+
+    .demo-16-alat input[type="number"],
+    .demo-16-alat select {
+      padding: .35rem .5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .demo-16-alat .demo-16-hasil {
+      margin: .5rem 0 0;
+      padding: .5rem .6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      font-size: .82rem;
+      color: #334155;
+      min-height: 2.2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 16</p>
+    <h1>Stacking &amp; Z-Index</h1>
+    <p class="ringkas">
+      Dua elemen yang bertumpuk punya urutan di layar. Materi
+      ini menjelaskan bagaimana urutan itu ditentukan, apa itu
+      stacking context, dan kenapa sebuah <code>z-index</code>
+      yang sangat besar kadang tetap terkubur.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 15</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kapan elemen saling menutupi</a></li>
+      <li><a href="#bagian-2">Stacking context</a></li>
+      <li><a href="#bagian-3">z-index</a></li>
+      <li><a href="#bagian-4">Properti yang membuat stacking context</a></li>
+      <li><a href="#bagian-5">Mengatur lapis tanpa z-index</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan apa yang menentukan urutan elemen di layar.</li>
+      <li>Mengidentifikasi batas-batas stacking context.</li>
+      <li>Menggunakan <code>z-index</code> pada elemen yang tepat.</li>
+      <li>Mendiagnosis elemen yang tertutup meski z-index-nya besar.</li>
+      <li>Mengatur urutan lapis tanpa bergantung pada z-index.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kapan elemen saling menutupi</h2>
+
+    <p>
+      Dua elemen hanya saling menutupi kalau keduanya keluar
+      dari aliran normal, misalnya dengan <code>position</code>
+      selain <code>static</code>, atau dengan
+      <code>float</code>, atau keduanya punya
+      <code>z-index</code> yang tidak negatif.
+    </p>
+
+    <p>
+     CSS juga punya tiga cara standar untuk layering —
+      <code>z-index</code>, <code>position</code> dengan
+      <code>fixed</code> atau <code>sticky</code>, dan
+      <code>flex</code> atau <code>grid</code> yang punya
+      properti <code>order</code>.
+    </p>
+
+    <aside class="catatan">
+      <strong>Elemen static tidak pernah bertumpuk</strong>
+      Dua elemen <code>static</code> yang saling menimpa
+      tidak butuh z-index karena Browser sudah tahu urutannya
+      dari urutan di HTML.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Stacking context</h2>
+
+    <p>
+      Stacking context adalah lapisan tak tembus yang punya
+      urutan sendiri. Semua elemen di dalamnya diurutkan relatif
+      terhadap satu sama lain, tapi seluruh lapisan itu
+      diurutkan relatif terhadap elemen di luar lapisan itu.
+    </p>
+
+    <p>
+      Jadi <code>z-index: 9999</code> di dalam sebuah stacking
+      context tidak berarti "di atas segalanya". Ia hanya berarti
+      "paling depan di dalam konteks itu".
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">konteks.css</div>
+<pre><code>/* setiap elemen ini membuat stacking context sendiri */
+.kartu {
+  position: relative;
+  z-index: 1;      /* membentuk konteks */
+}
+
+/* anak dengan z-index 9999 tetap di dalam konteks .kartu */
+.kartu .popup {
+  position: absolute;
+  z-index: 9999;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Dua konteks, dua urutan terpisah</p>
+      <div class="demo-16-lajur">
+        <div class="demo-16-panel">
+          <p class="demo-16-judul">tanpa konteks</p>
+          <div class="demo-16-panggung">
+            <div class="demo-16-kartu" data-isi="a">kartu A</div>
+            <div class="demo-16-kartu" data-isi="b" style="z-index:2">kartu B</div>
+            <div class="demo-16-kartu" data-isi="c" style="z-index:3">kartu C</div>
+          </div>
+          <p class="demo-16-keterangan">
+            Ketiganya satu konteks, jadi urutannya mengikuti
+            nilai z-index masing-masing.
+          </p>
+        </div>
+        <div class="demo-16-panel">
+          <p class="demo-16-judul">dengan konteks</p>
+          <div class="demo-16-konteks">
+            <div class="demo-16-kartu" data-isi="a">kartu A</div>
+            <div class="demo-16-kartu" data-isi="b" style="z-index:2">kartu B</div>
+            <div class="demo-16-kartu" data-isi="c" style="z-index:3">kartu C</div>
+          </div>
+          <p class="demo-16-keterangan">
+            Tiga kartu ini semuanya memakai z-index, tapi kartu
+            A tidak punya z-index sehingga tetap di bawah.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Masalah klasik</strong>
+      Dropdown di dalam sebuah panel selalu tertutup oleh
+      panel di sebelahnya, meskipun dropdown-nya punya
+      <code>z-index</code> 9999. Penyebabnya hampir selalu
+      sama: panelnya sendiri sudah menjadi stacking context.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> z-index</h2>
+
+    <p>
+      <code>z-index</code> hanya berlaku pada elemen yang
+      berpositif. Nilainya bilangan bulat tanpa satuan, makin
+      besar berarti makin di depan, dan bisa negatif.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">z-index.css</div>
+<pre><code>.latar  { position: absolute; z-index: 0; }
+.konten { position: absolute; z-index: 10; }
+.menu   { position: absolute; z-index: 100; }
+.tooltip{ position: absolute; z-index: 1000; }</code></pre>
+    </div>
+
+    <table>
+      <caption>Aturan praktis memilih nilai z-index</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rentang</th>
+          <th scope="col">Dipakai untuk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>0 sampai 10</td><td>Konten halaman dan dekorasi</td></tr>
+        <tr><td>100 sampai 200</td><td>Dropdown dan menu</td></tr>
+        <tr><td>500 sampai 600</td><td>Dialog dan panel samping</td></tr>
+        <tr><td>1000 ke atas</td><td>Tooltip dan elemen mengambang</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Konsisten memakai rentang tertentu lebih berguna daripada
+      memakai angka acak yang besar. Kamu jadi bisa menebak
+      urutan lapis hanya dari angkanya.
+    </p>
+
+    <aside class="tips">
+      <strong>Lebih baik pakai rentang</strong>
+      Alih-alih memakai <code>z-index: 99999</code>, pilih
+      angka dari rentang yang sudah kamu tetapkan. Tidak ada
+      konflik, dan urutan Global tetap mudah dibaca.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Properti yang membuat stacking context</h2>
+
+    <p>
+      Sebuah elemen menjadi stacking context kalau ia punya
+      <code>position</code> selain <code>static</code> dengan
+      <code>z-index</code> yang bukan <code>auto</code>. Ada
+      juga beberapa properti lain yang AUTOMatis membentuknya,
+      dan inilah yang biasanya membuat orang bingung.
+    </p>
+
+    <table>
+      <caption>Properti yang otomatis membentuk stacking context</caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti</th>
+          <th scope="col">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>opacity</code> di bawah 1</td><td>Wajib, meski 0.99</td></tr>
+        <tr><td><code>transform</code></td><td>Bukan <code>none</code></td></tr>
+        <tr><td><code>filter</code></td><td>Bukan <code>none</code></td></tr>
+        <tr><td><code>perspective</code></td><td>Bukan <code>none</code></td></tr>
+        <tr><td><code>will-change</code></td><td>Untuk properti tertentu</td></tr>
+        <tr><td><code>position: fixed</code> atau <code>sticky</code></td><td>Selalu membentuk konteks</td></tr>
+        <tr><td><code>isolation: isolate</code></td><td>Cara eksplisit membentuk konteks</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Coba ubah nilai di bawah ini</p>
+      <div class="demo-16-alat">
+        <label for="demo-16-jarang">Opasitas kartu tengah</label>
+        <input type="number" id="demo-16-jarang" min="10" max="100" value="100" step="5">
+
+        <label for="demo-16-mode">Mode transform</label>
+        <select id="demo-16-mode">
+          <option value="none">tanpa transform</option>
+          <option value="translate">dengan transform</option>
+        </select>
+
+        <p class="demo-16-hasil" id="demo-16-hasil">Isi akan berubah di sini.</p>
+      </div>
+      <p class="demo-16-keterangan">
+        Ubah opasitas kartu tengah di bawah 1, atau aktifkan
+        transform. Perhatikan kartu oranye di luar yang punya
+        <code>z-index</code> lebih besar: begitu konteks
+        terbentuk, ia tidak bisa lagi menusur kartunya.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Ini alasan paling sering</strong>
+      Elemen yang punya <code>transform</code> — misalnya
+      tombol yang diklik dan sedikit bergerak — diam-diam
+      membuat stacking context.animations dan transisi
+      sering memicu ini tanpa disadari.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Mengatur lapis tanpa z-index</h2>
+
+    <p>
+      Untuk Flexbox dan Grid, urutan lapis bisa diatur dengan
+      properti <code>order</code>, bukan <code>z-index</code>.
+      Ini sering lebih mudah dibaca karena tidak membentuk
+      stacking context.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">order.css</div>
+<pre><code>.baris {
+  display: flex;
+}
+
+.gambar { order: 1; }
+.judul { order: 2; }
+.catatan { order: 3; }</code></pre>
+    </div>
+
+    <p>
+      <code>order</code> hanya mengubah urutan visual, bukan
+      urutan bacaan. Pembaca layar tetap membaca sesuai urutan
+      di HTML. Jadi jangan pakai <code>order</code> untuk
+      memperbaiki markup yang salah urutan — perbaiki
+      HTML-nya.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Urutan flex dengan order</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <span style="order:3;background:#64748b;color:#fff;padding:.4rem .7rem;border-radius:6px;font-size:.82rem">catatan</span>
+        <span style="order:1;background:#4f46e5;color:#fff;padding:.4rem .7rem;border-radius:6px;font-size:.82rem">gambar</span>
+        <span style="order:2;background:#b45309;color:#fff;padding:.4rem .7rem;border-radius:6px;font-size:.82rem">judul</span>
+      </div>
+      <p class="demo-16-keterangan">
+        Urutan di HTML tetap "catatan, gambar, judul", tapi
+        tampilannya menjadi gambar, judul, catatan.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Urutan bacaan tetap penting</strong>
+      Aturan emas: urutan visual boleh berbeda, urutan HTML
+      tidak boleh. Kalau kamu mengubah urutan dengan
+      <code>order</code>, pastikan urutan HTML sudah benar
+      sejak awal.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga kotak yang saling menimpa memakai
+        <code>position: absolute</code> dan nilai
+        <code>z-index</code> berbeda. Pastikan urutannya
+        sesuai yang kamu maksud.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Beri satu kotak <code>z-index: 0</code> dan lainnya
+        <code>z-index: 1</code>. Jelaskan mana yang menutup
+        siapa.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat sebuah panel yang jadi stacking context
+        (<code>position: relative; z-index: 1</code>) dan
+       dan di dalamnya sebuah elemen dengan
+        <code>z-index: 9999</code>. Jelaskan kenapa
+        elemen itu tidak bisa keluar dari panelnya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan <code>opacity: 0.99</code> pada panel itu
+        lalu amati perubahannya. Jelaskan apa yang terjadi
+        pada urutan lapis dan kenapa.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bangun tiga elemen flex yang tampilannya berurutan
+        berbeda dari urutan HTML, memakai
+        <code>order</code>. Jelaskan kenapa
+        <code>order</code> tidak boleh dipakai untuk
+        memperbaiki urutan bacaan.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat dropdown menu di dalam sebuah kartu yang
+        tertimpa kartu di sebelahnya. Diagnosa penyebabnya,
+        lalu perbaiki tanpa mengubah struktur HTML. Jelaskan
+        langkah pemecahan masalahmu dari awal sampai akhir.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="15_pseudo.html">Materi 15: Pseudo</a>
+    <a href="17_transisi_animasi.html">Materi 17: Transisi &amp; Animasi &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 16 · Stacking &amp; Z-Index · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var jarang = document.getElementById('demo-16-jarang');
+    var mode = document.getElementById('demo-16-mode');
+    var hasil = document.getElementById('demo-16-hasil');
+    var kartu = document.querySelectorAll('.demo-16-konteks .demo-16-kartu');
+    if (!jarang || !mode || !hasil || !kartu.length) { return; }
+
+    function terapkan() {
+      var nilai = parseInt(jarang.value, 10);
+      var opasitas = isNaN(nilai) ? 1 : Math.max(0.1, Math.min(1, nilai / 100));
+      var transform = mode.value === 'translate' ? 'translateX(4px)' : 'none';
+
+      for (var i = 0; i < kartu.length; i++) {
+        kartu[i].style.opacity = String(opasitas);
+        kartu[i].style.transform = transform;
+      }
+
+      hasil.textContent = 'Opasitas ' + opasitas.toFixed(2) +
+        ', transform ' + (mode.value === 'translate' ? 'aktif' : 'nonaktif') +
+        '. Kartunya membentuk stacking context baru.';
+    }
+
+    jarang.addEventListener('input', terapkan);
+    mode.addEventListener('change', terapkan);
+    terapkan();
+  })();
+</script>
+
+</body>
+</html>

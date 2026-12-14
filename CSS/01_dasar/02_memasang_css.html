@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 02 - MEMASANG CSS
+  =============================================================================
+
+  PRASYARAT : materi 01 (cara kerja CSS)
+  ESTIMASI  : 25 menit
+  FILE      : 01_dasar/02_memasang_css.html
+
+  PETA BAGIAN:
+    1. Tiga cara memasang CSS
+    2. Style sheet eksternal
+    3. Aturan @import
+    4. Urutan pemuatan dan cascade
+    5. Memeriksa hasil pemasangan
+    +  Latihan
+
+  CATATAN:
+    Menaruh CSS di file terpisah bukan soal selera. File terpisah bisa
+    dipakai ulang, bisa di-cache browser, dan errornya mudah dilacak
+    karena nama filenya jelas.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 02 — Memasang CSS</title>
+  <meta name="description" content="Materi CSS 02: tiga cara memasang CSS pada halaman, style sheet eksternal, aturan import, urutan pemuatan, dan cara memeriksa hasil pemasangan.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 02 --- */
+    .demo-02-kotak {
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: .95rem;
+    }
+
+    .demo-02-hitung {
+      display: inline-block;
+      padding: .5rem .8rem;
+      border-radius: 8px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .demo-02-warna {
+      display: inline-block;
+      width: 5rem;
+      height: 2rem;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, .15);
+    }
+
+    .demo-02-warna-a { background: #4f46e5; }
+    .demo-02-warna-b { background: rgb(79, 70, 229); }
+    .demo-02-warna-c { background: hsl(243, 75%, 59%); }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 02</p>
+    <h1>Memasang CSS</h1>
+    <p class="ringkas">
+      Ada tiga cara menyuntikkan CSS ke halaman, dan ketiganya punya
+      konsekuensi berbeda terhadap cascade, reuse, dan kemudahan
+      pemeliharaan. Materi ini memilih cara yang benar untuk dipakai
+      dalam proyek nyata.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 25 menit</li>
+      <li>Prasyarat: materi 01</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Tiga cara memasang CSS</a></li>
+      <li><a href="#bagian-2">Style sheet eksternal</a></li>
+      <li><a href="#bagian-3">Aturan import</a></li>
+      <li><a href="#bagian-4">Urutan pemuatan dan cascade</a></li>
+      <li><a href="#bagian-5">Memeriksa hasil pemasangan</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan tiga cara memasang CSS dan memilih yang tepat untuk setiap situasi.</li>
+      <li>Menyambungkan file CSS terpisah ke halaman dengan tag <code>link</code> yang benar.</li>
+      <li>Memahami fungsi aturan <code>import</code> dan kapan sebaiknya dihindari.</li>
+      <li>Menjelaskan kenapa urutan pemuatan style sheet memengaruhi aturan yang menang.</li>
+      <li>Mendeteksi kesalahan pemasangan CSS lewat DevTools.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Tiga cara memasang CSS</h2>
+
+    <p>
+      CSS bisa sampai ke halaman lewat tiga pintu. Bedanya bukan pada
+      apa yang bisa ditulis, melainkan pada <em>di mana</em> aturan itu
+      disimpan dan <em>seberapa mudah</em> aturan itu dipakai ulang.
+    </p>
+
+    <table>
+      <caption>Perbandingan tiga cara memasang CSS</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cara</th>
+          <th scope="col">Tempat penulisan</th>
+          <th scope="col">Dipakai ulang</th>
+          <th scope="col">Kekurangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Internal</td>
+          <td>Tag <code>&lt;style&gt;</code> di dalam <code>&lt;head&gt;</code></td>
+          <td>Tidak</td>
+          <td>Setiap halaman harus menyalin ulang aturannya</td>
+        </tr>
+        <tr>
+          <td>Eksternal</td>
+          <td>File <code>.css</code> terpisah</td>
+          <td>Ya, di semua halaman</td>
+          <td>Perlu care agar path-nya benar</td>
+        </tr>
+        <tr>
+          <td>Inline</td>
+          <td>Atribut <code>style</code> pada satu elemen</td>
+          <td>Tidak</td>
+          <td>Kalah cascade, sulit dirawat</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Bentuk kodenya</h3>
+
+    <div class="kode">
+      <div class="kode-judul">tiga-bentuk.css</div>
+<pre><code>&lt;!-- 1. Internal --&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    .kartu-judul { color: #4f46e5; }
+  &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;!-- 2. Eksternal --&gt;
+&lt;head&gt;
+  &lt;link rel="stylesheet" href="gaya.css"&gt;
+&lt;/head&gt;
+
+&lt;!-- 3. Inline --&gt;
+&lt;p style="color: #4f46e5"&gt;Teks ungu&lt;/p&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Tiga bentuk, satu elemen</p>
+      <div class="demo-02-kotak">
+        <p style="margin:0 0 .4rem"><strong>Internal &amp; eksternal</strong>
+          memakai aturan dari <code>&lt;style&gt;</code> dan dari
+          <code>&lt;link&gt;</code>.</p>
+        <p style="margin:0;color:#4f46e5"><strong>Inline</strong> memakai
+          atribut <code>style</code> langsung.</p>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kapan internal dipakai</strong>
+      Untuk demo seperti di materi ini, atau untuk satu halaman yang
+      benar-benar sekali pakai. Internal <em>tidak</em> forbidden untuk
+      produksi, tapi kalau halaman ini punya puluhan aturan, memindahkannya
+      ke file terpisah jauh lebih rapi.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Style sheet eksternal</h2>
+
+    <p>
+      Ini cara yang dipakai hampir selalu di proyek nyata. HTML dan CSS
+      dipisah berdasarkan perannya: HTML untuk isi, CSS untuk
+      tampilan. Pemisahan ini yang membuat CSS bisa dipakai di banyak
+      halaman sekaligus.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Halaman saya&lt;/title&gt;
+  &lt;link rel="stylesheet" href="gaya.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Halo&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">gaya.css</div>
+<pre><code>h1 {
+  color: #4f46e5;
+  font-size: 1.6rem;
+  margin: 0 0 .6rem;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f8fafc;
+}</code></pre>
+    </div>
+
+    <h3>Arti atribut pada tag link</h3>
+
+    <table>
+      <caption>Atribut tag link untuk style sheet</caption>
+      <thead>
+        <tr>
+          <th scope="col">Atribut</th>
+          <th scope="col">Isi</th>
+          <th scope="col">Kenapa ditulis begini</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>rel="stylesheet"</code></td>
+          <td>Hubungan: file ini adalah style sheet</td>
+          <td>Browser perlu tahu hubungan itu; tanpa <code>rel</code>,
+            tag <code>link</code> tidak artinya apa</td>
+        </tr>
+        <tr>
+          <td><code>href="gaya.css"</code></td>
+          <td>Alamat file CSS-nya</td>
+          <td>Path relatif dihitung dari lokasi file HTML, bukan dari
+            folder server</td>
+        </tr>
+        <tr>
+          <td><code>type="text/css"</code></td>
+          <td>Jenis isi file</td>
+          <td>Sudah tidak wajib di HTML modern, tapi tidak hurts dan
+            membuat niatnya eksplisit</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan satu hal penting: <code>href</code> menunjuk file,
+      <strong>bukan</strong> folder. Kalau file HTML berada di
+      <code>CSS/01_dasar/</code> dan file CSS-nya ada di
+      <code>CSS/assets/</code>, maka jalurnya
+      <code>../assets/gaya.css</code>. Motif ini persis seperti
+      <code>../assets/materi.css</code> di halaman ini.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Penerapan gaya.css di halaman ini</p>
+      <div class="demo-02-kotak" style="border-style:solid">
+        <h3 style="margin:0 0 .3rem;color:#4f46e5;font-size:1.25rem">
+          Judul kartu
+        </h3>
+        <p style="margin:0;color:#5b6478;font-size:.95rem">
+          Isi kartu ini memakai aturan dari file CSS eksternal, bukan dari
+          tag <code>style</code> di halaman ini.
+        </p>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Kenapa file terpisah menang</strong>
+      Satu file CSS bisa dipakai puluhan halaman. Kalau warnanya perlu
+      diubah, kamu mengubah satu tempat, bukan mencari di setiap file
+      HTML. Browser juga cukup mengunduh file itu sekali dan menyimpannya
+      di cache untuk kunjungan berikutnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Aturan import</h2>
+
+    <p>
+     .css bisa menyertakan file CSS lain dengan aturan
+      <code>import</code>. file biasanya dipakai untuk memecah
+      style sheet besar: satu file untuk reset, satu untuk layout, satu
+      untuk komponen.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">gaya.css</div>
+<pre><code>@import url("reset.css");
+@import url("tipografi.css");
+
+/* aturan milik file ini sendiri */
+.kartu-judul { color: #4f46e5; }</code></pre>
+    </div>
+
+    <p>
+      Aturan <code>import</code> harus berada di <strong>atas</strong>
+      file, sebelum aturan lain. Kalau ada aturan biasa di atasnya,
+      <code>import</code> diabaikan dan file tersebut tidak dimuat sama
+      sekali.
+    </p>
+
+    <table>
+      <caption>Cara menyertakan file CSS lain</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bentuk</th>
+          <th scope="col">Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>&lt;link rel="stylesheet" href="reset.css"&gt;</code></td>
+          <td>Cara utama. File dimuat paralel, tidak memblokir aturan lain</td>
+        </tr>
+        <tr>
+          <td><code>@import url("reset.css");</code></td>
+          <td>Hanya boleh di baris paling atas sebuah style sheet</td>
+        </tr>
+        <tr>
+          <td><code>@import url("a.css") layer(base);</code></td>
+          <td>Variasi modern yang menaruh file di lapisan cascade tertentu</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Kenapa import sering Preferred</strong>
+      <code>import</code> di dalam style sheet menunda unduhan sampai file
+      utama selesai dibaca, dan browser lama memblokir render selama itu.
+      Plugin dan alat optimasi pun sering menandainya. Kalau tujuannya
+      hanya memecah file, pakai beberapa tag <code>link</code> di
+      <code>&lt;head&gt;</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Urutan pemuatan dan cascade</h2>
+
+    <p>
+      Kalau sebuah elemen dikenai aturan dari beberapa sumber, browser
+      harus memilih satu. Urutan penulisan ikut menentukan, dan ini
+      sering jadi sumber bingung: “kenapa rule-ku tidak berlaku?”
+    </p>
+
+    <ol>
+      <li>Aturan dalam <code>style</code> inline (paling kuat di antara
+        yang biasa).</li>
+      <li>Aturan dalam <code>&lt;style&gt;</code> internal.</li>
+      <li>Aturan di file CSS eksternal.</li>
+      <li>Aturan bawaan browser (<em>default style sheet</em>).</li>
+    </ol>
+
+    <p>
+      Di antara beberapa file eksternal, yang dibaca belakangan menang
+      <em>kalau spesifisitasnya sama</em>. Urutan tag <code>link</code>
+      di <code>&lt;head&gt;</code> menentukan urutan baca itu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;link rel="stylesheet" href="dasar.css"&gt;
+&lt;link rel="stylesheet" href="tema.css"&gt;
+
+&lt;!-- tema.css dibaca belakangan, jadithemesialnya menang --&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Dua sumber, satu elemen</p>
+      <p class="demo-02-kotak" style="border-color:#a5b4fc">
+        Elemen ini punya class <code>demo-02-kotak</code> (dari
+        <code>&lt;style&gt;</code> halaman ini) dan
+        <code>style="border-color:#a5b4fc"</code> (inline).
+        Aturan inline menang untuk properti
+        <code>border-color</code>, sementara
+        <code>background</code> tetap milik class.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Ingat urutannya</strong>
+      Dari yang paling lemah: bawaan browser, file eksternal, internal,
+      lalu inline. Dan satulapisan lain: spesifisitas. Detail spesifisitas
+      dibahas di materi 04.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Memeriksa hasil pemasangan</h2>
+
+    <p>
+      Hampir semua kesalahan pemasangan CSS berujung sama: file tidak
+      ditemukan, atau nama selektor tidak cocok. Keduanya cepat
+      dideteksi kalau tahu ke mana harus melihat.
+    </p>
+
+    <h3>Langkah diagnosis</h3>
+    <ol>
+      <li>Buka DevTools dengan <kbd>F12</kbd>, pilih tab
+        <strong>Network</strong>.</li>
+      <li>Reload halaman, lalu cari permintaan <code>.css</code>.
+        Status <code>200</code> berarti berhasil; <code>404</code>
+        berarti path-nya salah.</li>
+      <li>Pindah ke tab <strong>Elements</strong>, pilih elemen yang
+        bermasalah, lalu lihat panel <strong>Styles</strong>. Kalau
+        elemennya tidak punya aturan sama sekali, berarti selektor
+        atau filenya salah.</li>
+    </ol>
+
+    <div class="demo">
+      <p class="demo-label">Contoh selektor yang meleset</p>
+      <div class="grid-2">
+        <div class="kartu">
+          <h3>Salah</h3>
+          <p><code>&lt;div class="kartu-demo"&gt;</code> ditulis dengan
+            <code>&lt;div clas="kartu-demo"&gt;</code>. Atribut yang
+            salah ejaan membuat class itu tidak terbaca sama sekali.</p>
+        </div>
+        <div class="kartu">
+          <h3>Benar</h3>
+          <p><code>&lt;div class="kartu-demo"&gt;</code> dengan
+            <code>class</code> dieja benar. Satu huruf yang salah
+            membuat seluruh aturan untuk elemen itu hilang.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Kesalahan yang sering muncul</h3>
+    <table>
+      <caption>Gejala dan penyebab yang paling sering</caption>
+      <thead>
+        <tr>
+          <th scope="col">Gejala</th>
+          <th scope="col">Penyebab</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tidak ada gaya sama sekali</td><td>Path file salah, file salah nama, atau tag <code>link</code> tidak ada di <code>&lt;head&gt;</code></td></tr>
+        <tr><td>Gaya ada tapi sebagian elemen saja</td><td>Selektor salah ejaan atau struktur HTML berbeda dari yang diasumsikan</td></tr>
+        <tr><td>Aturan terakhir tidak menang</td><td>Selektor yang lebih spesifik di tempat lain, atau file dimuat dalam urutan lain</td></tr>
+        <tr><td>Style tidak muncul padahal file termuat</td><td>Aturan ditulis di dalam <code>&lt;style&gt;</code> yang tidak ditutup dengan benar</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">cek-cepat.css — siap disalin ke file terpisah</div>
+<pre><code>/* cek-cepat.css — salin ke folder latihan kamu */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f4f6fb;
+  color: #1b2433;
+}
+
+.demo-kartu {
+  max-width: 22rem;
+  padding: 1rem 1.2rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+
+.demo-kartu h2 {
+  margin: 0 0 .4rem;
+  font-size: 1.1rem;
+  color: #4f46e5;
+}
+
+.demo-kartu p {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.6;
+  color: #5b6478;
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Latihan sekecil ini tetap berguna</strong>
+      Salin isi blok di atas ke file <code>cek-cepat.css</code>, buat
+      <code>index.html</code> yang menyambungkannya, lalu ubah satu nilai
+      warna. Kalau gambarnya berubah, pemasanganmu benar. Kalau tidak,
+      ulangi langkah diagnosis di atas.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu sendiri,
+      bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat folder <code>latihan/</code> dengan <code>index.html</code>
+        dan <code>gaya.css</code>. Sambungkan keduanya memakai
+        <code>&lt;link rel="stylesheet"&gt;</code>. Pastikan warnanya
+        benar-benar berubah di browser.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat salinan file CSS kedua bernama <code>gaya-2.css</code> dengan
+        satu aturan berbeda. Sambungkan keduanya di satu halaman.
+        Ubah urutan tag <code>link</code> dan amati hasilnya. Tulis
+        kesimpulanmu dalam dua kalimat.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Pindahkan aturan yang sebelumnya ada di file CSS ke dalam tag
+        <code>&lt;style&gt;</code> di <code>&lt;head&gt;</code>. Jelaskan
+        dua perbedaan yang kamu rasakan antara cara ini dan file
+        terpisah, dari sisi penemuan dan dari sisi cascade.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Pecah style sheet-mu menjadi <code>reset.css</code>,
+        <code>tipografi.css</code>, dan <code>komponen.css</code>.
+        Semuanya disambungkan dengan tag <code>link</code> terpisah.
+        Jelaskan kenapa memilih ini daripada satu file <code>import</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Dengan sengaja salah ketik atribut <code>class</code> di satu
+        elemen. Buka tab <strong>Network</strong> di DevTools dan
+        catat apa yang terlihat. Perbaiki, lalu ulangi.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Susun satu halaman yang punya tiga sumber CSS: internal,
+        eksternal, dan inline. Pilih satu elemen yang dikenai ketiga
+        sumber itu, lalu petakan properti mana yang berasal dari mana.
+        Jelaskan peran spesifisitas dalam kasusmu.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="01_cara_kerja_css.html">Materi 01: Cara Kerja CSS</a>
+    <a href="03_selector.html">Materi 03: Selector &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 02 · Memasang CSS · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

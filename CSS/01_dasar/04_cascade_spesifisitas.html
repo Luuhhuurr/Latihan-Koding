@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 04 - CASCADE DAN SPESIFISITAS
+  =============================================================================
+
+  PRASYARAT : materi 03 (selector)
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/04_cascade_spesifisitas.html
+
+  PETA BAGIAN:
+    1. Apa itu cascade
+    2. Urutan sumber gaya
+    3. Menghitung spesifisitas
+    4. Menentukan pemenang ketika sama
+    5. Pentingnya urutan penulisan
+    6. !important dan batas penggunaannya
+    +  Latihan
+
+  CATATAN:
+    Hampir semua Kasus "kenapa gayaku tidak berlaku" berakar di sini.
+    Aturan yang lebih spesifik menang, tapi urutan penulisan tetap
+    menentukan saat spesifisitasnya sama.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 04 — Cascade &amp; Spesifisitas</title>
+  <meta name="description" content="Materi CSS 04: cascade, urutan sumber gaya, cara menghitung spesifisitas selector, penentuan pemenang aturan yang sama, urutan penulisan, dan pemakaian !important.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 04 --- */
+    .demo-04-kotak {
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      transition: background .2s, color .2s;
+    }
+
+    .demo-04-kotak.demo-04-kelas {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .demo-04-kotak.demo-04-penting {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    #demo-04-target {
+      background: #fae8ff;
+      color: #86198f;
+      border-color: #e879f9;
+    }
+
+    .demo-04-alatbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: .8rem;
+    }
+
+    .demo-04-pil {
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      padding: .35rem .75rem;
+      border: 1px solid #c7cede;
+      border-radius: 999px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .demo-04-pil[aria-pressed="true"] {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #fff;
+    }
+
+    .demo-04-status {
+      margin: .7rem 0 0;
+      font-size: .9rem;
+      color: #334155;
+    }
+
+    .demo-04-status code {
+      background: #eef1f7;
+    }
+
+    .demo-04-nilai {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-top: .5rem;
+    }
+
+    .demo-04-nilai span {
+      font-family: ui-monospace, monospace;
+      font-size: .78rem;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      border-radius: 6px;
+      padding: .1rem .45rem;
+    }
+
+    .demo-04-tab {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    .demo-04-tab th,
+    .demo-04-tab td {
+      border: 1px solid #cbd5e1;
+      padding: .4rem .55rem;
+      text-align: left;
+    }
+
+    .demo-04-tab th {
+      background: #eef1f8;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    .demo-04-hitung {
+      font-family: ui-monospace, monospace;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: .1rem .5rem;
+      font-size: .88em;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 04</p>
+    <h1>Cascade &amp; Spesifisitas</h1>
+    <p class="ringkas">
+      Cascade adalah proses browser memilih aturan CSS mana yang berlaku
+      ketika beberapa aturan menyasar elemen yang sama. Materi ini
+      menjelaskan urutan sumber gaya, cara menghitung spesifisitas,
+      dan kapan <code>!important</code> benar-benar perlu dipakai.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 03</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Apa itu cascade</a></li>
+      <li><a href="#bagian-2">Urutan sumber gaya</a></li>
+      <li><a href="#bagian-3">Menghitung spesifisitas</a></li>
+      <li><a href="#bagian-4">Menentukan pemenang saat sama</a></li>
+      <li><a href="#bagian-5">Pentingnya urutan penulisan</a></li>
+      <li><a href="#bagian-6">!important dan batas penggunaannya</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan urutan prioritas yang dipakai browser saat memilih aturan CSS.</li>
+      <li>Menghitung nilai spesifisitas sebuah selector dalam bentuk tiga angka.</li>
+      <li>Menentukan aturan mana yang menang ketika beberapa aturan menyasar elemen sama.</li>
+      <li>Memahami pengaruh urutan penulisan file dan urutan aturan di dalam file.</li>
+      <li>Menggunakan <code>!important</code> dengan alasan yang benar, bukan asal menimpa.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Apa itu cascade</h2>
+
+    <p>
+      Bayangkan satu elemen punya beberapa aturan warna teks yang
+      berbeda. Browser tidak bisa memakai semuanya sekaligus, jadi
+      dia harus memilih satu. Proses pemilihan itu bernama
+      <em>cascade</em>.
+    </p>
+
+    <p>
+      Istilah cascade secara harfiah berarti "air mengalir ke bawah".
+      Garda-garda yang dipakai browser dalam pemilihan aturan itu,
+      dari yang paling menentukan sampai yang paling lemah, adalah:
+    </p>
+
+    <ol>
+      <li>Asal aturan: mana yang lebih penting, style inline atau stylesheet.</li>
+      <li>Pentingnya deklarasi: ada <code>!important</code> atau tidak.</li>
+      <li>Spesifisitas selector: seberapa spesifik selector itu.</li>
+      <li>Urutan penulisan: aturan yang ditulis belakangan menang.</li>
+    </ol>
+
+    <p>
+      Jadi Logikanya sederhana: kalau dua aturan sama-sama berlaku,
+      browser melihat dulu dari mana aturan itu datang, lalu apakah
+      salah satunya ditandai penting, lalu seberapa spesifik
+      selector-nya, lalu yang terakhir ditulis belakangan.
+    </p>
+
+    <aside class="catatan">
+      <strong>Alasan cascade ada</strong>
+      Cascade dibuat supaya halaman tetap bisa diwarnai meskipun
+      author, pengguna, dan browser sama-sama menata tampilan yang
+      berbeda. Dengan begitu, preferensi pengguna dan kebutuhan
+      aksesibilitas tetap punya jalur untuk menang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Urutan sumber gaya</h2>
+
+    <p>
+      Tidak semua style sheet punya kekuatan yang sama. Browser
+      membedakan beberapa asal aturan, dan urutan dari yang terkuat
+      adalah seperti ini.
+    </p>
+
+    <table>
+      <caption>Urutan prioritas sumber gaya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Prioritas</th>
+          <th scope="col">Sumber</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1 (terlemah)</td>
+          <td>Browser bawaan</td>
+          <td>Gaya bawaan tag <code>h1</code>, <code>p</code>, <code>a</code></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Style sheet pengguna</td>
+          <td>Pengaturan tampilan peramban milik pengguna</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Style sheet author</td>
+          <td>File CSS milik kamu, internal <code>&lt;style&gt;</code>, dan style inline</td>
+        </tr>
+        <tr>
+          <td>4 (terkuat)</td>
+          <td>Style sheet penting dari pengguna</td>
+          <td>Pengaturan "important" milik pengguna</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan bahwa style inline bukan asal terpisah. Style inline
+      adalah bagian dari style sheet author, hanya punya spesifisitas
+      paling tinggi di dalamnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">sumber.css</div>
+<pre><code>/* aturan biasa di file CSS */
+p { color: black; }
+
+/* style inline di HTML */
+&lt;p style="color: crimson"&gt;Teks&lt;/p&gt;
+
+/* di file CSS, tapi di menandai penting */
+p { color: teal !important; }</code></pre>
+    </div>
+
+    <p>
+      Pada contoh di atas, teksnya tampil warna <code>teal</code>.
+      Style inline punya spesifisitas tinggi, tapi <code>!important</code>
+      di style sheet boleh mengalahkannya. Urutan yang benar-benar
+      dipakai browser adalah: <code>!important</code> selalu menang,
+      baru sesudah ituSources: penting pengguna, penting author,
+      normal pengguna, normal author.
+    </p>
+
+    <aside class="tips">
+      <strong>Praktisnya</strong>
+      Dari semua sumber itu, yang paling sering kamu temui adalah
+      "author wins over browser" dan "important wins over inline".
+      Sisanya jarang muncul dalam pekerjaan sehari-hari.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Menghitung spesifisitas</h2>
+
+    <p>
+      Spesifisitas dihitung dengan membaca selector dari kanan ke
+      kiri, lalu menghitung tiga kelompok: jumlah <code>id</code>,
+      jumlah class, atribut, dan pseudo-class, serta jumlah elemen
+      dan pseudo-element. Hasilnya ditulis sebagai tiga angka
+      dipisah koma.
+    </p>
+
+    <table>
+      <caption>Cara menghitung spesifisitas</caption>
+      <thead>
+        <tr>
+          <th scope="col">Angka</th>
+          <th scope="col">Yang dihitung</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Kolom pertama</td>
+          <td>Jumlah <code>id</code></td>
+          <td><code>#utama</code> menambah 1</td>
+        </tr>
+        <tr>
+          <td>Kolom kedua</td>
+          <td>Jumlah class, atribut, dan pseudo-class</td>
+          <td><code>.kartu</code>, <code>[type="text"]</code>, <code>:hover</code></td>
+        </tr>
+        <tr>
+          <td>Kolom ketiga</td>
+          <td>Jumlah elemen dan pseudo-element</td>
+          <td><code>p</code>, <code>div</code>, <code>::before</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Bandingkan kolom dari kiri ke kanan.Angka di kolom kiri yang
+      lebih besar menang, dan kolom baru dibandingkan kalau kolom
+      sebelumnya sama. Jadi <code>1,0,0</code> mengalahkan
+      <code>0,9,9</code>, meskipun kolom kedua yang kecil.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Hitung sendiri spesifisitasnya</p>
+      <table class="demo-04-tab">
+        <thead>
+          <tr>
+            <th scope="col">Selector</th>
+            <th scope="col">Spesifisitas</th>
+            <th scope="col">Cara menghitung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>p</code></td>
+            <td><span class="demo-04-hitung">0,0,1</span></td>
+            <td>satu elemen</td>
+          </tr>
+          <tr>
+            <td><code>.kartu</code></td>
+            <td><span class="demo-04-hitung">0,1,0</span></td>
+            <td>satu class</td>
+          </tr>
+          <tr>
+            <td><code>div.kartu</code></td>
+            <td><span class="demo-04-hitung">0,1,1</span></td>
+            <td>satu class + satu elemen</td>
+          </tr>
+          <tr>
+            <td><code>ul li.active</code></td>
+            <td><span class="demo-04-hitung">0,2,1</span></td>
+            <td>dua class + satu elemen</td>
+          </tr>
+          <tr>
+            <td><code>#utama .kartu</code></td>
+            <td><span class="demo-04-hitung">1,1,0</span></td>
+            <td>satu id + satu class</td>
+          </tr>
+          <tr>
+            <td><code>body &gt; div ul li</code></td>
+            <td><span class="demo-04-hitung">0,0,4</span></td>
+            <td>empat elemen, satu kolom saja</td>
+          </tr>
+          <tr>
+            <td><code>a:hover</code></td>
+            <td><span class="demo-04-hitung">0,1,1</span></td>
+            <td> satu pseudo-class + satu elemen</td>
+          </tr>
+          <tr>
+            <td><code>p::before</code></td>
+            <td><span class="demo-04-hitung">0,0,2</span></td>
+            <td> satu elemen + satu pseudo-element</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Kasus khusus</h3>
+    <table>
+      <caption>Selector yang punya perilaku berbeda</caption>
+      <thead>
+        <tr>
+          <th scope="col">Selector</th>
+          <th scope="col">Spesifisitas</th>
+          <th scope="col">Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>*</code></td>
+          <td><span class="demo-04-hitung">0,0,0</span></td>
+          <td>Tidak menambah apa pun</td>
+        </tr>
+        <tr>
+          <td><code>:where(a, b)</code></td>
+          <td><span class="demo-04-hitung">0,0,0</span></td>
+          <td>Selalu nol, apa pun isi argumennya</td>
+        </tr>
+        <tr>
+          <td><code>:is(a, b)</code></td>
+          <td><span class="demo-04-hitung">tertinggi isi</span></td>
+          <td>Mengambil nilai tertinggi dari argumen</td>
+        </tr>
+        <tr>
+          <td><code>:not(.a)</code></td>
+          <td><span class="demo-04-hitung">0,1,0</span></td>
+          <td>Mengambil nilai dari argumennya</td>
+        </tr>
+        <tr>
+          <td>Style inline</td>
+          <td><span class="demo-04-hitung">1,0,0,0</span></td>
+          <td>Dianggap punya id semu</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Kesalahan umum</strong>
+      Banyak orang mengira jumlah elemen paling menentukan. Padahal
+      satu <code>id</code> saja sudah mengalahkan-qualifier
+      <code>0,99,99</code>. Sebaliknya, menumpuk banyak elemen tidak
+      pernah membuat selector menang kalau ada satu class saja di
+      tempat lain.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Menentukan pemenang saat sama</h2>
+
+    <p>
+      Sekarang coba aturan-aturan ini pada elemen yang sama dan lihat
+      apa yang terjadi. Pilih sumber gaya yang aktif, kotak akan
+      berubah warna mengikuti aturan yang menang.
+    </p>
+
+    <div class="demo" id="demo-04-alat">
+      <p class="demo-label">Simulator cascade</p>
+      <div class="demo-04-alatbar">
+        <button type="button" class="demo-04-pil" data-atr="kelas" aria-pressed="false">Selector class</button>
+        <button type="button" class="demo-04-pil" data-atr="id" aria-pressed="false">Selector id</button>
+        <button type="button" class="demo-04-pil" data-atr="inline" aria-pressed="false">Style inline</button>
+        <button type="button" class="demo-04-pil" data-atr="penting" aria-pressed="false">Important</button>
+        <button type="button" class="demo-04-pil" data-atr="reset" aria-pressed="false">Reset</button>
+      </div>
+      <div class="demo-04-kotak" id="demo-04-target">
+        <strong>Kotak target</strong>
+        <p style="margin:.2rem 0 0;font-size:.9rem">
+          Empat aturan ini semuanya menyasar elemen ini.
+        </p>
+      </div>
+      <p class="demo-04-status" id="demo-04-status">
+        Saat ini berlaku aturan <code>.demo-04-kotak</code>
+        (spesifisitas <code>0,1,0</code>).
+      </p>
+      <div class="demo-04-nilai">
+        <span>Aturan 1: .demo-04-kotak &rarr; 0,1,0</span>
+        <span>Aturan 2: .demo-04-kotak.demo-04-kelas &rarr; 0,2,0</span>
+        <span>Aturan 3: #demo-04-target &rarr; 1,0,0</span>
+        <span>Aturan 4: !important &rarr; menang atas semuanya</span>
+      </div>
+    </div>
+
+    <p>
+      Perhatikan urutan Priorities: aturan dengan <code>id</code>
+      mengalahkan aturan class, style inline mengalahkan keduanya,
+      dan <code>!important</code> mengalahkan semuanya termasuk
+      style inline.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cascade.css</div>
+<pre><code>/* aturan 1 */
+.demo-04-kotak {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* aturan 2, lebih spesifik */
+.demo-04-kotak.demo-04-kelas {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* aturan 3, paling spesifik */
+#demo-04-target {
+  background: #fae8ff;
+  color: #86198f;
+}
+
+/* aturan 4, penting */
+.demo-04-kotak.demo-04-penting {
+  background: #fef3c7;
+  color: #92400e;
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Cara berpikir yang praktis</strong>
+      Jangan menghitung dulu. Tuliskan aturan-aturan yang konflik,
+      bandingkan spesifisitasnya, baru lihat urutan penulisan.
+      Kebanyakan kasus bentrok cuma melibatkan dua atau tiga aturan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Pentingnya urutan penulisan</h2>
+
+    <p>
+      Kalau spesifisitas dua aturan sama persis, browser memakai
+      aturan yang ditulis belakangan. Yang belakangan menang.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">urutan.css</div>
+<pre><code>/* versi 1 */
+.demo-04-kotak {
+  color: #b91c1c;
+}
+
+/* versi 2, ditulis belakangan, sama spesifisitasnya */
+.demo-04-kotak {
+  color: #0f766e;
+}</code></pre>
+    </div>
+
+    <p>
+      Dua aturan di atas sama-sama <code>0,1,0</code>. Yang kedua
+      menang, jadi teksnya tampil hijau tosca. Kalau kamu menulis
+      aturan yang lebih umum setelah aturan yang lebih
+      spesifik, aturan umum itu tidak akan pernah berlaku.
+    </p>
+
+    <p>Urutan penulisan juga berlaku lintas file. File yang
+      disambungkan belakangan di HTML menimpa file yang disambungkan
+      sebelumnya, asalkan spesifisitasnya sama.</p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;link rel="stylesheet" href="base.css"&gt;
+&lt;link rel="stylesheet" href="tema.css"&gt;</code></pre>
+    </div>
+
+    <p>
+      Di contoh itu, <code>tema.css</code> dibaca belakangan, jadi
+      aturan di dalamnya menimpa <code>base.css</code> untuk selector
+      dengan spesifisitas yang sama.
+    </p>
+
+    <h3>Urutan yang umum dipakai</h3>
+    <ol>
+      <li>Reset dan gaya dasar (body, heading, paragraf).</li>
+      <li>Komponen dan tata letak (kartu, tombol, navigasi).</li>
+      <li>Variasi dan pengecualian.</li>
+      <li>Utility kecil yang memang harus menimpa semuanya.</li>
+    </ol>
+
+    <aside class="tips">
+      <strong>Kalau sering ketemu bentrok</strong>
+      Urutan penulisan yang rapi biasanya lebih selesai daripada
+      menumpuk <code>!important</code>. Kelompokkan rules berdasarkan
+      layers: base, komponen, utilitas. Semua yang ada di layer paling awal kalah oleh layer yang lebih akhir, jadi lihat mana yang paling lemah dan paling kuat.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> !important dan batas penggunaannya</h2>
+
+    <p>
+      <code>!important</code> adalah penanda yang menaikkan aturan ke
+      tingkat prioritas tertinggi, di atas style inline dan di atas
+      aturan penting milik pengguna.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">penting.css</div>
+<pre><code>p {
+  color: #b91c1c !important;
+}</code></pre>
+    </div>
+
+    <p>
+      Ada satu hal yang sering luput: <code>!important</code> menaikkan
+      prioritas <em>deklarasi</em>, bukan prioritas selector. Jadi
+      aturan dengan <code>!important</code> menang, meskipun spesifisitasnya
+      jauh lebih rendah.
+    </p>
+
+    <table>
+      <caption>Perbandingan aturan biasa dan penting</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aturan</th>
+          <th scope="col">Spesifisitas</th>
+          <th scope="col">vs aturan biasa</th>
+          <th scope="col">vs aturan penting lain</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>p { color: a }</code></td>
+          <td>0,0,1</td>
+          <td>Kalah dari class</td>
+          <td>Kalah dari yang penting</td>
+        </tr>
+        <tr>
+          <td><code>.kartu { color: b }</code></td>
+          <td>0,1,0</td>
+          <td>Menang atas tipe</td>
+          <td>Kalah dari yang penting</td>
+        </tr>
+        <tr>
+          <td><code>#x { color: c }</code></td>
+          <td>1,0,0</td>
+          <td>Menang atas class</td>
+          <td>Kalah dari yang penting</td>
+        </tr>
+        <tr>
+          <td><code>p { color: d !important }</code></td>
+          <td>0,0,1 (tapi penting)</td>
+          <td>Menang atas semuanya</td>
+          <td>Menang jika ditulis belakangan</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Kapan memang perlu</h3>
+    <ul>
+      <li>Menimpa gaya bawaan tag dari framework pihak ketiga.</li>
+      <li>Memaksa visibilitas elemen yang punya aturan <code>display</code> dari luar.</li>
+      <li>Menyusun ulang <code>!important</code> yang sudah ada, misalnya di utility class.</li>
+    </ul>
+
+    <h3>Kapan sebaiknya tidak</h3>
+    <ul>
+      <li>Untuk memaksa aturan yang biasa saja bisa ditulis ulang dengan selector lebih spesifik.</li>
+      <li>Untuk membuat satu elemen beda dari yang lain, padahal cukup menambahkan satu class.</li>
+      <li>Untuk memaksa aturan yang sama ditulis ulang setiap kali ada konflik. Itu tanda arsitektur CSS-nya perlu dirapikan.</li>
+    </ul>
+
+    <aside class="peringatan">
+      <strong><code>!important</code> itu aditif</strong>
+      Setiap kali aturan penting bertemu aturan penting lain,
+      spesifisitas masih dibandingkan. Jadi dua aturan penting tidak
+      saling menimpa secara otomatis; yang ditulis belakangan tetap
+      menang kalau spesifisitasnya sama.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu sendiri,
+      bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis tiga aturan yang menyasar elemen <code>&lt;p&gt;</code>
+        yang sama: satu memakai selector tipe, satu memakai class,
+        satu memakai id. Hitung spesifisitas masing-masing, lalu
+        tentukan mana yang menang dan kenapa.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat dua file CSS, <code>a.css</code> dan <code>b.css</code>,
+        yang sama-sama memberi warna latar pada <code>body</code>.
+        Sambungkan keduanya ke halaman dengan urutan berbeda dan
+        catat mana yang berlaku di setiap susunan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis aturan <code>!important</code> yang menimpa style inline
+        pada sebuah elemen, lalu tulis aturan penting kedua yang
+        menimpanya. Jelaskan urutan prioritas di antara keduanya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat halaman dengan tiga komponen yang punya nama class mirip
+        (<code>kartu</code>, <code>kartu-aktif</code>,
+        <code>kartu-utama</code>) lalu_ciptakan konflik yang tidak
+        disengaja. Atur ulang rules-mu dengan urutan yang benar tanpa
+        memakai <code>!important</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Susun selector dari yang paling spesifik ke yang paling umum
+        dalam satu stylesheet, lalu buat file pengujian yang
+        membuktikan urutan itu bekerja pada elemen yang sama.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Refactor sebuah stylesheet berantakan yang penuh
+        <code>!important</code>. Hilangkan semuanya dengan cara
+        menata selector dan urutan penulisan, lalu tulis catatan
+        singkat tentang risiko yang mungkin muncul dari perubahan itu.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="03_selector.html">Materi 03: Selector</a>
+    <a href="05_warna.html">Materi 05: Warna &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 04 · Cascade &amp; Spesifisitas · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var target = document.getElementById('demo-04-target');
+    var status = document.getElementById('demo-04-status');
+    var pil = Array.prototype.slice.call(
+      document.querySelectorAll('#demo-04-alat .demo-04-pil')
+    );
+
+    var ketik = {
+      kelas: 'Aturan <code>.demo-04-kotak.demo-04-kelas</code> (spesifisitas <code>0,2,0</code>)',
+      id: 'Aturan <code>#demo-04-target</code> (spesifisitas <code>1,0,0</code>)',
+      inline: 'Style inline (spesifisitas <code>1,0,0,0</code>)',
+      penting: 'Aturan <code>!important</code> (spesifisitas <code>0,2,0</code>, tapi paling penting)',
+      reset: 'Aturan <code>.demo-04-kotak</code> (spesifisitas <code>0,1,0</code>)'
+    };
+
+    function terapkan(mode) {
+      target.classList.remove('demo-04-kelas', 'demo-04-penting');
+      target.removeAttribute('style');
+
+      if (mode === 'kelas') {
+        target.classList.add('demo-04-kelas');
+      } else if (mode === 'id') {
+        target.setAttribute('style', 'background:#fae8ff;color:#86198f;border-color:#e879f9');
+      } else if (mode === 'inline') {
+        target.setAttribute('style', 'background:#d1fae5;color:#065f46;border-color:#6ee7b7');
+      } else if (mode === 'penting') {
+        target.classList.add('demo-04-penting');
+      }
+
+      status.innerHTML = 'Saat ini berlaku ' + ketik[mode] + '.';
+      pil.forEach(function (t) {
+        t.setAttribute('aria-pressed', String(t.getAttribute('data-atr') === mode));
+      });
+    }
+
+    pil.forEach(function (t) {
+      t.addEventListener('click', function () {
+        terapkan(t.getAttribute('data-atr'));
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

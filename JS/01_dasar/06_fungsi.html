@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 06 - FUNGSI (PARAMETER, RETURN, ARROW FUNCTION)
+  =============================================================================
+
+  PRASYARAT : materi 05 (perulangan)
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/06_fungsi.html
+
+  PETA BAGIAN:
+    1. Mendefinisikan dan memanggil fungsi
+    2. Parameter dan argument
+    3. return: mengembalikan nilai
+    4. Parameter default dan parameter sisa
+    5. Arrow function
+    6. Fungsi sebagai nilai
+    +  Latihan
+
+  CATATAN:
+    Fungsi dipakai supaya kode yang sama tidak ditulis berulang.
+    Dua hal yang paling sering membingungkan: membedakan
+    parameter dengan argument, dan mengira fungsi tanpa return
+    tetap punya nilai.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 06 — Fungsi (parameter, return, arrow function)</title>
+  <meta name="description" content="Materi JS 06: cara mendefinisikan fungsi, parameter dan argument, nilai balik dengan return, parameter default, arrow function, dan fungsi sebagai nilai.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 06 --- */
+    .demo-06-keluaran {
+      background: #111827;
+      color: #e5e7eb;
+      padding: .8rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .85rem;
+      margin: .6rem 0 0;
+      white-space: pre-wrap;
+      min-height: 2.4rem;
+    }
+    .demo-06-keluaran:empty::before {
+      content: "Output akan tampil di sini.";
+      color: #9ca3af;
+    }
+    .demo-06-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .demo-06-baris label {
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .demo-06-baris .demo-06-lebar {
+      flex: 1;
+      min-width: 12rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 06</p>
+    <h1>Fungsi (parameter, return, arrow function)</h1>
+    <p class="ringkas">
+      Fungsi membungkus sekumpulan instruksi supaya bisa dipanggil
+      berulang kali, dengan atau tanpa data masuk dan nilai keluar.
+      Di sini kamu belajar membedakan parameter dari argument,
+      mengembalikan nilai dengan <code>return</code>, menulis
+      arrow function, dan memakai fungsi sebagai nilai.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 05</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Mendefinisikan dan memanggil fungsi</a></li>
+      <li><a href="#bagian-2">Parameter dan argument</a></li>
+      <li><a href="#bagian-3">return: mengembalikan nilai</a></li>
+      <li><a href="#bagian-4">Parameter default dan parameter sisa</a></li>
+      <li><a href="#bagian-5">Arrow function</a></li>
+      <li><a href="#bagian-6">Fungsi sebagai nilai</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Mendefinisikan fungsi dengan kata kunci <code>function</code>
+        dan memanggilnya berulang kali.</li>
+      <li>Membedakan istilah parameter (nama di dalam definisi) dan
+        argument (nilai yang dikirim saat pemanggilan).</li>
+      <li>Mengembalikan nilai dari fungsi memakai
+        <code>return</code> dan memakainya dalam perhitungan.</li>
+      <li>Memberi nilai bawaan pada parameter dan mengumpulkan
+        argument tersisa dengan <code>...args</code>.</li>
+      <li>Menulis arrow function dan memakainya sebagai callback.</li>
+      <li>Memahami fungsi tanpa <code>return</code> menghasilkan
+        <code>undefined</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Mendefinisikan dan memanggil fungsi</h2>
+
+    <p>
+      Fungsi adalah potongan kode yang diberi nama. Kamu menulis
+      blok instruksinya sekali, lalu memanggilnya dengan nama
+      tersebut sebanyak yang diperlukan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — definisi fungsi</div>
+      <pre><code>function sapa(nama) {
+  console.log("Halo, " + nama + "!");
+}
+
+sapa("Rina");
+sapa("Budi");</code></pre>
+    </div>
+
+    <p>
+      Definitionya punya tiga bagian penting:
+    </p>
+
+    <table>
+      <caption>Bagian-bagian fungsi</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian</th>
+          <th scope="col">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>function</code></td>
+          <td>Kata kunci yang menandai fungsi biasa</td>
+        </tr>
+        <tr>
+          <td><code>sapa</code></td>
+          <td>Nama fungsi, dipakai saat memanggil</td>
+        </tr>
+        <tr>
+          <td><code>(nama)</code></td>
+          <td>Daftar parameter, nilai yang diterima fungsi</td>
+        </tr>
+        <tr>
+          <td><code>{ ... }</code></td>
+          <td>Badan fungsi, instruksi yang dijalankan</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan tanda kurung kurawal. Tubuh fungsi wajib dibungkus
+      kurawal. Kalau lupa, baris berikutnya akan dianggap sebagai
+      bagian dari fungsi dan program bisa error.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — fungsi tanpa parameter dan tanpa nilai balik</div>
+      <pre><code>function cetakJudul() {
+  console.log("== Latihan JavaScript ==");
+}
+
+cetakJudul();
+cetakJudul();</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Fungsi bisa dipanggil sebelum didefinisikan</strong>
+      Saat browser membaca seluruh file, definisi fungsi diletakkan
+      lebih dulu, lalu baris kode dijalankan. Artinya
+      <code>sapa("Rina")</code> bisa ditulis di atas definisi
+      <code>function sapa</code> dan tetap berjalan. Ini berbeda
+      dengan variabel yang diisi <code>const</code> atau
+      <code>let</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — panggil fungsi dengan data dari input</p>
+      <p style="margin-bottom:.5rem">
+        Isi nama, lalu tekan tombol. Fungsi menyapa nama itu dan
+        menampilkan hasilnya di halaman.
+      </p>
+      <div class="demo-06-baris">
+        <label class="demo-06-lebar">
+          nama
+          <input id="in-06-nama" type="text" value="Rina" aria-label="Nama yang disapa" style="width:100%">
+        </label>
+        <button id="btn-06-sapa">Panggil fungsi</button>
+      </div>
+      <pre id="keluaran-06-sapa" class="demo-06-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Parameter dan argument</h2>
+
+    <p>
+      Dua istilah ini mirip tapi tidak sama. <strong>Parameter</strong>
+      adalah nama variable yang ditulis di dalam definisi fungsi.
+      <strong>Argument</strong> adalah nilai nyata yang kamu kirim
+      saat memanggil fungsi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — parameter dan argument</div>
+      <pre><code>//    parameter          parameter
+function tambah(a, b) {
+  return a + b;
+}
+
+//    argument   argument
+const hasil = tambah(3, 5);</code></pre>
+    </div>
+
+    <p>
+      Di baris definisi, <code>a</code> dan <code>b</code> adalah
+      parameter. Di baris pemanggilan, angka <code>3</code> dan
+      <code>5</code> adalah argument. Saat fungsi berjalan, nilai
+      argument masuk ke parameter sesuai urutannya.
+    </p>
+
+    <h3>Urutan penting</h3>
+
+    <p>
+      Argument dipetakan ke parameter berdasarkan urutan, bukan
+      berdasarkan nama. Parameter yang tidak diberi argument akan
+      bernilai <code>undefined</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — jumlah argument tidak harus sama</div>
+      <pre><code>function greet(sapaan, nama) {
+  console.log(sapaan + ", " + nama + "!");
+}
+
+greet("Selamat pagi", "Sari");   // "Selamat pagi, Sari!"
+greet("Halo");                   // "Halo, undefined!"</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — fungsi tanpa return hanya melakukan efek samping</div>
+      <pre><code>function cetakNama(nama) {
+  console.log(nama);
+}
+
+const hasil = cetakNama("Doni");
+console.log(hasil);        // undefined</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan tertukar</strong>
+      Fungsi yang hanya menulis ke layar dengan
+      <code>console.log</code> <em>tidak</em> mengembalikan nilai.
+      Kalau butuh nilai, pakai <code>return</code>. Perhatikan juga
+      bahwa <code>console.log</code> hanya menampilkan ke console
+      browser, bukan ke halaman.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — hitung luas dengan dua argument</p>
+      <p style="margin-bottom:.5rem">
+        Isi panjang dan lebar. Fungsi menerima dua argument dan
+        mengembalikan hasil perkalian.
+      </p>
+      <div class="demo-06-baris">
+        <label>panjang <input id="in-06-panjang" type="number" value="6" aria-label="Panjang"></label>
+        <label>lebar <input id="in-06-lebar" type="number" value="4" aria-label="Lebar"></label>
+        <button id="btn-06-luas">Hitung luas</button>
+      </div>
+      <pre id="keluaran-06-luas" class="demo-06-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> return: mengembalikan nilai</h2>
+
+    <p>
+      <code>return</code> menghentikan menjalankan fungsi dan
+      mengirimkan satu nilai kembali ke tempat fungsi dipanggil.
+      Nilai itu bisa langsung dipakai dalam perhitungan atau
+      disimpan di variable.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — return dalam perhitungan</div>
+      <pre><code>function luasPersegi(sisi) {
+  return sisi * sisi;
+}
+
+const luas = luasPersegi(5);
+console.log("luas: " + luas);        // luas: 25
+console.log(luasPersegi(3) + 1);   // 10</code></pre>
+    </div>
+
+    <p>
+      Hanya satu nilai yang bisa dikembalikan per pemanggilan.
+      Kalau kamu menulis dua baris <code>return</code>, baris kedua
+      tidak akan pernah dijalankan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — return di dalam percabangan</div>
+      <pre><code>function nilaiHuruf(nilai) {
+  if (nilai &gt;= 85) {
+    return "A";
+  } else if (nilai &gt;= 70) {
+    return "B";
+  }
+  return "C";
+}
+
+console.log(nilaiHuruf(90));   // A
+console.log(nilaiHuruf(75));   // B
+console.log(nilaiHuruf(60));   // C</code></pre>
+    </div>
+
+    <p>
+      Baris <code>return "C";</code> di akhir sengaja ditulis
+      terpisah. Kalau tidak, fungsi bisa mengembalikan
+      <code>undefined</code> untuk nilai kecil.
+    </p>
+
+    <table>
+      <caption>Kapan fungsi mengembalikan apa</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kondisi</th>
+          <th scope="col">Hasil pemanggilan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ada <code>return</code> dengan nilai</td>
+          <td>Nilai tersebut</td>
+        </tr>
+        <tr>
+          <td><code>return;</code> tanpa nilai</td>
+          <td><code>undefined</code></td>
+        </tr>
+        <tr>
+          <td>Tidak ada <code>return</code> sama sekali</td>
+          <td><code>undefined</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Fungsi dengan satu tugas</strong>
+      Kalau sebuah fungsi punya satu <code>return</code> di awal
+      badan, kemungkinan besar tugasnya bisa dipecah. Fungsi yang
+      mengembalikan nilai jauh lebih mudah diuji dan dipakai ulang.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — nilai balik dari fungsi</p>
+      <p style="margin-bottom:.5rem">
+        Isi sebuah angka. Fungsi menentukan apakah angka itu genap,
+        dan mengembalikan kalimat kesimpulan yang langsung ditampilkan.
+      </p>
+      <div class="demo-06-baris">
+        <label>angka <input id="in-06-angka" type="number" value="12" aria-label="Angka yang diuji"></label>
+        <button id="btn-06-genap">Periksa</button>
+      </div>
+      <pre id="keluaran-06-genap" class="demo-06-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Parameter default dan parameter sisa</h2>
+
+    <p>
+      Kadang pemanggil tidak ingin mengisi semua parameter. Kamu
+      bisa memberi <strong>nilai bawaan</strong> pada parameter,
+      supaya dipakai kalau argument-nya tidak dikirim.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — parameter dengan nilai bawaan</div>
+      <pre><code>function sapa(nama, sapaan = "Halo") {
+  return sapaan + ", " + nama + "!";
+}
+
+console.log(sapa("Rina"));              // Halo, Rina!
+console.log(sapa("Budi", "Selamat pagi")); // Selamat pagi, Budi!</code></pre>
+    </div>
+
+    <p>
+      Nilai bawaan hanya dipakai kalau argument-nya benar-benar
+      tidak ada. Kalau pemanggil mengirim <code>undefined</code>
+      secara sadar, nilai bawaan juga dipakai.
+    </p>
+
+    <h3>Parameter sisa</h3>
+
+    <p>
+      Kalau jumlah argument tidak pasti, tulis tiga titik di depan
+      nama parameter. Semuanya dikumpulkan ke dalam array.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — mengumpulkan argument tersisa</div>
+      <pre><code>function jumlahkan(...angka) {
+  let total = 0;
+  for (const n of angka) {
+    total += n;
+  }
+  return total;
+}
+
+console.log(jumlahkan(1, 2, 3));      // 6
+console.log(jumlahkan(4, 5));         // 9
+console.log(jumlahkan());             // 0</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Letak parameter sisa</strong>
+      Parameter sisa harus berada di posisi terakhir, tidak boleh
+      ada parameter biasa setelahnya. Menggabungkan parameter
+      bawaan dan parameter sisa boleh, asalkan parameter biasa
+      ditulis lebih dulu.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — parameter bawaan dan parameter sisa</p>
+      <p style="margin-bottom:.5rem">
+        Tulis beberapa angka dipisah tanda koma. Satu kolom dibiarkan
+        kosong untuk melihat efek nilai bawaan.
+      </p>
+      <div class="demo-06-baris">
+        <label class="demo-06-lebar">
+          angka
+          <input id="in-06-angka2" type="text" value="5, 10, 15" aria-label="Daftar angka" style="width:100%">
+        </label>
+        <button id="btn-06-jumlah">Jumlahkan</button>
+      </div>
+      <pre id="keluaran-06-jumlah" class="demo-06-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Arrow function</h2>
+
+    <p>
+      Arrow function adalah cara singkat menulis fungsi. Bentuknya
+      memakai tanda panah <code>=&gt;</code> di antara parameter dan
+      badan fungsi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — fungsi biasa dan arrow function</div>
+      <pre><code>// fungsi biasa
+function kali(a, b) {
+  return a * b;
+}
+
+// arrow function, ditulis dalam satu baris
+const kaliPanah = (a, b) =&gt; a * b;
+
+// dengan kurawal saat badan lebih dari satu baris
+const sapaPanah = (nama) =&gt; {
+  return "Halo, " + nama + "!";
+};</code></pre>
+    </div>
+
+    <p>
+      Kalau hanya satu parameter, kurung kurawal parameter boleh
+      dihilangkan. Kalau badannya satu ekspresi, <code>return</code>
+      juga boleh dihilangkan karena hasilnya otomatis dikembalikan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — arrow function tanpa kurawal</div>
+      <pre><code>const kuadrat = n =&gt; n * n;
+console.log(kuadrat(5));   // 25</code></pre>
+    </div>
+
+    <p>
+      Arrow function paling sering dipakai sebagai callback, yaitu
+      fungsi yang dikirim ke fungsi lain untuk dipanggil di
+      kemudian hari. Contohnya saat memfilter array.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — arrow function sebagai callback</div>
+      <pre><code>const angka = [1, 2, 3, 4, 5, 6];
+const genap = angka.filter(n =&gt; n % 2 === 0);
+console.log(genap);   // [2, 4, 6]</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Arrow function tidak punya <code>this</code> sendiri</strong>
+      Arrow function memakai <code>this</code> dari tempat ia
+      ditulis, bukan dari tempat ia dipanggil. Itu sebabnya
+      arrow function tidak cocok untuk method objek. Materi 08
+      membahas <code>this</code> lebih lanjut.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — arrow function di dalam program</p>
+      <p style="margin-bottom:.5rem">
+        Isi daftar angka. Arrow function memetakan setiap angka
+        menjadi hasil kali dua, lalu hasilnya ditampilkan.
+      </p>
+      <div class="demo-06-baris">
+        <label class="demo-06-lebar">
+          daftar angka
+          <input id="in-06-daftar" type="text" value="1, 2, 3, 4" aria-label="Daftar angka" style="width:100%">
+        </label>
+        <button id="btn-06-panah">Jalankan</button>
+      </div>
+      <pre id="keluaran-06-panah" class="demo-06-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Fungsi sebagai nilai</h2>
+
+    <p>
+      Di JavaScript, fungsi adalah nilai seperti number atau string.
+      Kamu bisa menyimpannya di variable, dikirim sebagai parameter,
+      dan mengembalikannya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — menyimpan fungsi di variable</div>
+      <pre><code>const sapa = (nama) =&gt; "Halo, " + nama + "!";
+const pesan = sapa("Rina");
+console.log(pesan);   // Halo, Rina!</code></pre>
+    </div>
+
+    <p>
+      Fungsi yang menerima fungsi sebagai parameter disebut
+      <strong>fungsi dengan tingkat lebih tinggi</strong>. Contoh
+      paling umum adalah <code>map</code>, <code>filter</code>, dan
+      <code>sort</code> pada array.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.js — fungsi yang menerima fungsi</div>
+      <pre><code>function jalankanDuaKali(fn, angka) {
+  return fn(fn(angka));
+}
+
+function tambahSatu(n) {
+  return n + 1;
+}
+
+console.log(jalankanDuaKali(tambahSatu, 5));   // 7</code></pre>
+    </div>
+
+    <p>
+      Perhatikan bedanya bentuk fungsi biasa dengan arrow
+      function: setelah tanda kurung kurawal, fungsi biasa
+      menggunakan <code>function</code> lalu nama, sedangkan arrow
+      function langsung menulis tanda panah.
+    </p>
+
+    <aside class="tips">
+      <strong>Kapan membuat fungsi sendiri</strong>
+      Kalau kode yang sama muncul tiga kali atau lebih, kemungkinan
+      besar itu layak dijadikan fungsi. Kalau hanya dua kali
+      dengan sedikit perbedaan, biasanya masih lebih jelas
+      ditulis langsung.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — fungsi yang dipakai sebagai nilai</p>
+      <p style="margin-bottom:.5rem">
+        Pilih operasi yang mau dijalankan, lalu program memakai
+        fungsi yang dipilih itu untuk mengolah angka.
+      </p>
+      <div class="demo-06-baris">
+        <label>
+          operasi
+          <select id="in-06-operasi" aria-label="Pilih operasi">
+            <option value="kali">kali dua</option>
+            <option value="kuadrat">kuadrat</option>
+            <option value="pangkat">pangkat tiga</option>
+          </select>
+        </label>
+        <label>angka <input id="in-06-opsi" type="number" value="4" aria-label="Angka"></label>
+        <button id="btn-06-opsi">Jalankan</button>
+      </div>
+      <pre id="keluaran-06-opsi" class="demo-06-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file
+      materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis fungsi <code>sapa(nama)</code> yang mengembalikan
+        kalimat sapaan. Panggil fungsi itu untuk tiga nama berbeda
+        dan cetak hasilnya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis fungsi <code>jumlahHuruf(kata)</code> yang mengembalikan
+        jumlah huruf dalam sebuah kata. Jangan pakai
+        <code>.length</code> langsung di dalam fungsi.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah fungsi <code>sapa</code> dari materi supaya bisa
+        memakai parameter bawaan untuk sapaan, lalu tulis versi
+        arrow function-nya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis fungsi <code>nilaiHuruf(nilai)</code> yang mengembalikan
+        huruf nilai A sampai F. Gunakan <code>return</code> di dalam
+        percabangan dan pastikan semua jalur mengembalikan nilai.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis fungsi <code>hitungRataRata(...angka)</code> memakai
+        parameter sisa. Fungsi harus mengembalikan nilai kosong atau
+        <code>0</code> kalau tidak ada angka yang dikirim.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tulis fungsi <code>jalankan(fn, nilai)</code> yang menjalankan
+        sebuah fungsi pada nilai yang diberikan, lalu tulis fungsi
+        <code>berantai(fn1, fn2, nilai)</code> yang menjalankan dua
+        fungsi berurutan. Uji keduanya dengan fungsi kali dan
+        tambah satu.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="05_perulangan.html">&larr; Materi 05: Perulangan</a>
+    <a href="07_array.html">Materi 07: Array &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 06 · Fungsi · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 06 - Fungsi
+   ------------------------------------------------------------------ */
+
+function tulis06(el, teks) {
+  el.textContent = teks;
+}
+
+/* ---------- Demo: panggil fungsi dengan data dari input ---------- */
+function sapa(nama) {
+  return "Halo, " + nama + "!";
+}
+
+document.getElementById("btn-06-sapa").addEventListener("click", function () {
+  const nama = document.getElementById("in-06-nama").value;
+  const baris = [];
+
+  baris.push("sapa(\"" + nama + "\")");
+  baris.push("hasil: " + sapa(nama));
+  baris.push("panjang hasil: " + sapa(nama).length);
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis06(document.getElementById("keluaran-06-sapa"), teks);
+});
+
+/* ---------- Demo: hitung luas dengan dua argument ---------- */
+function luasPersegi(panjang, lebar) {
+  return panjang * lebar;
+}
+
+document.getElementById("btn-06-luas").addEventListener("click", function () {
+  const panjang = Number(document.getElementById("in-06-panjang").value);
+  const lebar = Number(document.getElementById("in-06-lebar").value);
+  const baris = [];
+
+  if (Number.isNaN(panjang) || Number.isNaN(lebar)) {
+    baris.push("Isi kedua kolom dengan angka.");
+  } else {
+    baris.push("luasPersegi(" + panjang + ", " + lebar + ")");
+    baris.push("hasil: " + luasPersegi(panjang, lebar));
+    baris.push("tanpa return: fungsi luasPersegi(" + panjang + ", " + lebar + ") mengembalikan undefined");
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis06(document.getElementById("keluaran-06-luas"), teks);
+});
+
+/* ---------- Demo: nilai balik dari fungsi ---------- */
+function nilaiHuruf(nilai) {
+  if (nilai >= 85) {
+    return "A";
+  } else if (nilai >= 70) {
+    return "B";
+  }
+  return "C";
+}
+
+document.getElementById("btn-06-genap").addEventListener("click", function () {
+  const angka = Number(document.getElementById("in-06-angka").value);
+  const baris = [];
+
+  if (Number.isNaN(angka)) {
+    baris.push("Isi kolom dengan angka.");
+  } else {
+    const apakahGenap = angka % 2 === 0;
+    baris.push("angka: " + angka);
+    baris.push("apakah genap: " + apakahGenap);
+    baris.push("nilaiHuruf(" + angka + ") = " + nilaiHuruf(angka));
+    baris.push("sisa pembagian: " + (angka % 2));
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis06(document.getElementById("keluaran-06-genap"), teks);
+});
+
+/* ---------- Demo: parameter bawaan dan parameter sisa ---------- */
+function jumlahkan(...angka) {
+  let total = 0;
+  for (const n of angka) {
+    total += n;
+  }
+  return total;
+}
+
+function garis(warna = "hitam") {
+  return "warna bawaan: " + warna;
+}
+
+document.getElementById("btn-06-jumlah").addEventListener("click", function () {
+  const isi = document.getElementById("in-06-angka2").value;
+  const angka = isi.split(",")
+    .map(function (n) { return n.trim(); })
+    .filter(function (n) { return n.length > 0; })
+    .map(function (n) { return Number(n); });
+
+  const baris = [];
+  baris.push("argument dikirim: " + (angka.length > 0 ? angka.join(", ") : "(tidak ada)"));
+  baris.push("jumlahkan(...) = " + jumlahkan.apply(null, angka));
+  baris.push(garis());
+  baris.push(garis("merah"));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis06(document.getElementById("keluaran-06-jumlah"), teks);
+});
+
+/* ---------- Demo: arrow function ---------- */
+const kuadrat = n => n * n;
+
+document.getElementById("btn-06-panah").addEventListener("click", function () {
+  const isi = document.getElementById("in-06-daftar").value;
+  const angka = isi.split(",")
+    .map(function (n) { return n.trim(); })
+    .filter(function (n) { return n.length > 0; })
+    .map(function (n) { return Number(n); });
+
+  const hasil = angka.map(n => kuadrat(n));
+  const baris = [];
+
+  baris.push("daftar angka: " + (angka.length > 0 ? angka.join(", ") : "(kosong)"));
+  baris.push("hasil map: " + (hasil.length > 0 ? hasil.join(", ") : "(kosong)"));
+  baris.push("jumlah hasil: " + hasil.reduce(function (a, b) { return a + b; }, 0));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis06(document.getElementById("keluaran-06-panah"), teks);
+});
+
+/* ---------- Demo: fungsi sebagai nilai ---------- */
+function jalankan(fn, angka) {
+  return fn(angka);
+}
+
+const operasiTersedia = {
+  kali: n => n * 2,
+  kuadrat: n => n * n,
+  pangkat: n => Math.pow(n, 3)
+};
+
+document.getElementById("btn-06-opsi").addEventListener("click", function () {
+  const kunci = document.getElementById("in-06-operasi").value;
+  const angka = Number(document.getElementById("in-06-opsi").value);
+  const baris = [];
+
+  if (Number.isNaN(angka)) {
+    baris.push("Isi kolom dengan angka.");
+  } else {
+    const fn = operasiTersedia[kunci];
+    baris.push("fungsi terpilih: " + kunci);
+    baris.push("jalankan(fn, " + angka + ") = " + jalankan(fn, angka));
+    baris.push("jalankan(fn, jalankan(fn, " + angka + ")) = " + jalankan(fn, jalankan(fn, angka)));
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis06(document.getElementById("keluaran-06-opsi"), teks);
+});
+</script>
+
+</body>
+</html>

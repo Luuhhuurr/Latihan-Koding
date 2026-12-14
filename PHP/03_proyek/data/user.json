@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "username": "admin",
+        "nama": "Admin Latihan",
+        "email": "admin@latihan.test",
+        "password": "$2y$10$/o8UrDLSXABr0LcjFMfVm.eWcM0ZZQAsuI017F/0k5kAIpBWi3GZ6",
+        "peran": "admin",
+        "dibuat_pada": "2026-10-01 08:00:00"
+    },
+    {
+        "id": 2,
+        "username": "belajar",
+        "nama": "Peserta Belajar",
+        "email": "belajar@latihan.test",
+        "password": "$2y$10$PRFl9yDptt96tpMSlrXHU.kqF0fh/TuiWFxzdmCMv.BtwuDDdz4Zy",
+        "peran": "pengguna",
+        "dibuat_pada": "2026-10-05 10:30:00"
+    }
+]

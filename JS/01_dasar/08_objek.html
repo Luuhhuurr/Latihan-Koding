@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 08 - OBJEK (PROPERTY, METHOD, DESTRUCTURING, SPREAD)
+  =============================================================================
+
+  PRASYARAT : materi 07 (array)
+  ESTIMASI  : 50 menit
+  FILE      : 01_dasar/08_objek.html
+
+  PETA BAGIAN:
+    1. Objek: membuat dan mengakses property
+    2. Menambah, mengubah, dan menghapus property
+    3. Method pada objek
+    4. Destructuring: mengambil property dengan ringkas
+    5. Spread: menyalin dan menggabungkan objek
+    6. Objek di dalam array
+    +  Latihan
+
+  CATATAN:
+    Objek mengelompokkan data yang berkaitan dan tetap punya
+    nama. Dua hal yang paling sering membuat salah: property
+    baru belum otomatis ada, dan spread hanya menyalin satu
+    tingkat.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 08 — Objek (property, method, destructuring, spread)</title>
+  <meta name="description" content="Materi JS 08: membuat objek, mengakses dan mengubah property, method pada objek, destructuring, spread, serta objek di dalam array.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 08 --- */
+    .demo-08-keluaran {
+      background: #111827;
+      color: #e5e7eb;
+      padding: .8rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .85rem;
+      margin: .6rem 0 0;
+      white-space: pre-wrap;
+      min-height: 2.4rem;
+    }
+    .demo-08-keluaran:empty::before {
+      content: "Output akan tampil di sini.";
+      color: #9ca3af;
+    }
+    .demo-08-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .demo-08-baris label {
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .demo-08-baris .demo-08-lebar {
+      flex: 1;
+      min-width: 12rem;
+    }
+    .demo-08-baris fieldset {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: .5rem .7rem;
+      margin: 0;
+    }
+    .demo-08-baris legend {
+      font-size: .78rem;
+      padding: 0 .3rem;
+    }
+    .demo-08-properti {
+      list-style: none;
+      padding: 0;
+      margin: .6rem 0 0;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .demo-08-properti li {
+      display: flex;
+      justify-content: space-between;
+      gap: .6rem;
+      padding: .45rem .7rem;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: .9rem;
+    }
+    .demo-08-properti li:last-child {
+      border-bottom: none;
+    }
+    .demo-08-properti b {
+      font-weight: 600;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 08</p>
+    <h1>Objek (property, method, destructuring, spread)</h1>
+    <p class="ringkas">
+      Objek mengelompokkan data yang berkaitan dan tetap punya
+      nama. Kamu belajar mengakses serta mengubah property,
+      menulis method di dalam objek, memakai destructuring dan
+      spread, lalu mengelompokkan objek-objek dalam satu array.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 07</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Objek: membuat dan mengakses property</a></li>
+      <li><a href="#bagian-2">Menambah, mengubah, menghapus property</a></li>
+      <li><a href="#bagian-3">Method pada objek</a></li>
+      <li><a href="#bagian-4">Destructuring</a></li>
+      <li><a href="#bagian-5">Spread</a></li>
+      <li><a href="#bagian-6">Objek di dalam array</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat objek dan membaca property-nya memakai tanda titik
+        dan kurung siku.</li>
+      <li>Menambah, mengubah, dan menghapus property pada objek.</li>
+      <li>Menulis method di dalam objek dan memanggilnya.</li>
+      <li>Mengambil beberapa property sekaligus dengan
+        destructuring.</li>
+      <li>Menyalin dan menggabungkan objek dengan spread.</li>
+      <li>Menyimpan banyak objek dalam satu array dan memprosesnya
+        dengan <code>map</code> serta <code>filter</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Objek: membuat dan mengakses property</h2>
+
+    <p>
+      Objek menyimpan data dalam pasangan <strong>kunci</strong> dan
+      <strong>nilai</strong>. Kuncinya disebut property, nilainya
+      bisa berupa apa saja: teks, angka, array, atau objek lain.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — membuat objek</div>
+      <pre><code>const siswa = {
+  nama: "Sari",
+  kelas: "2A",
+  nilai: 88
+};</code></pre>
+    </div>
+
+    <p>
+      Property dibaca dengan menulis nama objek, lalu tanda titik,
+      lalu nama property.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — membaca property</div>
+      <pre><code>console.log(siswa.nama);      // Sari
+console.log(siswa.nilai);     // 88
+
+// bentuk lain, sama saja
+console.log(siswa["nama"]);   // Sari</code></pre>
+    </div>
+
+    <p>
+      Bentuk kurung siku berguna kalau nama property mengandung
+      spasi atau tanda baca, misalnya
+      <code>objek["nama lengkap"]</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — property dengan nama khusus</div>
+      <pre><code>const profil = {
+  "nama lengkap": "Rina Ayu",
+  "tahun lahir": 2004
+};
+
+console.log(profil["nama lengkap"]);   // Rina Ayu</code></pre>
+    </div>
+
+    <table>
+      <caption>Cara umum memakai objek</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kode</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>objek.property</code></td>
+          <td>Membaca atau mengubah satu property</td>
+        </tr>
+        <tr>
+          <td><code>objek["property"]</code></td>
+          <td>Sama, tapi untuk nama yang tidak sederhana</td>
+        </tr>
+        <tr>
+          <td><code>Object.keys(objek)</code></td>
+          <td>Daftar semua nama property</td>
+        </tr>
+        <tr>
+          <td><code>Object.values(objek)</code></td>
+          <td>Daftar semua nilai property</td>
+        </tr>
+        <tr>
+          <td><code>Object.entries(objek)</code></td>
+          <td>Daftar pasangan kunci dan nilai</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Property yang belum ada bernilai
+        <code>undefined</code></strong>
+      Kalau kamu membaca property yang tidak ada di objek, hasilnya
+      <code>undefined</code>, bukan error. Tapi kalau kamu menulis
+      property baru di dalam objek yang <code>const</code>, kamu
+      harus menggunakan tanda titik sama dengan <code>=</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — baca property objek</p>
+      <p style="margin-bottom:.5rem">
+        Isi data siswa, lalu program menampilkan seluruh property
+        beserta tipe nilainya.
+      </p>
+      <div class="demo-08-baris">
+        <label>nama <input id="in-08-nama" type="text" value="Sari" aria-label="Nama"></label>
+        <label>kelas <input id="in-08-kelas" type="text" value="2A" aria-label="Kelas"></label>
+        <label>nilai <input id="in-08-nilai" type="number" value="88" aria-label="Nilai"></label>
+        <button id="btn-08-baca">Tampilkan</button>
+      </div>
+      <ul id="daftar-08" class="demo-08-properti"></ul>
+      <pre id="keluaran-08" class="demo-08-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Menambah, mengubah, menghapus property</h2>
+
+    <p>
+      Objek bisa diubah setelah dibuat. Property baru cukup
+      ditulis dengan tanda titik sama dengan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menambah dan mengubah property</div>
+      <pre><code>const siswa = {
+  nama: "Sari",
+  nilai: 88
+};
+
+siswa.kelas = "2A";          // menambah property baru
+siswa.nilai = 92;            // mengubah property yang ada
+
+console.log(siswa.kelas);    // 2A
+console.log(siswa.nilai);    // 92</code></pre>
+    </div>
+
+    <p>
+      Untuk menghapus property, pakai kata kunci
+      <code>delete</code> di depan nama property.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menghapus property</div>
+      <pre><code>const siswa = {
+  nama: "Sari",
+  kelas: "2A",
+  nilai: 88
+};
+
+delete siswa.kelas;
+console.log(siswa.kelas);   // undefined
+console.log(siswa);          // { nama: "Sari", nilai: 88 }</code></pre>
+    </div>
+
+    <p>
+      Objek yang dibuat dengan <code>const</code> tetap boleh diubah
+      isinya. Yang tidak boleh dilakukan adalah mengganti seluruh
+      objek dengan tanda <code>=</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js - const tidak mencegah penggantian objek</div>
+      <pre><code>const siswa = { nama: "Sari" };
+siswa.nilai = 88;         // boleh: isi dalam objek yang diubah
+// siswa = { nama: "Budi" };  // tidak boleh: const mengunci ikatannya</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Perbedaan array dan objek</strong>
+      Array memakai indeks angka yang berurutan dan punya
+      <code>length</code>. Objek memakai kunci berupa teks dan tidak
+      punya urutan. Kalau data punya nama, pakai objek; kalau data
+      cuma daftar, pakai array.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — ubah property objek</p>
+      <p style="margin-bottom:.5rem">
+        Ubah nilai property lewat kolom yang tersedia, tekan tombol
+        simpan, lalu lihat daftar property berubah.
+      </p>
+      <div class="demo-08-baris">
+        <fieldset>
+          <legend>data siswa</legend>
+          <div class="demo-08-baris">
+            <label>nama <input id="in-08-nama2" type="text" value="Sari" aria-label="Nama"></label>
+            <label>kelas <input id="in-08-kelas2" type="text" value="2A" aria-label="Kelas"></label>
+            <label>nilai <input id="in-08-nilai2" type="number" value="88" aria-label="Nilai"></label>
+          </div>
+        </fieldset>
+        <button id="btn-08-simpan">Simpan perubahan</button>
+        <button id="btn-08-hapus">Hapus property kelas</button>
+        <button id="btn-08-tambah">Tambah property baru</button>
+      </div>
+      <ul id="daftar-08-2" class="demo-08-properti"></ul>
+      <pre id="keluaran-08-2" class="demo-08-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Method pada objek</h2>
+
+    <p>
+      Property juga boleh berisi fungsi. Property yang berisi
+      fungsi disebut <strong>method</strong>. Method dipakai untuk
+      melakukan sesuatu yang berkaitan dengan data objek itu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menulis method</div>
+      <pre><code>const siswa = {
+  nama: "Sari",
+  nilai: 88,
+
+  perkenalan() {
+    return "Halo, saya " + this.nama + ", nilai saya " + this.nilai;
+  },
+
+  lulus() {
+    return this.nilai &gt;= 75;
+  }
+};
+
+console.log(siswa.perkenalan());
+// Halo, saya Sari, nilai saya 88
+console.log(siswa.lulus());   // true</code></pre>
+    </div>
+
+    <p>
+      Kata kunci <code>this</code> di dalam method menunjuk ke objek
+      tempat method itu dipanggil. Itu sebabnya method bisa membaca
+      property lain dari objek yang sama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menambahkan property dari dalam method</div>
+      <pre><code>const kotak = {
+  sisi: 5,
+
+  hitungLuas() {
+    this.luas = this.sisi * this.sisi;
+    return this.luas;
+  }
+};
+
+kotak.hitungLuas();
+console.log(kotak.luas);   // 25</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Method dan fungsi biasa</strong>
+      Fungsi biasa yang dipanggil sebagai
+      <code>objek.namaFungsi()</code> juga otomatis punya
+      <code>this</code> yang benar. Yang tidak boleh memakai
+      <code>this</code> adalah arrow function, karena arrow function
+      tidak punya <code>this</code> sendiri.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — panggil method objek</p>
+      <p style="margin-bottom:.5rem">
+        Isi panjang dan lebar. Method menghitung luas dan
+        keliling, lalu menampilkannya di halaman.
+      </p>
+      <div class="demo-08-baris">
+        <label>panjang <input id="in-08-p" type="number" value="6" aria-label="Panjang"></label>
+        <label>lebar <input id="in-08-l" type="number" value="4" aria-label="Lebar"></label>
+        <button id="btn-08-method">Hitung</button>
+      </div>
+      <pre id="keluaran-08-method" class="demo-08-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Destructuring</h2>
+
+    <p>
+      Destructuring mengambil beberapa nilai sekaligus dan langsung
+      memisahkannya ke variable-variable baru.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — destructuring objek</div>
+      <pre><code>const siswa = {
+  nama: "Sari",
+  kelas: "2A",
+  nilai: 88
+};
+
+const { nama, kelas } = siswa;
+
+console.log(nama);   // Sari
+console.log(kelas);  // 2A</code></pre>
+    </div>
+
+    <p>
+      Bentuk ini setara dengan menulis dua baris biasa, tapi jauh
+      lebih ringkas dan tidak mudah tertukar urutannya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — membandingkan bentuk biasa dan destructuring</div>
+      <pre><code>// bentuk biasa
+const nama = siswa.nama;
+const kelas = siswa.kelas;
+
+// bentuk destructuring
+const { nama, kelas } = siswa;</code></pre>
+    </div>
+
+    <p>
+      Kamu juga bisa mengganti nama property yang diambil, dan
+      memberi nilai bawaan kalau property-nya tidak ada.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — mengganti nama dan nilai bawaan</div>
+      <pre><code>const siswa = { nama: "Sari", nilai: 88 };
+
+const { nama: namaLengkap, asal = "Tidak diisi" } = siswa;
+
+console.log(namaLengkap);   // Sari
+console.log(asal);          // Tidak diisi</code></pre>
+    </div>
+
+    <p>
+      Destructuring juga sering dipakai saat mengiterasi array of
+      objek, supaya isi setiap objek langsung dapat diambil.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — destructuring di dalam loop</div>
+      <pre><code>const murid = [
+  { nama: "Rina", nilai: 88 },
+  { nama: "Budi", nilai: 72 }
+];
+
+for (const { nama, nilai } of murid) {
+  console.log(nama + " -> " + nilai);
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Urutan braces harus sama</strong>
+      Kalau nama property yang kamu tulis tidak ada di objek, nilai
+      variablenya menjadi <code>undefined</code>. Karena itu
+      destructuring sering dipakai bersama nilai bawaan.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — destructuring pada data profil</p>
+      <p style="margin-bottom:.5rem">
+        Isi data profil, lalu program menampilkannya dengan
+        destructuring, sekaligus menunjukkan nilai property yang
+        tidak ada.
+      </p>
+      <div class="demo-08-baris">
+        <label>nama <input id="in-08-pn" type="text" value="Rina Ayu" aria-label="Nama"></label>
+        <label>kota <input id="in-08-kt" type="text" value="Bandung" aria-label="Kota"></label>
+        <label>umur <input id="in-08-um" type="number" value="21" aria-label="Umur"></label>
+        <button id="btn-08-destructure">Tampilkan</button>
+      </div>
+      <pre id="keluaran-08-destructure" class="demo-08-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Spread</h2>
+
+    <p>
+      Spread adalah tiga titik yang dipakai untuk membentangkan
+      isi array atau objek menjadi beberapa bagian. Pada objek,
+      spread dipakai untuk menyalin dan menggabungkan property.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menyalin objek dengan spread</div>
+      <pre><code>const asli = { nama: "Sari", nilai: 88 };
+const salinan = { ...asli };
+
+salinan.nilai = 92;
+
+console.log(asli.nilai);      // 88 (tidak ikut berubah)
+console.log(salinan.nilai);   // 92</code></pre>
+    </div>
+
+    <p>
+      Spread juga dipakai untuk menggabungkan objek. Kalau ada
+      property yang sama nama, property yang ditulis belakangan
+      yang menang.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menggabungkan objek</div>
+      <pre><code>const siswa = { nama: "Sari", kelas: "2A" };
+const nilai = { nilai: 88, lulus: true };
+
+const lengkap = { ...siswa, ...nilai };
+
+console.log(lengkap);
+// { nama: "Sari", kelas: "2A", nilai: 88, lulus: true }</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menimpa property saat menggabungkan</div>
+      <pre><code>const bawaan = { nama: "Sari", kelas: "2A" };
+const perubahan = { kelas: "3B" };
+
+const hasil = { ...bawaan, ...perubahan };
+
+console.log(hasil.kelas);   // 3B</code></pre>
+    </div>
+
+    <p>
+      Spread bisa dipakai saat menambah property baru dari nilai
+      di luar objek.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — menambah property dengan spread</div>
+      <pre><code>const siswa = { nama: "Sari" };
+const nilaiBaru = 92;
+
+const hasil = { ...siswa, nilai: nilaiBaru };
+
+console.log(hasil);   // { nama: "Sari", nilai: 92 }</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Spread hanya satu tingkat</strong>
+      Kalau objek berisi objek lain di dalam property-nya, spread
+      hanya menyalin rujukan objek di dalam itu, bukan isinya.
+      Untuk menyalin lebih dalam, kamu perlu menggabungkan
+      spread secara manual di setiap tingkat.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — salin dan gabungkan objek</p>
+      <p style="margin-bottom:.5rem">
+        Program membuat salinan objek profil, mengubah salinan,
+        lalu menggabungkannya dengan objek tambahan.
+      </p>
+      <div class="demo-08-baris">
+        <label>perubahan nilai <input id="in-08-sb" type="number" value="95" aria-label="Nilai baru"></label>
+        <button id="btn-08-spread">Jalankan</button>
+      </div>
+      <pre id="keluaran-08-spread" class="demo-08-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Objek di dalam array</h2>
+
+    <p>
+      Kombinasi yang paling sering dipakai adalah array yang berisi
+      objek. Dipakai untuk daftar pengguna, daftar produk, data
+      Murcia, dan banyak hal lain.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — array berisi objek</div>
+      <pre><code>const produk = [
+  { nama: "Buku", harga: 45000, stok: 5 },
+  { nama: "Pulpen", harga: 8000, stok: 20 },
+  { nama: "Penghapus", harga: 3000, stok: 12 }
+];
+
+const termurah = produk.reduce((a, b) =&gt; a.harga &lt; b.harga ? a : b);
+console.log(termurah.nama);   // Penghapus</code></pre>
+    </div>
+
+    <p>
+      Karena setiap elemen adalah objek, kamu bisa memakai
+      <code>map</code> dan <code>filter</code> seperti biasa.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">objek.js — map dan filter pada array objek</div>
+      <pre><code>const produk = [
+  { nama: "Buku", harga: 45000, stok: 5 },
+  { nama: "Pulpen", harga: 8000, stok: 20 },
+  { nama: "Penghapus", harga: 3000, stok: 12 }
+];
+
+const namaMurah = produk
+  .filter(p =&gt; p.harga &lt; 10000)
+  .map(p =&gt; p.nama);
+
+console.log(namaMurah);   // ["Pulpen", "Penghapus"]</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Format tampilan yang konsisten</strong>
+      Saat memproses array objek, bentukkan dulu satu baris contoh
+      tampilan. Setelah itu semua baris memakai format yang sama,
+      sehingga hasilnya rapi dan mudah dibaca.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — daftar produk dari array objek</p>
+      <p style="margin-bottom:.5rem">
+        Program menampilkan seluruh produk, lalu menghitung total
+        harga semua barang yang stoknya masih ada.
+      </p>
+      <div class="demo-08-baris">
+        <button id="btn-08-produk">Tampilkan produk</button>
+        <button id="btn-08-total">Hitung total</button>
+      </div>
+      <pre id="keluaran-08-produk" class="demo-08-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file
+      materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat objek <code>buku</code> dengan property
+        <code>judul</code>, <code>penulis</code>, dan
+        <code>halaman</code>. Cetak setiap property dengan tanda
+        titik.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan property baru <code>terbit</code> pada objek itu,
+        ubah nilai <code>halaman</code>, lalu hapus property
+        <code>penulis</code> dengan <code>delete</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan method <code>ringkas()</code> pada objek buku yang
+        mengembalikan kalimat gabungan dari judul dan penulis.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat array berisi tiga objek siswa. Pakai
+        <code>map</code> untuk mengambil daftar nama, lalu
+        <code>filter</code> untuk menyaring yang nilainya di atas
+        80.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat objek <code>katalog</code> dari objek produk memakai
+        spread, lalu gabungkan dengan objek
+        <code>discount</code> yang berisi property diskon.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat program kasir sederhana dengan array objek barang.
+        Program menghitung subtotal, menerapkan diskon dari objek
+        terpisah, lalu menampilkan total akhir. Gunakan
+        destructuring di dalam perulangan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="07_array.html">&larr; Materi 07: Array</a>
+    <a href="09_string.html">Materi 09: String &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 08 · Objek · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 08 - Objek
+   ------------------------------------------------------------------ */
+
+function tulis08(el, teks) {
+  el.textContent = teks;
+}
+
+function gambarProperti(elId, objek) {
+  const daftar = document.getElementById(elId);
+  daftar.innerHTML = "";
+
+  const kunci = Object.keys(objek);
+  if (kunci.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "Objek tidak punya property.";
+    daftar.appendChild(li);
+    return;
+  }
+
+  kunci.forEach(function (nama) {
+    const li = document.createElement("li");
+    const kiri = document.createElement("b");
+    kiri.textContent = nama;
+    const kanan = document.createElement("span");
+    kanan.textContent = typeof objek[nama] + " = " + objek[nama];
+    li.appendChild(kiri);
+    li.appendChild(kanan);
+    daftar.appendChild(li);
+  });
+}
+
+/* ---------- Demo: baca property objek ---------- */
+document.getElementById("btn-08-baca").addEventListener("click", function () {
+  const siswa = {
+    nama: document.getElementById("in-08-nama").value,
+    kelas: document.getElementById("in-08-kelas").value,
+    nilai: Number(document.getElementById("in-08-nilai").value)
+  };
+
+  gambarProperti("daftar-08", siswa);
+
+  const baris = [];
+  baris.push("siswa.nama  = " + siswa.nama);
+  baris.push("siswa.kelas = " + siswa.kelas);
+  baris.push("siswa.nilai = " + siswa.nilai);
+  baris.push("property yang tidak ada (siswa.alamat) = " + siswa.alamat);
+  baris.push("Object.keys: " + Object.keys(siswa).join(", "));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08"), teks);
+});
+
+/* ---------- Demo: ubah property objek ---------- */
+const demoSiswa = {
+  nama: "Sari",
+  kelas: "2A",
+  nilai: 88
+};
+
+document.getElementById("btn-08-simpan").addEventListener("click", function () {
+  demoSiswa.nama = document.getElementById("in-08-nama2").value;
+  demoSiswa.kelas = document.getElementById("in-08-kelas2").value;
+  demoSiswa.nilai = Number(document.getElementById("in-08-nilai2").value);
+
+  gambarProperti("daftar-08-2", demoSiswa);
+
+  const teks = "Perubahan disimpan. Isi objek: " + JSON.stringify(demoSiswa);
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-2"), teks);
+});
+
+document.getElementById("btn-08-hapus").addEventListener("click", function () {
+  delete demoSiswa.kelas;
+
+  gambarProperti("daftar-08-2", demoSiswa);
+
+  const teks = "Property kelas dihapus. Isi objek: " + JSON.stringify(demoSiswa);
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-2"), teks);
+});
+
+document.getElementById("btn-08-tambah").addEventListener("click", function () {
+  demoSiswa.hobi = "membaca";
+
+  gambarProperti("daftar-08-2", demoSiswa);
+
+  const teks = "Property hobi ditambahkan. Isi objek: " + JSON.stringify(demoSiswa);
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-2"), teks);
+});
+
+/* ---------- Demo: method objek ---------- */
+document.getElementById("btn-08-method").addEventListener("click", function () {
+  const p = Number(document.getElementById("in-08-p").value);
+  const l = Number(document.getElementById("in-08-l").value);
+
+  const kotak = {
+    panjang: p,
+    lebar: l,
+
+    hitungLuas() {
+      this.luas = this.panjang * this.lebar;
+      return this.luas;
+    },
+
+    hitungKeliling() {
+      return 2 * (this.panjang + this.lebar);
+    }
+  };
+
+  const baris = [];
+  if (Number.isNaN(p) || Number.isNaN(l)) {
+    baris.push("Isi kedua kolom dengan angka.");
+  } else {
+    baris.push("kotak.hitungLuas()     = " + kotak.hitungLuas());
+    baris.push("kotak.hitungKeliling() = " + kotak.hitungKeliling());
+    baris.push("property baru dibuat di dalam method: kotak.luas = " + kotak.luas);
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-method"), teks);
+});
+
+/* ---------- Demo: destructuring ---------- */
+document.getElementById("btn-08-destructure").addEventListener("click", function () {
+  const profil = {
+    nama: document.getElementById("in-08-pn").value,
+    kota: document.getElementById("in-08-kt").value,
+    umur: Number(document.getElementById("in-08-um").value)
+  };
+
+  const { nama, kota, umur, pekerjaan = "Belum diisi" } = profil;
+
+  const baris = [];
+  baris.push("nama     = " + nama);
+  baris.push("kota     = " + kota);
+  baris.push("umur     = " + umur);
+  baris.push("pekerjaan (nilai bawaan) = " + pekerjaan);
+  baris.push("profil.hobi (tidak ada)  = " + profil.hobi);
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-destructure"), teks);
+});
+
+/* ---------- Demo: spread ---------- */
+document.getElementById("btn-08-spread").addEventListener("click", function () {
+  const asli = { nama: "Sari", nilai: 88, kota: "Bandung" };
+  const salinan = { ...asli };
+
+  salinan.nilai = Number(document.getElementById("in-08-sb").value);
+
+  const tambahan = { kelas: "2A", lulus: true };
+  const gabungan = { ...asli, ...tambahan };
+  const gabunganTimpa = { ...asli, ...{ nilai: 70 } };
+
+  const baris = [];
+  baris.push("asli.nilai  = " + asli.nilai);
+  baris.push("salinan.nilai = " + salinan.nilai + "  (asli tidak ikut berubah)");
+  baris.push("gabungan = " + JSON.stringify(gabungan));
+  baris.push("gabunganTimpa = " + JSON.stringify(gabunganTimpa));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-spread"), teks);
+});
+
+/* ---------- Demo: array objek ---------- */
+const daftarProduk = [
+  { nama: "Buku", harga: 45000, stok: 5 },
+  { nama: "Pulpen", harga: 8000, stok: 20 },
+  { nama: "Penghapus", harga: 3000, stok: 12 }
+];
+
+document.getElementById("btn-08-produk").addEventListener("click", function () {
+  const baris = [];
+  daftarProduk.forEach(function (p, i) {
+    baris.push((i + 1) + ". " + p.nama + " | harga " + p.harga + " | stok " + p.stok);
+  });
+  baris.push("");
+  baris.push("nama termurah: " + daftarProduk.reduce(function (a, b) {
+    return a.harga < b.harga ? a : b;
+  }).nama);
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-produk"), teks);
+});
+
+document.getElementById("btn-08-total").addEventListener("click", function () {
+  const tersedia = daftarProduk.filter(function (p) { return p.stok > 0; });
+  const subtotal = tersedia.reduce(function (total, p) {
+    return total + p.harga * p.stok;
+  }, 0);
+
+  const baris = [];
+  baris.push("barang tersedia: " + tersedia.length + " dari " + daftarProduk.length);
+  baris.push("subtotal: " + subtotal);
+  baris.push("setelah diskon 10%: " + Math.round(subtotal * 0.9));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis08(document.getElementById("keluaran-08-produk"), teks);
+});
+</script>
+
+</body>
+</html>

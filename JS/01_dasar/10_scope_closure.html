@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 10 - SCOPE & CLOSURE
+  =============================================================================
+
+  PRASYARAT : materi 09 (string)
+  ESTIMASI  : 50 menit
+  FILE      : 01_dasar/10_scope_closure.html
+
+  PETA BAGIAN:
+    1. Apa itu scope
+    2. Block scope dengan let dan const
+    3. Var dan hoisting
+    4. Closures
+    5. Closure yang berguna: state privat
+    6. IIFE
+    7. Loop dengan let
+    +  Latihan
+
+  CATATAN:
+    Scope menjelaskan dari mana sebuah variabel bisa
+    dilihat. Closure menjelaskan bagaimana sebuah
+    variabel bisa tetap hidup melewati waktu ketika
+    biasanya sudah hilang.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 10 — Scope &amp; Closure</title>
+  <meta name="description" content="Materi JavaScript 10: scope, block scope dengan let dan const, var dan hoisting, closure, state privat, IIFE, dan perulangan dengan let.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 10 --- */
+    .demo-10-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-10-panel {
+      flex: 1 1 250px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-10-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-10-alat {
+      display: grid;
+      gap: .45rem;
+      font-size: .88rem;
+    }
+
+    .demo-10-alat label { font-weight: 600; }
+
+    .demo-10-alat input[type="text"],
+    .demo-10-alat select {
+      width: 100%;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-10-alat input[type="text"]:focus,
+    .demo-10-alat select:focus {
+      outline: 3px solid #bfdbfe;
+      outline-offset: 1px;
+      border-color: #3b82f6;
+    }
+
+    .demo-10-keluaran {
+      margin: .6rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font: .82rem/1.6 ui-monospace, monospace;
+      color: #334155;
+      white-space: pre-wrap;
+      min-height: 2.6rem;
+    }
+
+    .demo-10-tombol {
+      justify-self: start;
+      padding: .45rem .85rem;
+      border: 1px solid #4f46e5;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background-color .2s ease;
+    }
+
+    .demo-10-tombol:hover { background: #4338ca; }
+
+    .demo-10-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-10-tombol-sekunder {
+      background: #fff;
+      color: #4f46e5;
+    }
+
+    .demo-10-tombol-sekunder:hover { background: #eef2ff; }
+
+    .demo-10-penghitung {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      margin: .6rem 0 0;
+      padding: .6rem .8rem;
+      border-radius: 8px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+    }
+
+    .demo-10-penghitung strong {
+      font-size: 1.6rem;
+      color: #4338ca;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-10-penghitung span { font-size: .85rem; color: #4f46e5; }
+
+    .demo-10-tombol-kecil {
+      padding: .25rem .6rem;
+      border: 1px solid #c7d2fe;
+      border-radius: 6px;
+      background: #fff;
+      color: #4338ca;
+      font: inherit;
+      font-size: .78rem;
+      cursor: pointer;
+    }
+
+    .demo-10-tombol-kecil:hover { background: #eef2ff; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 10</p>
+    <h1>Scope &amp; Closure</h1>
+    <p class="ringkas">
+      Scope menentukan dari mana sebuah variabel bisa
+      diakses, dan closure adalah cara sebuah variabel
+      tetap hidup lebih lama dari biasanya. Materi ini
+      menutup rangkaian materi dasar JavaScript dengan
+      kedua konsep itu.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 09</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Apa itu scope</a></li>
+      <li><a href="#bagian-2">Block scope dengan let dan const</a></li>
+      <li><a href="#bagian-3">Var dan hoisting</a></li>
+      <li><a href="#bagian-4">Closures</a></li>
+      <li><a href="#bagian-5">Closure yang berguna: state privat</a></li>
+      <li><a href="#bagian-6">IIFE</a></li>
+      <li><a href="#bagian-7">Loop dengan let</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan apa yang dimaksud dengan scope.</li>
+      <li>Menggunakan <code>let</code> dan <code>const</code> dengan benar.</li>
+      <li>Memahami efek hoisting pada <code>var</code>.</li>
+      <li>Membuat closure dan menjelaskan apa yang dipegangnya.</li>
+      <li>Menyembunyikan state di balik fungsi penghitung.</li>
+      <li>Menggunakan IIFE untuk membuat scope privat.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Apa itu scope</h2>
+
+    <p>
+      Scope adalah aturan yang menentukan dari mana sebuah
+      variabel bisa diakses. Kalau variabel berada di dalam
+      sebuah fungsi, kode di luar fungsi itu tidak bisa
+      melihatnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">scope.js</div>
+<pre><code>const luar = 'saya terlihat';
+
+function contoh() {
+  const dalam = 'saya hanya di sini';
+
+  console.log(luar);    // bisa
+  console.log(dalam);   // bisa
+}
+
+contoh();
+console.log(dalam);     // ReferenceError: dalam is not defined</code></pre>
+    </div>
+
+    <p>
+      JavaScript punya beberapa tingkat scope: global,
+      function, block, dan module. Yang paling sering
+      membuat orang tersesat adalah block scope.
+    </p>
+
+    <table>
+      <caption>Tingkat scope</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tingkat</th>
+          <th scope="col">Dibatasi oleh</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Global</td><td>Seluruh program</td><td><code>var</code> di luar fungsi</td></tr>
+        <tr><td>Function</td><td>Isi fungsi</td><td><code>const</code> di dalam fungsi</td></tr>
+        <tr><td>Block</td><td><code>{ }</code></td><td><code>let</code> di dalam blok</td></tr>
+        <tr><td>Module</td><td>Berkas <code>import</code></td><td>Semua variabel di module</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Prinsip praktis</strong>
+      Usahakan variabel tetap sedekat mungkin dengan tempat
+      ia dipakai. Kalau sebuah variabel hanya dipakai di
+      dalam satu fungsi, letakkan di sana.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Block scope dengan let dan const</h2>
+
+    <p>
+      <code>let</code> dan <code>const</code> dibatasi oleh
+      blok, yaitu bagian kode di antara kurung kurawal.
+      Blok include badan fungsi, tubuh perulangan, dan
+      blok <code>if</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">block.js</div>
+<pre><code>if (true) {
+  const diBlok = 'hanya di dalam if';
+  console.log(diBlok);      // bisa
+}
+
+console.log(diBlok);        // ReferenceError
+
+for (let i = 0; i < 3; i++) {
+  console.log(i);           // 0, 1, 2
+}
+console.log(i);             // ReferenceError</code></pre>
+    </div>
+
+    <table>
+      <caption>Perbandingan let dan const</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">let</th>
+          <th scope="col">const</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Deklarasi ulang</td><td>Tidak boleh</td><td>Tidak boleh</td></tr>
+        <tr><td>Diubah setelah dibuat</td><td>Boleh</td><td>Tidak boleh</td></tr>
+        <tr><td>Harus diberi nilai awal</td><td>Tidak wajib</td><td>Wajib</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">const-objek.js</div>
+<pre><code>const pengaturan = { tema: 'terang' };
+
+pengaturan.tema = 'gelap';    // boleh — isinya berubah
+// pengaturan = { tema: 'netral' };  // TypeError — variabelnya tidak boleh diganti</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong><code>const</code> untuk hampir semuanya</strong>
+      Gunakan <code>const</code> sebagai pilihan bawaan, dan
+      <code>let</code> hanya ketika nilainya memang perlu
+      diganti. <code>const</code> memaksa kamu berhenti
+      sejenak dan berpikir soalnilainya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Var dan hoisting</h2>
+
+    <p>
+      <code>var</code> punya function scope, bukan block
+      scope. Variabel <code>var</code> yang dideklarasikan di
+      dalam blok <code>if</code> tetap terlihat di seluruh
+      fungsi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">var.js</div>
+<pre><code>if (true) {
+  var nama = 'Andi';
+}
+
+console.log(nama);   // "Andi" — bocor keluar dari blok!</code></pre>
+    </div>
+
+    <p>
+      Hoisting berarti deklarasi variabel diproses lebih
+      awal, sebelum baris kodenya dijalankan. Karena itu
+      memakai variabel sebelum baris deklarasinya tidak
+      langsung error, tapi memberi nilai yang tidak
+      terduga.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hoisting.js</div>
+<pre><code>console.log(nilai);   // undefined — bukan error!
+var nilai = 5;
+
+console.log(lain);    // ReferenceError — let tidak di-hoist
+let lain = 5;</code></pre>
+    </div>
+
+    <table>
+      <caption>Perilaku berdasarkan cara deklarasi</caption>
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">var</th>
+          <th scope="col">let / const</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Dipakai sebelum deklarasi</td><td><code>undefined</code></td><td>Error</td></tr>
+        <tr><td>Deklarasi ulang</td><td>Diizinkan</td><td>Error</td></tr>
+        <tr><td>Batasi</td><td>Fungsi</td><td>Blok</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Pakai <code>var</code> hanya untuk kode lama</strong>
+      Kode lama yang ditulis sebelum ES6 masih memakai
+      <code>var</code>. Untuk kode baru, <code>let</code> dan
+      <code>const</code> hampir selalu lebih aman karena
+      menangkap kesalahan lebih awal.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Closures</h2>
+
+    <p>
+      Closure terjadi ketika sebuah fungsi dibuat di dalam
+      fungsi lain, dan fungsi itu memakai variabel dari
+      lingkungan tempat ia dibuat. Fungsi itu "memegang"
+      variabel tersebut.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">closure.js</div>
+<pre><code>function buatPenghitung() {
+  let hitung = 0;
+
+  return function () {
+    hitung = hitung + 1;
+    return hitung;
+  };
+}
+
+const penghitung = buatPenghitung();
+console.log(penghitung());   // 1
+console.log(penghitung());   // 2
+console.log(penghitung());   // 3
+
+const penghitungLain = buatPenghitung();
+console.log(penghitungLain());  // 1 — hitunganya terpisah</code></pre>
+    </div>
+
+    <p>
+      Variabel <code>hitung</code> keluar dari fungsi
+      <code>buatPenghitung</code> setelah fungsi itu selesai,
+      tapi tetap hidup karena dipegang oleh fungsi yang
+      dikembalikannya.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Penghitung yang Closure buat</p>
+      <div class="demo-10-alat">
+        <label for="demo-10-nama">Buat penghitung baru</label>
+        <input type="text" id="demo-10-nama" value="Penghitung A">
+        <button class="demo-10-tombol" type="button" id="demo-10-buat">Buat</button>
+        <div class="demo-10-penghitung">
+          <strong id="demo-10-nilai">0</strong>
+          <span id="demo-10-label">Penghitung A</span>
+          <button class="demo-10-tombol-kecil" type="button" id="demo-10-naik">+1</button>
+        </div>
+        <p class="demo-10-keluaran" id="demo-10-keluaran">Klik +1 beberapa kali.</p>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Setiap panggilan punya closure sendiri</strong>
+      Dua penghitung yang dibuat dari fungsi yang sama punya
+      variabel <code>hitung</code> yang terpisah. Inilah
+      dasar dari banyak pola seperti cache dan counter.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Closure yang berguna: state privat</h2>
+
+    <p>
+      Closure bisa dipakai untuk menyembunyikan variabel
+      supaya tidak bisa diubah dari luar. Yang diekspos
+      hanya fungsi yang sudah menentukan aturannya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">state-pribat.js</div>
+<pre><code>function buatDompet(saldoAwal) {
+  let saldo = saldoAwal;
+
+  return {
+    setor(nominal) {
+      if (nominal <= 0) {
+        throw new Error('Nominal harus lebih dari nol');
+      }
+      saldo += nominal;
+    },
+    tarik(nominal) {
+      if (nominal > saldo) {
+        throw new Error('Saldo tidak cukup');
+      }
+      saldo -= nominal;
+    },
+    getSaldo() {
+      return saldo;
+    }
+  };
+}
+
+const dompet = buatDompet(100000);
+dompet.setor(50000);
+console.log(dompet.getSaldo());   // 150000
+
+// variabel saldo tidak bisa diakses langsung
+console.log(dompet.saldo);        // undefined</code></pre>
+    </div>
+
+    <p>
+      Perhatikan <code>getSaldo()</code> memakai getter.
+      Getter membuat akses terlihat seperti membaca properti,
+      tapi tetap berupa fungsi.
+    </p>
+
+    <aside class="tips">
+      <strong>Kenapa ini lebih baik</strong>
+      Dengan begitu, aturan "saldo tidak boleh negatif"
+      berlaku di satu tempat. Tidak ada cara lain untuk
+      mengubah saldo tanpa melewati pemeriksaan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> IIFE</h2>
+
+    <p>
+      IIFE adalah fungsi yang langsung dipanggil setelah
+      didefinisikan. Tujuannya sama dengan closure: membuat
+      scope sendiri supaya variabel di dalamnya tidak
+      bocor ke luar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">iife.js</div>
+<pre><code>(function () {
+  const rahasia = 'tidak terlihat dari luar';
+  console.log(rahasia);
+})();
+
+console.log(rahasia);   // ReferenceError
+
+// versi modern dengan arrow function
+(() => {
+  const jugaRahasia = 'sama saja';
+})();</code></pre>
+    </div>
+
+    <p>
+      IIFE sering dipakai di file JavaScript yang sengaja
+      dibungkus agar tidak mencemari namespace global.
+      <code>type="module"</code> melakukan hal serupa secara
+      otomatis, sehingga di kode modern IIFE jarang
+      diperlukan.
+    </p>
+
+    <aside class="catatan">
+      <strong>Perhatikan titik koma</strong>
+      Baris sebelum IIFE yang tidak diakhiri titik koma
+      bisa membuat IIFE terpanggil sebagai bagian dari
+      baris sebelumnya. Selalu akhiri baris sebelumnya dengan
+      titik koma atau kurung kurawal.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Loop dengan let</h2>
+
+    <p>
+      Karena <code>let</code> punya block scope, variabel
+      loop akan punya nilai berbeda di setiap putaran. Ini
+      menyelesaikan masalah klasik yang menyulitkan dengan
+      <code>var</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">loop-let.js</div>
+<pre><code>const denganVar = [];
+for (var i = 0; i < 3; i++) {
+  denganVar.push(function () { return i; });
+}
+console.log(denganVar[0]());   // 3 — semua Closure berbagi satu i
+
+const denganLet = [];
+for (let j = 0; j < 3; j++) {
+  denganLet.push(function () { return j; });
+}
+console.log(denganLet[0]());   // 0 — setiap Closure punya j sendiri</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Bandingkan var dan let di loop</p>
+      <div class="demo-10-alat">
+        <button class="demo-10-tombol demo-10-tombol-sekunder" type="button" id="demo-10-var">Jalankan dengan var</button>
+        <button class="demo-10-tombol demo-10-tombol-sekunder" type="button" id="demo-10-let">Jalankan dengan let</button>
+        <p class="demo-10-keluaran" id="demo-10-keluaran-loop"></p>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Masalahnya muncul nanti, bukan sekarang</strong>
+      Kode dengan <code>var</code> di dalam loop sering
+      terlihat benar saat ditulis dan baru salah setelah
+      dipanggil. Closure yang salah sulit ditemukan.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis fungsi yang mengembalikan closure yang mengembalikan
+        nilai string tertentu, lalu panggil closure itu
+        dua kali dari luar fungsi. Jelaskan apa yang
+        sebenarnya dipegang closure.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat penghitung yang naik satu tiap kali dipanggil.
+        Buat dua penghitung dan tunjukkan bahwa hitungannya
+        terpisah.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis fungsi yang mengembalikan objek dengan tiga
+        method: tambah, kurangi, dan lihat. Semua bekerja
+        pada variabel privat di dalam closure.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis fungsi <code>buatPenghitungMulai(n)</code> yang
+        bisa mulai dari angka tertentu, lalu buat dua
+        penghitung dengan nilai awal berbeda.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis loop dengan <code>var</code> yang menyimpan
+        fungsi di dalam array, lalu panggil semua fungsi itu.
+        Ulangi dengan <code>let</code> dan jelaskan
+        bedanya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat modul <code>hitungRataRata</code> yang
+        menyimpan array nilai secara privat, menyediakan
+        method untuk menambah nilai, menghitung rata-rata,
+        dan mengambil jumlah data. Pastikan nilai di luar
+        modul tidak bisa diubah langsung.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="09_string.html">Materi 09: String</a>
+    <a href="../02_dom/11_mengenal_dom.html">Materi 11: Mengenal DOM &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 10 · Scope &amp; Closure · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+  (function () {
+    /* --- closure: penghitung --- */
+    var nilai = document.getElementById('demo-10-nilai');
+    var label = document.getElementById('demo-10-label');
+    var naik = document.getElementById('demo-10-naik');
+    var buat = document.getElementById('demo-10-buat');
+    var nama = document.getElementById('demo-10-nama');
+    var keluaran = document.getElementById('demo-10-keluaran');
+    if (!nilai || !naik || !buat) { return; }
+
+    var penghitung = 0;
+
+    function buatPenghitung() {
+      var hitung = 0;
+      return function () {
+        hitung += 1;
+        return hitung;
+      };
+    }
+
+    var hitungAktif = buatPenghitung();
+
+    naik.addEventListener('click', function () {
+      penghitung = hitungAktif();
+      nilai.textContent = String(penghitung);
+      keluaran.textContent = 'Penghitung naik ke ' + penghitung +
+        '. Nilai ini disimpan di closure, bukan di variabel global.';
+    });
+
+    buat.addEventListener('click', function () {
+      hitungAktif = buatPenghitung();
+      penghitung = 0;
+      nilai.textContent = '0';
+      label.textContent = nama.value || 'Penghitung baru';
+      keluaran.textContent = 'Penghitung baru dibuat. Hitungan dimulai dari nol lagi.';
+    });
+
+    /* --- loop: var vs let --- */
+    var jalankanVar = document.getElementById('demo-10-var');
+    var jalankanLet = document.getElementById('demo-10-let');
+    var keluaranLoop = document.getElementById('demo-10-keluaran-loop');
+    if (!jalankanVar || !jalankanLet || !keluaranLoop) { return; }
+
+    jalankanVar.addEventListener('click', function () {
+      var hasil = [];
+      for (var i = 0; i < 3; i++) {
+        hasil.push(function () { return i; });
+      }
+      keluaranLoop.textContent = 'Dengan var:\n' +
+        hasil.map(function (f) { return f(); }).join(', ') +
+        '\nSemua closure berbagi satu variabel i, jadi semuanya mengembalikan nilai yang sama.';
+    });
+
+    jalankanLet.addEventListener('click', function () {
+      var hasil = [];
+      for (let j = 0; j < 3; j++) {
+        hasil.push(function () { return j; });
+      }
+      keluaranLoop.textContent = 'Dengan let:\n' +
+        hasil.map(function (f) { return f(); }).join(', ') +
+        '\nSetiap closure punya variabel j sendiri, jadi hasilnya berbeda-beda.';
+    });
+  })();
+</script>
+
+</body>
+</html>

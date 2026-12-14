@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 04 - PERCABANGAN (IF, ELSE, SWITCH, TERNARY)
+  =============================================================================
+
+  PRASYARAT : materi 03 (tipe data & operator)
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/04_percabangan.html
+
+  PETA BAGIAN:
+    1. if: dasar percabangan
+    2. else if dan else
+    3. Operator logika: &&, ||, !
+    4. switch
+    5. Operator ternary
+    6. Blok if tanpa kurung kurawal
+    +  Latihan
+
+  CATATAN:
+    Percabangan adalah tempat logika(if) paling sering salah: nilai
+    0, "", false, null, undefined, dan NaN semuanya bernilai falsy, dan
+    if(number) selalu bernilai benar.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 04 — Percabangan (if, else, switch, ternary)</title>
+  <meta name="description" content="Materi JS 04: percabangan if, else if, else, operator logika && || !, switch, operator ternary, dan jebakan nilai falsy.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 04</p>
+    <h1>Percabangan (if, else, switch, ternary)</h1>
+    <p class="ringkas">
+      Percabangan membuat program mengambil keputusan. Di sini kamu
+      belajar menulis kondisi yang benar, memilih antara
+      <code>if</code> dan <code>switch</code>, serta éviter jebakan
+      paling mengelabukan: nilai yang dianggap benar padahal bukan.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 03</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">if: dasar percabangan</a></li>
+      <li><a href="#bagian-2">else if dan else</a></li>
+      <li><a href="#bagian-3">Operator logika</a></li>
+      <li><a href="#bagian-4">switch</a></li>
+      <li><a href="#bagian-5">Operator ternary</a></li>
+      <li><a href="#bagian-6">Kurung kurawal dan jebakan falsy</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis percabangan <code>if</code>, <code>else if</code>, dan
+        <code>else</code> dengan kondisi yang benar.</li>
+      <li>Menggunakan <code>&amp;&amp;</code>, <code>||</code>, dan
+        <code>!</code> untuk menggabungkan kondisi.</li>
+      <li>Memilih <code>switch</code> ketika nilainya banyak dan tetap
+        satu.</li>
+      <li>Menggunakan operator ternary untuk pilihan sederhana.</li>
+      <li>Menjelaskan perbedaan nilai <em>truthy</em> dan
+        <em>falsy</em>.</li>
+      <li>Menghindari jebakan penulisan <code>if</code> tanpa kurung
+        kurawal.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> if: dasar percabangan</h2>
+
+    <p>
+      <code>if</code> menjalankan satu blok kode <strong>hanya kalau</strong>
+      kondisinya bernilai benar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk paling sederhana</div>
+      <pre><code>const umur = 20;
+
+if (umur &gt;= 17) {
+  console.log("Boleh masuk");
+}</code></pre>
+    </div>
+
+    <p>
+      Kurung kurawal <code>{ }</code> menentukan apa yang "milik"
+      <code>if</code>. Tanpa kurung kurawal, hanya statement pertama
+      yang jadi bagian dari <code>if</code> — ini salah satu jebakan
+      paling sering terjadi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perbedaan dengan dan tanpa kurung kurawal</div>
+      <pre><code>// BENAR
+if (umur &gt;= 17) {
+  console.log("Boleh masuk");
+  console.log("Simpan identitas");
+}
+
+// SALAH: hanya baris pertama yang memenuhi kondisi
+if (umur &gt;= 17)
+  console.log("Boleh masuk");
+  console.log("Selalu dijalankan!");</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Analogi</strong>
+      <code>if</code> adalah penjaga pintu: kalau kondisinya memenuhi,
+      pintunya dibuka dan seluruh isi ruangan itu ikut masuk. Tanpa
+      kurung kurawal, hanya orang pertama yang diizinkan masuk.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — cek kelayakan dengan if</p>
+      <p style="margin-bottom:.5rem">
+        Masukkan umur, lalu tekan tombol. Program menentukan boleh atau
+        tidak, dan menampilkan alasannya.
+      </p>
+      <input id="in-umur" type="number" value="16" aria-label="Umur">
+      <button id="btn-umur">Periksa</button>
+      <pre id="out-umur" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> else if dan else</h2>
+
+    <p>
+      Saat satu variabel bisa punya beberapa kategori, gunakan rantai
+      <code>else if</code>. Blok pertama yang kondisinya benar akan
+      dieksekusi, dan blok setelahnya <strong>dilewati</strong>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">rantai else if</div>
+      <pre><code>const nilai = 75;
+
+if (nilai &gt;= 85) {
+  console.log("Nilai A");
+} else if (nilai &gt;= 75) {
+  console.log("Nilai B");
+} else if (nilai &gt;= 60) {
+  console.log("Nilai C");
+} else {
+  console.log("Nilai D, perlu remedial");
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan urutannya: kondisi paling spesifik diletakkan paling
+      atas. Kalau kamu menulis <code>nilai &gt;= 60</code> pertama,
+      semua nilai di atas 60 akan jatuh ke cabang pertama dan nilai 75
+      tidak akan pernah sampai ke cabang "Nilai B".
+    </p>
+
+    <aside class="peringatan">
+      <strong>Urutan itu menentukan hasil</strong>
+      Rantai <code>if / else if</code> selalu dievaluasi dari atas ke
+      bawah dan berhenti di cabang pertama yang cocok. Kondisi yang
+      lebih umum harus diletakkan setelah kondisi yang lebih spesifik.
+    </aside>
+
+    <h3>Blok else sebagai jaring pengaman</h3>
+
+    <p>
+      Blok <code>else</code> tanpa kondisi berguna untuk menangani
+      "kasus lain". Latihan terbaik: ceasekan dari kasus yang paling
+      sering terjadi, lalu tutup dengan <code>else</code> untuk
+      penangkapan kondisi tak terduga.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola jaring pengaman</div>
+      <pre><code>let status = "unknown";
+
+if (nilai &gt;= 85) {
+  status = "A";
+} else if (nilai &gt;= 75) {
+  status = "B";
+} else {
+  status = "di bawah B";   // jaring pengaman
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Operator logika: &amp;&amp;, ||, !</h2>
+
+    <p>
+      Operator logika menggabungkan beberapa kondisi menjadi satu
+      nilai boolean.
+    </p>
+
+    <table>
+      <caption>Arti operator logika</caption>
+      <thead>
+        <tr>
+          <th scope="col">Operator</th>
+          <th scope="col">Nama</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>&amp;&amp;</code></td>
+          <td>AND</td>
+          <td>Benar hanya jika <strong>semua</strong> operandnya benar</td>
+        </tr>
+        <tr>
+          <td><code>||</code></td>
+          <td>OR</td>
+          <td>Benar jika <strong>salah satu</strong> operandnya benar</td>
+        </tr>
+        <tr>
+          <td><code>!</code></td>
+          <td>NOT</td>
+          <td>Membalik nilai boolean</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">contoh penggunaan</div>
+      <pre><code>const umur = 20;
+const punyaSim = true;
+
+if (umur &gt;= 17 &amp;&amp; punyaSim) {
+  console.log("Boleh menyetir");
+}
+
+if (umur &gt;= 17 || punyaSim) {
+  console.log("Salah satu saja sudah cukup");
+}
+
+if (!punyaSim) {
+  console.log("Belum punya sim");
+}</code></pre>
+    </div>
+
+    <h3>Short-circuit:&& dan || tidak selalu mengevaluasi semuanya</h3>
+
+    <p>
+      JavaScript mengevaluasi operand kiri lebih dulu. Kalau hasilnya
+      sudah pasti, operand kanan <strong>tidak dievaluasi sama
+      sekali</strong>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">short-circuit</div>
+      <pre><code>const user = null;
+
+// && : operand kiri falsy -> operand kanan TIDAK dijalankan
+console.log(user &amp;&amp; user.nama);  // null (aman, tidak error)
+
+// || : operand kiri truthy -> operand kanan TIDAK dijalankan
+console.log("Halo" || "Selamat malam"); // "Halo"</code></pre>
+    </div>
+
+    <p>
+      Ini yang membuat pola <code>objek &amp;&amp; objek.properti</code>
+      aman. Bandingkan dengan akses langsung pada
+      <code>null</code> yang akan melempar
+      <code>TypeError</code>.
+    </p>
+
+    <aside class="tips">
+      <strong>Manfaatkan short-circuit</strong>
+      Urutan operand itu penting: letakkan kondisi yang paling mungkin
+      "gagal" atau paling mahal di sebelah kiri. Untuk nilai
+      cadangan, gunakan <code>nilaiDefault ?? nilaiCadangan</code> —
+      bukan <code>||</code> — supaya <code>0</code> dan string kosong
+      tidak ikut tergantikan.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — kombinasi kondisi dengan operator logika</p>
+      <p style="margin-bottom:.5rem">
+        Isi umur, platoon, dan nominal. Program akan menentukan
+        diskon mana yang berlaku dan menampilkan alasan lengkapnya.
+      </p>
+      <input id="in-d-umur" type="number" value="22" aria-label="Umur">
+      <select id="in-d-platoon" aria-label="Platoon">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+      </select>
+      <input id="in-d-belanja" type="number" value="250000" aria-label="Total belanja">
+      <button id="btn-diskon">Cek diskon</button>
+      <pre id="out-diskon" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> switch</h2>
+
+    <p>
+      <code>switch</code> cocok ketika kamu membandingkan satu nilai
+      dengan beberapa pilihan tetap.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola switch</div>
+      <pre><code>const hari = "Sabtu";
+
+switch (hari) {
+  case "Senin":
+  case "Selasa":
+  case "Rabu":
+  case "Kamis":
+  case "Jumat":
+    console.log("Hari kerja");
+    break;
+  case "Sabtu":
+  case "Minggu":
+    console.log("Akhir pekan");
+    break;
+  default:
+    console.log("Hari tidak dikenal");
+}</code></pre>
+    </div>
+
+    <p>
+      Yang sering terlewat: <strong><code>break</code> itu wajib</strong>
+      (kecuali di <code>default</code>). Tanpa <code>break</code>,
+      eksekusi <em>jatuh ke bawah</em> ke <code>case</code> berikutnya.
+      Ini yang membuat beberapa <code>case</code> boleh digabung seperti
+      contoh di atas.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Fall-through tanpa disengaja</strong>
+      <code>switch</code> tanpa <code>break</code> akan terus berjalan
+      ke bawah dan menghasilkan jawaban yang sangat membingungkan.
+      Kalau memang ingin jatuh ke bawah secara sengaja, tulis
+      komentar <code>// fallthrough</code> di case tersebut supaya
+      pembaca tahu itu disengaja.
+    </aside>
+
+    <h3>Kapan memakai switch, kapan if?</h3>
+
+    <table>
+      <caption>Pilihan antara switch dan if/else</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kondisi</th>
+          <th scope="col">Pilihan terbaik</th>
+          <th scope="col">Alasan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Satu nilai, banyak pilihan tetap</td>
+          <td><code>switch</code></td>
+          <td>Lebih ringkas dan mudah dipindai</td>
+        </tr>
+        <tr>
+          <td>Range (<code>&gt;= 80</code>)</td>
+          <td><code>if / else if</code></td>
+          <td><code>case</code> hanya bisa nilai tetap</td>
+        </tr>
+        <tr>
+          <td>Kondisi majemuk</td>
+          <td><code>if</code></td>
+          <td>Lebih mudah dibaca daripada menumpuk case</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Demo — switch untuk memetakan hari</p>
+      <p style="margin-bottom:.5rem">
+        Pilih hari, lalu program menampilkan jenis hari, jam kerja,
+        dan pesan khusus untuk hari tersebut.
+      </p>
+      <select id="in-hari" aria-label="Pilih hari">
+        <option>Senin</option>
+        <option>Selasa</option>
+        <option>Rabu</option>
+        <option>Kamis</option>
+        <option>Jumat</option>
+        <option>Sabtu</option>
+        <option>Minggu</option>
+      </select>
+      <button id="btn-hari">Tampilkan</button>
+      <pre id="out-hari" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Operator ternary</h2>
+
+    <p>
+      Operator ternary adalah bentuk <code>if ... else</code> dalam satu
+      baris. Sintaksnya:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">ternary</div>
+      <pre><code>const umur = 20;
+
+const status = umur &gt;= 17 ? "boleh" : "tidak boleh";
+console.log(status);</code></pre>
+    </div>
+
+    <p>
+      Bentuknya: <code>kondisi ? nilaiJikaBenar : nilaiJikaSalah</code>.
+      Kalau kondisinya benar, nilai di tengah dipakai; kalau salah,
+      nilai paling kanan dipakai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">if/else yang setara</div>
+      <pre><code>let status;
+if (umur &gt;= 17) {
+  status = "boleh";
+} else {
+  status = "tidak boleh";
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kapan memakai ternary</strong>
+      Gunakan ternary hanya untuk keputusan sederhana yang hasilnya
+      satu nilai: pilih warna, pilih label, pilih kelas CSS. Jangan
+      dipakai untuk logika berlapis — dua ternary bersarang sangat
+      sulit dibaca.
+    </aside>
+
+    <p>
+      Karena ternary mengembalikan nilai, ia bisa langsung dipakai di
+      dalam template literal atau atribut HTML:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">ternary di dalam template literal</div>
+      <pre><code>const aktif = true;
+const kelas = aktif ? "aktif" : "nonaktif";
+const html = `&lt;span class="${kelas}"&gt;${aktif ? "ON" : "OFF"}&lt;/span&gt;`;</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Kurung kurawal dan jebakan nilai falsy</h2>
+
+    <p>
+      JavaScript hanya punya satu tipe boolean, tapi nilai lain bisa
+      dipakai dalam kondisi. Nilai yang dianggap <strong>benar</strong>
+      disebut <em>truthy</em>, yang lain <em>falsy</em>.
+    </p>
+
+    <table>
+      <caption>Daftar nilai falsy di JavaScript</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nilai falsy</th>
+          <th scope="col">Tipe</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>false</code></td><td>boolean</td></tr>
+        <tr><td><code>0</code></td><td>number</td></tr>
+        <tr><td><code>-0</code></td><td>number</td></tr>
+        <tr><td><code>0n</code></td><td>bigint</td></tr>
+        <tr><td><code>""</code></td><td>string</td></tr>
+        <tr><td><code>null</code></td><td>object</td></tr>
+        <tr><td><code>undefined</code></td><td>undefined</td></tr>
+        <tr><td><code>NaN</code></td><td>number</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Selain enam nilai di atas, <strong>semua nilai lain adalah
+      truthy</strong> — termasuk string <code>"0"</code>,
+      <code>"false"</code>, array kosong <code>[]</code>, dan objek
+      kosong <code>{}</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">jebakan paling umum</div>
+      <pre><code>const total = 0;
+
+if (total) {
+  console.log("Ada total");   // TIDAK dijalankan: 0 itu falsy
+}
+
+// lebih aman dan eksplisit:
+if (total &gt; 0) {
+  console.log("Ada total");
+}
+
+// untuk form, string kosong perlu ditangani:
+const nama = "";
+if (nama) {                   // "" adalah falsy, jadi ini aman
+  console.log("Halo " + nama);
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan menulis <code>if (nilai)</code> untuk angka</strong>
+      <code>if (total)</code> gagal membedakan "nol" dari "kosong".
+      Tulis <code>if (total &gt; 0)</code> bila maksudnya "lebih besar
+      dari nol". Compiler JavaScript modern memang memperingatkan
+      kasus ini, tapi aturan manualnya lebih(and-docker) bisa
+      diandalkan.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — mana yang falsy?</p>
+      <p style="margin-bottom:.5rem">
+        Pilih beberapa nilai lalu tekan tombol. Program menunjukkan
+        nilai mana yang dianggap falsy oleh <code>if</code>.
+      </p>
+      <div id="wrap-falsy">
+        <label><input type="checkbox" value="false" checked> false</label>
+        <label><input type="checkbox" value="0" checked> 0</label>
+        <label><input type="checkbox" value="-0"> -0</label>
+        <label><input type="checkbox" value="0n"> 0n</label>
+        <label><input type="checkbox" value="''"> "" (string kosong)</label>
+        <label><input type="checkbox" value="null"> null</label>
+        <label><input type="checkbox" value="undefined"> undefined</label>
+        <label><input type="checkbox" value="NaN"> NaN</label>
+        <label><input type="checkbox" value="'0'"> "0" (string)</label>
+        <label><input type="checkbox" value="'false'"> "false" (string)</label>
+        <label><input type="checkbox" value="[]"> [] (array kosong)</label>
+        <label><input type="checkbox" value="{}"> {} (objek kosong)</label>
+      </div>
+      <button id="btn-falsy" style="margin-top:.6rem">Periksa</button>
+      <pre id="out-falsy" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file
+      materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat program yang menerima angka dan menampilkan pesan
+        berbeda untuk angka positif, nol, dan negatif. Gunakan
+        <code>if</code>, <code>else if</code>, dan <code>else</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis program yang memeriksa apakah sebuah string berisi
+        teks (bukan string kosong). Uji dengan input kosong, spasi,
+        dan teks biasa.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah program latihan 1 menjadi versi <code>switch</code>.
+        Jelaskan mana yang lebih mudah dibaca untuk kasusmu.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat program menu sederhana: pengguna memilih salah satu dari
+        empat opsi lewat <code>&lt;select&gt;</code>, lalu program
+        menampilkan harga masing-masing. Tulis dengan
+        <code>switch</code> dan <code>break</code> yang benar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis fungsi yang menerima tahun lahir dan mengembalikan
+        rentang usia (<code>"remaja"</code>, <code>"dewasa"</code>,
+        <code>"lansia"</code>) memakai rantai <code>else if</code>.
+        Panggil fungsi itu dari program dan tampilkan hasilnya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tulis validator form sederhana yang memeriksa: nama tidak
+        kosong, email mengandung <code>@</code>, dan umur antara 17
+        dan 60. Tampilkan semua pesan error sekaligus, bukan berhenti
+        di error pertama. Jelaskan kenapa
+        <code>&amp;&amp;</code> dipakai di setiap pemeriksaan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="03_tipe_data.html">&larr; Materi 03: Tipe Data</a>
+    <a href="05_perulangan.html">Materi 05: Perulangan &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 04 · Percabangan · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 04 - Percabangan
+   ------------------------------------------------------------------ */
+
+function tulis(el, baris) {
+  el.textContent = el.textContent.includes("Output akan tampil")
+    ? baris
+    : el.textContent + "\n" + baris;
+}
+
+/* ---------- Demo: cek umur ---------- */
+const outUmur = document.getElementById("out-umur");
+document.getElementById("btn-umur").addEventListener("click", function () {
+  const umur = Number(document.getElementById("in-umur").value);
+  const baris = [];
+  let hasil;
+
+  if (!document.getElementById("in-umur").value) {
+    hasil = "Isi dulu umurnya.";
+  } else if (umur >= 17) {
+    hasil = "Boleh masuk (usia " + umur + ")";
+  } else {
+    hasil = "Belum boleh (usia " + umur + ", minimal 17)";
+  }
+
+  baris.push("hasil : " + hasil);
+  baris.push("umur adalah angka : " + !Number.isNaN(umur));
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis(outUmur, teks);
+});
+
+/* ---------- Demo: diskon ---------- */
+const outDiskon = document.getElementById("out-diskon");
+document.getElementById("btn-diskon").addEventListener("click", function () {
+  const umur = Number(document.getElementById("in-d-umur").value);
+  const platoon = document.getElementById("in-d-platoon").value;
+  const belanja = Number(document.getElementById("in-d-belanja").value);
+
+  const alasan = [];
+  let diskon = 0;
+
+  if (belanja >= 200000 && platoon === "A") {
+    diskon = 0.15;
+    alasan.push("belanja >= 200rb dan platoon A");
+  } else if (umur < 23 && belanja >= 100000) {
+    diskon = 0.1;
+    alasan.push("usia < 23 dan belanja >= 100rb");
+  } else if (platoon === "C" && belanja >= 50000) {
+    diskon = 0.05;
+    alasan.push("platoon C dan belanja >= 50rb");
+  } else {
+    alasan.push("tidak memenuhi syarat diskon mana pun");
+  }
+
+  const total = belanja * (1 - diskon);
+  const baris = [
+    "kondisi    : " + alasan.join("; "),
+    "diskon     : " + Math.round(diskon * 100) + "%",
+    "total bayar: " + Math.round(total)
+  ];
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis(outDiskon, teks);
+});
+
+/* ---------- Demo: switch hari ---------- */
+const outHari = document.getElementById("out-hari");
+document.getElementById("btn-hari").addEventListener("click", function () {
+  const hari = document.getElementById("in-hari").value;
+  const baris = [];
+  let jenis;
+
+  switch (hari) {
+    case "Senin":
+    case "Selasa":
+    case "Rabu":
+    case "Kamis":
+      jenis = "Hari kerja";
+      baris.push("jam kerja : 08.00 - 17.00");
+      break;
+    case "Jumat":
+      jenis = "Hari kerja ( Jumat pendek)";
+      baris.push("jam kerja : 08.00 - 15.00");
+      break;
+    case "Sabtu":
+      jenis = "Akhir pekan";
+      baris.push("jam kerja : tutup, Except shift");
+      break;
+    case "Minggu":
+      jenis = "Akhir pekan";
+      baris.push("jam kerja : tutup");
+      break;
+    default:
+      jenis = "Tidak dikenal";
+      baris.push("jam kerja : -");
+      break;
+  }
+
+  baris.unshift("jenis hari : " + jenis);
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis(outHari, teks);
+});
+
+/* ---------- Demo: nilai falsy ---------- */
+const outFalsy = document.getElementById("out-falsy");
+document.getElementById("btn-falsy").addEventListener("click", function () {
+  const kotak = document.querySelectorAll("#wrap-falsy input[type=checkbox]");
+  const baris = [];
+  let jumlah = 0;
+
+  kotak.forEach(function (cb) {
+    if (!cb.checked) return;
+    const nilai = eval(cb.value);
+    const apa = Boolean(nilai) ? "TRUTHY (dianggap benar)" : "FALSY (dianggap salah)";
+    baris.push(String(nilai).padEnd(12) + " -> " + apa);
+    if (!nilai) jumlah++;
+  });
+
+  baris.push("");
+  baris.push("Total falsy dari " + baris.length + " nilai: " + jumlah);
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis(outFalsy, teks);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  PROYEK 21 - WEBSITE 3 HALAMAN / BERANDA
+  =============================================================================
+  Halaman : index.html (beranda)
+  File lain: tentang.html, kontak.html, style.css
+
+  Yang ditunjukkan:
+    - navigasi antar file dengan aria-current
+    - path relatif ke folder assets (../../assets)
+    - CSS eksternal bersama
+    - hero, kartu, langkah, dan ajakan bertindak
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kopi Nusantara — Kopi lokal, diseduh dengan sabar</title>
+  <meta name="description" content="Kopi Nusantara menyangrai biji kopi lokal dari Gayo, Lampung, dan Toraja. Kenali cerita kami, menu, dan cara memesan.">
+  <meta name="theme-color" content="#14432f">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img src="../../assets/produk-kopi.svg" alt="" width="38" height="38">
+      <span class="brand-name">
+        Kopi Nusantara
+        <small>Sangrai kecil, rasa jujur</small>
+      </span>
+    </a>
+    <nav class="nav-main" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="index.html" aria-current="page">Beranda</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+        <li><a href="kontak.html">Kontak</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" aria-labelledby="judul-hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Roastery kecil di Bandung</p>
+        <h1 id="judul-hero">Kopi lokal,<br><em>diseduh dengan sabar.</em></h1>
+        <p class="lead">
+          Kami menyangrai biji dari Gayo, Lampung, dan Toraja dalam batch
+          kecil. Tidak ada rasa tambahan, tidak ada klaim berlebihan — hanya
+          kopi yang dikerjakan dengan hati-hati.
+        </p>
+        <p class="hero-actions">
+          <a class="btn" href="#menu">Lihat menu</a>
+          <a class="btn btn-outline" href="kontak.html">Kunjungi kami</a>
+        </p>
+
+        <ul class="stats">
+          <li><strong>2019</strong><span>mulai menyangrai</span></li>
+          <li><strong>3</strong><span>daerah asal biji</span></li>
+          <li><strong>48 jam</strong><span>dari sangrai ke kirim</span></li>
+        </ul>
+      </div>
+
+      <figure class="hero-figure">
+        <img src="../../assets/produk-kopi.svg"
+             alt="Ilustrasi cangkir kopi dengan biji sangrai"
+             width="430" height="430">
+        <span class="hero-badge">
+          Batch minggu ini
+          <span>Arabika Gayo · medium roast</span>
+        </span>
+        <figcaption>Ilustrasi produk, bukan foto asli.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== MENU ===================== -->
+  <section class="section section-soft" id="menu" aria-labelledby="judul-menu">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Pilihan kami</p>
+        <h2 id="judul-menu">Tiga cara menikmati kopi Nusantara</h2>
+        <p>
+          Semua biji disangrai sedang agar karakter daerahnya masih terbaca.
+          Pilih sesuai alat yang kamu punya di rumah.
+        </p>
+      </div>
+
+      <div class="grid-cards">
+        <article class="card">
+          <img src="../../assets/produk-kopi.svg" alt="Ilustrasi kemasan biji kopi" width="400" height="300" loading="lazy">
+          <div class="card-body">
+            <h3>Biji Sangrai</h3>
+            <p>Untuk kamu yang punya grinder sendiri dan suka bereksperimen dengan rasio.</p>
+            <ul class="card-meta">
+              <li>200 g</li>
+              <li>Medium</li>
+              <li>Whole bean</li>
+            </ul>
+            <a class="card-link" href="kontak.html">Tanya stok &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="../../assets/produk-buku.svg" alt="Ilustrasi buku panduan menyeduh kopi" width="400" height="300" loading="lazy">
+          <div class="card-body">
+            <h3>Panduan Manual Brew</h3>
+            <p>Buku kecil 48 halaman: takaran, suhu, dan kesalahan yang sering terjadi.</p>
+            <ul class="card-meta">
+              <li>Cetak</li>
+              <li>148 hlm</li>
+              <li>Bahasa Indonesia</li>
+            </ul>
+            <a class="card-link" href="tentang.html#cerita">Kenali dapur kami &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="../../assets/produk-headphone.svg" alt="Ilustrasi headphone untuk mendengarkan musik sambil ngopi" width="400" height="300" loading="lazy">
+          <div class="card-body">
+            <h3>Ruang Seduh</h3>
+            <p>Datang, duduk, dan seduh sendiri. Kami menyediakan alat dan panduan singkat.</p>
+            <ul class="card-meta">
+              <li>30 menit</li>
+              <li>Maks. 6 orang</li>
+              <li>Reservasi</li>
+            </ul>
+            <a class="card-link" href="kontak.html#kunjungi">Atur kunjungan &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LANGKAH ===================== -->
+  <section class="section" id="cara" aria-labelledby="judul-cara">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Dari kami ke cangkirmu</p>
+        <h2 id="judul-cara">Empat langkah, tanpa jalan pintas</h2>
+        <p>
+          Prosesnya sederhana, tetapi setiap langkah menentukan rasa. Inilah
+          yang terjadi sebelum kopi sampai di rumahmu.
+        </p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <strong>Pilih biji</strong>
+          <p>Kami mencicipi setiap lot sebelum membeli. Yang tidak konsisten tidak masuk.</p>
+        </li>
+        <li>
+          <strong>Sangrai batch kecil</strong>
+          <p>Maksimal 5 kg per batch agar panas merata dan profil rasa terjaga.</p>
+        </li>
+        <li>
+          <strong>Diamkan 24 jam</strong>
+          <p>Gas sisa sangrai dilepas supaya rasa tidak “tertutup” saat diseduh.</p>
+        </li>
+        <li>
+          <strong>Kirim cepat</strong>
+          <p>Dikemas dalam kantong berkatup, dikirim maksimal 48 jam setelah sangrai.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== KUTIPAN ===================== -->
+  <section class="section section-soft" aria-labelledby="judul-kutipan">
+    <div class="container">
+      <h2 class="visually-hidden" id="judul-kutipan">Kata pelanggan</h2>
+      <figure class="quote">
+        <blockquote>
+          “Saya suka karena rasanya tidak dibuat manis. Gayo-nya jelas, dan
+          panduan seduhnya benar-benar membantu saya yang masih pemula.”
+        </blockquote>
+        <figcaption>
+          <strong>Dita</strong> — pelanggan sejak 2023, Bandung
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section class="section" aria-labelledby="judul-cta">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2 id="judul-cta">Mau mencoba batch minggu ini?</h2>
+          <p>Stok terbatas 40 kantong. Tanyakan ketersediaan sebelum datang.</p>
+        </div>
+        <a class="btn" href="kontak.html">Hubungi Kopi Nusantara</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="../../assets/produk-kopi.svg" alt="" width="34" height="34">
+          <strong>Kopi Nusantara</strong>
+        </div>
+        <p>
+          Roastery kecil yang percaya bahwa kopi terbaik adalah kopi yang
+          bisa dinikmati pelan-pelan.
+        </p>
+      </div>
+
+      <div>
+        <h2>Halaman</h2>
+        <ul>
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="tentang.html">Tentang kami</a></li>
+          <li><a href="kontak.html">Kontak &amp; kunjungan</a></li>
+          <li><a href="../../index.html">Daftar materi HTML</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Alamat</h2>
+        <address>
+          Jl. Merdeka No. 10<br>
+          Bandung 40115<br>
+          <a href="mailto:halo@kopinusantara.contoh">halo@kopinusantara.contoh</a>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Kopi Nusantara. Situs fiktif untuk latihan HTML.</p>
+      <p><a href="../20_proyek_data_form.html">Lihat proyek sebelumnya</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

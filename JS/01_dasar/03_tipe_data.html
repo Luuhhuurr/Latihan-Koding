@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 03 - TIPE DATA & OPERATOR
+  =============================================================================
+
+  PRASYARAT : materi 02 (variabel & scope)
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/03_tipe_data.html
+
+  PETA BAGIAN:
+    1. Tipe data primitif JavaScript
+    2. number: bilangan bulat, desimal, NaN
+    3. boolean, null, dan undefined
+    4. typeof: mengenali tipe saat runtime
+    5. Operator aritmetika dan string
+    6. Perbandingan: == vs === vs Object.is
+    +  Latihan
+
+  CATATAN:
+    Dua jebakan terbesar pemula: (1) "1" == 1 dianggap benar, dan
+    (2) NaN !== NaN sehingga kode perbandingan harus dirancang ulang.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 03 — Tipe Data &amp; Operator</title>
+  <meta name="description" content="Materi JS 03: tipe data primitif, number dan NaN, boolean/null/undefined, typeof, operator aritmetika, dan perbandingan == vs ===.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 03</p>
+    <h1>Tipe Data &amp; Operator</h1>
+    <p class="ringkas">
+      Setiap nilai di JavaScript punya tipe. Disinilah letak jawaban
+      pertanyaan klasik "kenapa <code>"5" + 3</code> menghasilkan
+      <code>"53"</code> sementara <code>"5" - 3</code> menghasilkan
+      <code>2</code>. Kita juga menutup jebakan <code>==</code> versus
+      <code>===</code>.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 02</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Tipe data primitif</a></li>
+      <li><a href="#bagian-2">number dan NaN</a></li>
+      <li><a href="#bagian-3">boolean, null, undefined</a></li>
+      <li><a href="#bagian-4">typeof</a></li>
+      <li><a href="#bagian-5">Operator aritmetika dan string</a></li>
+      <li><a href="#bagian-6">Perbandingan: == vs ===</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menyebutkan tujuh tipe data primitif yang ada di JavaScript.</li>
+      <li>Menjelaskan kenapa <code>NaN</code> adalah nomor special, bukan
+        sekadar "number yang salah".</li>
+      <li>Menentukan tipe nilai dengan <code>typeof</code> dan membaca
+        hasilnya dengan benar.</li>
+      <li>Menjawab kapan <code>null</code> dipakai dan kapan
+        <code>undefined</code> dipakai.</li>
+      <li>Memilih operator perbandingan yang tepat untuk setiap
+        situasi.</li>
+      <li>Menjelaskan kenapa <code>===</code> lebih aman daripada
+        <code>==</code> dalam kode sehari-hari.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Tipe data primitif</h2>
+
+    <p>
+      JavaScript punya tujuh tipe <strong>primitif</strong>. Primitive
+      berarti nilainya sederhana: satu nilai tunggal yang tidak bisa
+      dipecah jadi bagian-bagian. Semua nilai lain di JavaScript
+      (objek, array, fungsi) adalah <em>objek</em>.
+    </p>
+
+    <table>
+      <caption>Tujuh tipe data primitif</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tipe</th>
+          <th scope="col">Contoh nilai</th>
+          <th scope="col">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>string</code></td>
+          <td><code>"halo"</code>, <code>'halo'</code>, <code>`halo`</code></td>
+          <td>Teks. Boleh diapit tanda kutip satu, dua, atau backtick.</td>
+        </tr>
+        <tr>
+          <td><code>number</code></td>
+          <td><code>42</code>, <code>3.14</code>, <code>-7</code></td>
+          <td>Semua bilangan, bulat maupun desimal. Tidak ada tipe
+            <code>int</code> terpisah.</td>
+        </tr>
+        <tr>
+          <td><code>boolean</code></td>
+          <td><code>true</code>, <code>false</code></td>
+          <td>Hanya dua nilai.</td>
+        </tr>
+        <tr>
+          <td><code>undefined</code></td>
+          <td><code>undefined</code></td>
+          <td>Nilai belum ada / belum diisi.</td>
+        </tr>
+        <tr>
+          <td><code>null</code></td>
+          <td><code>null</code></td>
+          <td>Sengaja dikosongkan oleh programmer.</td>
+        </tr>
+        <tr>
+          <td><code>bigint</code></td>
+          <td><code>9007199254740993n</code></td>
+          <td>Bilangan presisi tinggi. Ditulis dengan akhiran
+            <code>n</code>.</td>
+        </tr>
+        <tr>
+          <td><code>symbol</code></td>
+          <td><code>Symbol("id")</code></td>
+          <td>Pengenal unik, dipakai untuk kunci properti.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Yang paling sering kamu temui sehari-hari: <code>string</code>,
+      <code>number</code>, <code>boolean</code>, <code>undefined</code>,
+      dan <code>null</code>. Lima ini yang perlu dikuasai dulu.
+    </p>
+
+    <aside class="catatan">
+      <strong>Kenapa JavaScript tidak punya banyak tipe?</strong>
+      Karena JavaScript dinormalkan otomatis saat runtime. Kamu tidak
+      perlu mendeklarasikan <code>int</code> atau <code>String</code>;
+      mesin JavaScript yang memutuskan sendiri dari nilainya. Enum atau
+      <code>String</code> dari bahasa lain tidak ada di sini — dan
+      itulah yang membuat kode JavaScript bisa sesingkat ini.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> number: bilangan bulat, desimal, NaN</h2>
+
+    <p>
+      Semua bilangan di JavaScript bertipe <code>number</code>. Tidak ada
+      <code>int</code> dan <code>float</code> terpisah — <code>7</code>
+      dan <code>7.5</code> sama-sama <code>number</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk-bentuk number</div>
+      <pre><code>const bulat = 42;
+const desimal = 3.14;
+const negatif = -7;
+const eksponensial = 1.5e3;        // 1500
+const heksa = 0xff;                // 255
+const biner = 0b1010;              // 10
+const oktal = 0o17;                // 15
+const thousands = 1_000_000;       // 1000000 (underscore = pemisah</code></pre>
+    </div>
+
+    <p>
+      JavaScript menyimpan bilangan sebagai <strong>floating point</strong>
+      (IEEE 754, presisi 64-bit), sama seperti yang dipakai bahasa
+      lain. Karena itu penjumlahan desimal bisa menghasilkan angka
+      aneh:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">masalah presisi floating point</div>
+      <pre><code>console.log(0.1 + 0.2);        // 0.30000000000000004
+console.log(0.1 + 0.2 === 0.3); // false !</code></pre>
+    </div>
+
+    <p>
+      Ini <strong>bukan bug JavaScript</strong>, melainkan konsekuensi
+      cara bilangan pecahan disimpan dalam biner. Solusi umum:
+      bandingkan dengan toleransi, bukan dengan <code>===</code> langsung.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perbandingan dengan toleransi</div>
+      <pre><code>const hampirSama = Math.abs((0.1 + 0.2) - 0.3) &lt; 1e-9;
+console.log(hampirSama); // true</code></pre>
+    </div>
+
+    <h3>NaN: "Not a Number"</h3>
+
+    <p>
+      <code>NaN</code> muncul ketika operasi matematika tidak punya
+      hasil yang masuk akal:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">asal-usul NaN</div>
+      <pre><code>console.log("halo" * 2);   // NaN
+console.log(Math.sqrt(-1)); // NaN
+console.log(0 / 0);        // NaN
+console.log(Number("abc")); // NaN</code></pre>
+    </div>
+
+    <p>
+      Yang paling mengejutkan: <code>NaN</code> <strong>tidak sama
+      dengan dirinya sendiri</strong>. Bukan karena NaN.sendiri yang
+      rusak, tapi karena definisi NaN adalah "hasil yang tidak
+      terdefinisi" — dan dua hasil yang tidak terdefinisi tidak bisa
+      dianggap sama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">NaN tidak bisa dibandingkan langsung</div>
+      <pre><code>console.log(NaN === NaN);   // false
+console.log(NaN == NaN);    // false juga
+
+// cara yang benar:
+console.log(Number.isNaN(NaN)); // true
+console.log(isNaN(NaN));        // true, tapi lebih longgar</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong><code>isNaN()</code> global vs <code>Number.isNaN()</code></strong>
+      <code>isNaN("halo")</code> bernilai <code>true</code>, karena
+      string itu lebih dulu dikonversi jadi number (hasilnya NaN).
+      <code>Number.isNaN("halo")</code> bernilai <code>false</code>,
+      karena ia hanya menerima NaN asli. Dalam kode baru, pakai
+      <code>Number.isNaN()</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — operasi number dan hasil NaN</p>
+      <p style="margin-bottom:.5rem">
+        Isi dua angka lalu tekan tombol. Program menghitung jumlah dan
+        menandai bila hasilnya <code>NaN</code> atau di luar toleransi
+        <code>0.3</code>.
+      </p>
+      <input id="in-a" type="number" value="0.1" step="any" aria-label="Angka pertama">
+      <input id="in-b" type="number" value="0.2" step="any" aria-label="Angka kedua">
+      <button id="btn-calc">Hitung</button>
+      <pre id="out-calc" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> boolean, null, dan undefined</h2>
+
+    <p>
+      <code>boolean</code> hanya punya dua nilai:
+      <code>true</code> dan <code>false</code>. Yang menghasilkannya
+      perbandingan dan operasi logika:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">boolean dari perbandingan</div>
+      <pre><code>console.log(5 &gt; 3);        // true
+console.log(5 === 3);       // false
+console.log(Boolean(0));   // false
+console.log(Boolean(""));  // false
+console.log(Boolean("a")); // true</code></pre>
+    </div>
+
+    <p>
+      Perhatikan: <code>Boolean("")</code> bernilai <code>false</code>,
+      padahal string kosong itu "berada". JavaScript memperlakukan
+      string kosong sebagai <em>falsy</em> — ini yang membuat
+      validasi form berbasis <code>if (nama)</code> sering bekerja
+      "kebetulan benar".
+    </p>
+
+    <h3>null vs undefined</h3>
+
+    <p>
+      Keduanya berarti "tidak ada nilai", tapi maknanya berbeda:
+    </p>
+
+    <table>
+      <caption>Perbedaan null dan undefined</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">null</th>
+          <th scope="col">undefined</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Makna</td>
+          <td>Dikosongkan <strong>sengaja</strong> oleh programmer</td>
+          <td>Belum ada nilai / tidak diisi</td>
+        </tr>
+        <tr>
+          <td>Contoh</td>
+          <td><code>const hasil = null;</code></td>
+          <td><code>function f() {}</code> tanpa <code>return</code></td>
+        </tr>
+        <tr>
+          <td>Saat deklarasi</td>
+          <td>Harus ditulis manual</td>
+          <td>Diberikan otomatis</td>
+        </tr>
+        <tr>
+          <td><code>typeof</code></td>
+          <td><code>"object"</code> (kebetulan historis)</td>
+          <td><code>"undefined"</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Kenapa <code>typeof null</code> adalah <code>"object"</code>?</strong>
+      Ini kesalahan historis yang sudah dibekukan demi kompatibilitas
+      dengan program lama (sejak 1995). Sebenarnya <code>null</code>
+      adalah tipe tersendiri. Praktisnya: jangan pernah menguji
+      <code>typeof x === "object"</code> untuk mendeteksi null — gunakan
+      <code>x === null</code>.
+    </aside>
+
+    <div class="kode">
+      <div class="kode-judul">mendeteksi null dengan benar</div>
+      <pre><code>const data = null;
+console.log(data === null);              // true
+console.log(typeof data === "object");    // true (jebakan!)
+console.log(data ?? "tidak ada");        // "tidak ada"</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> typeof: mengenali tipe saat runtime</h2>
+
+    <p>
+      Karena JavaScript tidak punya tipe statis, kita sering perlu
+      menanyakan ke mesin JavaScript: "sekarang ini nilai apa, sih?".
+      <code>typeof</code> menjawab dengan string.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hasil typeof untuk berbagai nilai</div>
+      <pre><code>console.log(typeof 42);        // "number"
+console.log(typeof "halo");     // "string"
+console.log(typeof true);       // "boolean"
+console.log(typeof undefined);  // "undefined"
+console.log(typeof null);       // "object"  (pengecualian historis)
+console.log(typeof {});         // "object"
+console.log(typeof []);         // "object"
+console.log(typeof function(){});// "function"</code></pre>
+    </div>
+
+    <p>
+      Notice: <code>typeof []</code> juga <code>"object"</code>, karena
+      array di JavaScript memang <strong>objek</strong> dengan properties
+      tambahan seperti <code>length</code> dan <code>push</code>.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Kesalahan paling umum: <code>typeof</code> pada variabel
+      yang belum ada</strong>
+      <code>typeof nama</code> untuk variabel yang tidak pernah
+      dideklarasikan mengembalikan <code>"undefined"</code>, bukan error.
+      Tapi <code>typeof nama</code> untuk variabel yang <em>dideklarasikan
+      tapi belum diisi</em> juga <code>"undefined"</code> — jadi
+      <code>typeof</code> tidak bisa membedakan keduanya. Periksa
+      <code>nama === undefined</code> bila itu penting.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — typeof pada nilai yang kamu pilih</p>
+      <p style="margin-bottom:.5rem">
+        Pilih satu nilai di bawah, program menampilkan tipe dan nilai
+        mentahnya sekaligus ke console dan ke halaman.
+      </p>
+      <select id="sel-nilai" aria-label="Pilih nilai">
+        <option value="number">42 (number)</option>
+        <option value="string">"halo" (string)</option>
+        <option value="boolean">true (boolean)</option>
+        <option value="undefined">undefined</option>
+        <option value="null">null</option>
+        <option value="array">[1, 2, 3] (array)</option>
+        <option value="object">{ a: 1 } (object)</option>
+        <option value="function">function () {}</option>
+      </select>
+      <button id="btn-type">Tampilkan tipe</button>
+      <pre id="out-type" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Operator aritmetika dan string</h2>
+
+    <table>
+      <caption>Operator aritmetika</caption>
+      <thead>
+        <tr>
+          <th scope="col">Operator</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>+</code></td><td>Tambah</td><td><code>2 + 3</code> → 5</td></tr>
+        <tr><td><code>-</code></td><td>Kurang</td><td><code>2 - 3</code> → -1</td></tr>
+        <tr><td><code>*</code></td><td>Kali</td><td><code>2 * 3</code> → 6</td></tr>
+        <tr><td><code>/</code></td><td>Bagi</td><td><code>7 / 2</code> → 3.5</td></tr>
+        <tr><td><code>%</code></td><td>Sisa bagi</td><td><code>7 % 2</code> → 1</td></tr>
+        <tr><td><code>**</code></td><td>Pangkat</td><td><code>2 ** 3</code> → 8</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Dua operator yang perlu perhatian:
+    </p>
+
+    <ul>
+      <li><strong><code>+</code> bersifat polymorphic.</strong> Kalau
+        salah satu operandnya string, <code>+</code> berarti
+        <em>penyambungan string</em>, bukan penjumlahan. Perhatikan:
+        <code>"5" + 3</code> → <code>"53"</code>, tapi
+        <code>"5" - 3</code> → <code>2</code> karena <code>-</code>
+        tidak punya makna string.</li>
+      <li><strong><code>%</code> selalu mengambil sisa dengan tanda
+        operand pertama.</strong>
+        <code>-7 % 3</code> bernilai <code>-1</code>, bukan
+        <code>2</code>.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">perilaku operator +</div>
+      <pre><code>console.log("5" + 3);    // "53"  (string)
+console.log("5" + 3 + 4); // "534" (string terus)
+console.log(5 + 3 + "4"); // "84"   (number lalu string)
+console.log("5" - 3);    // 2      (number)
+console.log("5" * "2");  // 10     (number)</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Tips praktis</strong>
+      Kalau nilainya bisa berupa string dan kamu ingin memastikan
+      hasil penjumlahan tetap number, konversi dulu secara eksplisit:
+      <code>Number(a) + Number(b)</code> atau
+      <code>parseInt(a, 10)</code>. Konversi eksplisit jauh lebih
+      mudah dibaca daripada mengandalkan tebakan mesin.
+    </aside>
+
+    <h3>Template literal</h3>
+
+    <p>
+      Cara terbaik menggabungkan string dan nilai:
+
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">template literal vs penyambungan biasa</div>
+      <pre><code>const nama = "Sari";
+const umur = 21;
+
+const caraLama = "Halo " + nama + ", umur " + umur + " tahun";
+const caraBaru = `Halo ${nama}, umur ${umur} tahun`;
+
+console.log(caraBaru);</code></pre>
+    </div>
+
+    <p>
+      <code>${...}</code> di dalam backtick bisa berisi ekspresi
+      apa pun, termasuk pemanggilan fungsi. Materi berikutnya membahas
+      string lebih lengkap.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Perbandingan: == vs ===</h2>
+
+    <p>
+      Ini bagian yang paling sering membuat pemula bingung. JavaScript
+      punya dua jenis perbandingan nilai:
+    </p>
+
+    <table>
+      <caption>Perbandingan nilai dan tipe</caption>
+      <thead>
+        <tr>
+          <th scope="col">Operator</th>
+          <th scope="col">Nama</th>
+          <th scope="col">Yang dicek</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>==</code></td>
+          <td>Loose equality</td>
+          <td>Nilai <strong>setelah dikonversi</strong> tipe</td>
+        </tr>
+        <tr>
+          <td><code>===</code></td>
+          <td>Strict equality</td>
+          <td>Nilai <strong>dan</strong> tipe, tanpa konversi</td>
+        </tr>
+        <tr>
+          <td><code>!=</code></td>
+          <td>Loose inequality</td>
+          <td>Kebalikan <code>==</code></td>
+        </tr>
+        <tr>
+          <td><code>!==</code></td>
+          <td>Strict inequality</td>
+          <td>Kebalikan <code>===</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">perbandingan yang membuat kepala pusing</div>
+      <pre><code>console.log(5 == "5");   // true  (dikonversi)
+console.log(5 === "5");  // false (tipe beda)
+console.log(0 == false);  // true
+console.log(0 === false); // false
+console.log("" == 0);    // true
+console.log([] == 0);    // true  (!)
+console.log(null == undefined);      // true
+console.log(null === undefined);     // false</code></pre>
+    </div>
+
+    <p>
+      <code>[] == 0</code> bernilai <code>true</code> karena array
+      kosong dikonversi menjadi string <code>""</code>, lalu
+      <code>""</code> dikonversi menjadi <code>0</code>. Dua
+      konversi berturut-turut menghasilkan kebetulan yang sangat
+      menyesatkan.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Aturan praktis: pakai <code>===</code> selalu</strong>
+      Dalam 99% kode sehari-hari, <code>===</code> adalah pilihan yang
+      benar. <code>==</code> hanya dipakai oleh kode lama atau kasus
+      khusus yang benar-benar membutuhkan konversi otomatis — misalnya
+      membandingkan dengan <code>null</code> untuk menangkap dua-duanya
+      sekaligus: <code>if (nilai == null)</code>.
+    </aside>
+
+    <h3>Kenapa === lebih baik?</h3>
+
+    <ol>
+      <li><strong>Tidak ada konversi tersembunyi.</strong> Nilai yang
+        kamu lihat di kode sama dengan nilai yang dibandingkan.</li>
+      <li><strong>Tidak ada jebakan array kosong.</strong>
+        <code>[] == 0</code> akan menggigitmu kalau kamu lupa.</li>
+      <li><strong>Lebih mudah ditelusuri.</strong> Saat membaca kode
+        orang lain, <code>===</code> langsung memberi tahu: "tipe
+        juga harus sama".</li>
+    </ol>
+
+    <div class="demo">
+      <p class="demo-label">Demo — bandingkan dua nilai dengan == dan ===</p>
+      <p style="margin-bottom:.5rem">
+        Pilih dua nilai, lalu program menampilkan hasil perbandingan
+        <code>==</code>, <code>===</code>, dan
+        <code>Object.is()</code> sekaligus.
+      </p>
+      <select id="sel-a" aria-label="Nilai pertama"></select>
+      <select id="sel-b" aria-label="Nilai kedua"></select>
+      <button id="btn-cmp">Bandingkan</button>
+      <pre id="out-cmp" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file
+      materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat program yang menerima dua input angka dari
+        <code>&lt;input&gt;</code>, lalu menampilkan: jumlah, selisih,
+        produk, sisa bagi, dan hasil <code>Math.sqrt</code>. Tulis
+        hasilnya ke <code>&lt;pre&gt;</code> dan ke console.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Uji <code>typeof</code> untuk <code>42</code>,
+        <code>"42"</code>, <code>true</code>, <code>null</code>,
+        <code>undefined</code>, <code>[]</code>, dan
+        <code>{}</code>. Tulis hasilnya dalam tabel di file jawabanmu.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tunjukkan dengan <code>console.log</code> bahwa
+        <code>"5" + 3</code> berbeda dari <code>"5" - 3</code>.
+        Jelaskan aturannya dengan kalimat sendiri.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat fungsi <code>sama(a, b)</code> yang mengembalikan
+        <code>true</code> hanya bila keduanya <code>===</code>. Gunakan
+        fungsi ini untuk memeriksa input form, lalu tampilkan pesan
+        error bila nilainya kosong.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis program yang menghitung nilai <code>NaN</code> dari
+        input teks, lalu menandainya dengan
+        <code>Number.isNaN()</code>. Bandingkan hasilnya dengan
+        <code>isNaN()</code> global untuk input <code>"halo"</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat fungsi <code>samaAngka(a, b)</code> yang membandingkan
+        dua nilai dengan toleransi <code>1e-9</code> sehingga
+        <code>0.1 + 0.2</code> dianggap sama dengan <code>0.3</code>.
+        Jelaskan kenapa <code>===</code> tidak bisa dipakai di sini.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="02_variabel.html">&larr; Materi 02: Variabel</a>
+    <a href="04_percabangan.html">Materi 04: Percabangan &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 03 · Tipe Data &amp; Operator · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 03 - Tipe Data & Operator
+   ------------------------------------------------------------------ */
+
+function tulis(el, baris) {
+  el.textContent = el.textContent.includes("Output akan tampil")
+    ? baris
+    : el.textContent + "\n" + baris;
+}
+
+/* ---------- Demo: kalkulator number ---------- */
+const outCalc = document.getElementById("out-calc");
+const btnCalc = document.getElementById("btn-calc");
+
+btnCalc.addEventListener("click", function () {
+  const a = document.getElementById("in-a").value;
+  const b = document.getElementById("in-b").value;
+  const hasilJumlah = Number(a) + Number(b);
+
+  const baris = [];
+  baris.push("input   : " + a + " dan " + b);
+  baris.push("jumlah  : " + hasilJumlah);
+
+  if (Number.isNaN(hasilJumlah)) {
+    baris.push("status  : NaN -> hasil tidak valid");
+  } else if (Math.abs(hasilJumlah - 0.3) < 1e-9) {
+    baris.push("status  : mendekati 0.3 dalam toleransi 1e-9");
+  } else {
+    baris.push("status  : nilai normal");
+  }
+
+  baris.push("tipe    : " + typeof hasilJumlah);
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis(outCalc, teks);
+});
+
+/* ---------- Demo: typeof ---------- */
+const outType = document.getElementById("out-type");
+const btnType = document.getElementById("btn-type");
+
+btnType.addEventListener("click", function () {
+  const pilihan = document.getElementById("sel-nilai").value;
+  let nilai;
+
+  switch (pilihan) {
+    case "number": nilai = 42; break;
+    case "string": nilai = "halo"; break;
+    case "boolean": nilai = true; break;
+    case "undefined": nilai = undefined; break;
+    case "null": nilai = null; break;
+    case "array": nilai = [1, 2, 3]; break;
+    case "object": nilai = { a: 1 }; break;
+    default: nilai = function () {}; break;
+  }
+
+  const teks =
+    "typeof     : " + typeof nilai + "\n" +
+    "nilai      : " + String(nilai) + "\n" +
+    "=== null   : " + (nilai === null) + "\n" +
+    "truthiness : " + Boolean(nilai);
+
+  console.log(teks);
+  tulis(outType, teks);
+});
+
+/* ---------- Demo: perbandingan == vs === ---------- */
+const daftarNilai = [
+  { label: "42 (number)", nilai: 42 },
+  { label: '"42" (string)', nilai: "42" },
+  { label: "true (boolean)", nilai: true },
+  { label: "0 (number)", nilai: 0 },
+  { label: '"" (string kosong)', nilai: "" },
+  { label: "[] (array kosong)", nilai: [] },
+  { label: "null", nilai: null },
+  { label: "undefined", nilai: undefined }
+];
+
+const selA = document.getElementById("sel-a");
+const selB = document.getElementById("sel-b");
+
+daftarNilai.forEach(function (item) {
+  const optA = document.createElement("option");
+  optA.value = String(daftarNilai.indexOf(item));
+  optA.textContent = item.label;
+  selA.appendChild(optA);
+
+  const optB = document.createElement("option");
+  optB.value = String(daftarNilai.indexOf(item));
+  optB.textContent = item.label;
+  selB.appendChild(optB);
+});
+
+const outCmp = document.getElementById("out-cmp");
+const btnCmp = document.getElementById("btn-cmp");
+
+btnCmp.addEventListener("click", function () {
+  const a = daftarNilai[Number(selA.value)].nilai;
+  const b = daftarNilai[Number(selB.value)].nilai;
+
+  const teks =
+    "A          : " + String(a) + " (" + typeof a + ")\n" +
+    "B          : " + String(b) + " (" + typeof b + ")\n" +
+    "a ==  b    : " + (a == b) + "\n" +
+    "a === b    : " + (a === b) + "\n" +
+    "Object.is  : " + Object.is(a, b);
+
+  console.log(teks);
+  tulis(outCmp, teks);
+});
+</script>
+
+</body>
+</html>

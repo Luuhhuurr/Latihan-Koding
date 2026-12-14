@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  PROYEK 21 - WEBSITE 3 HALAMAN / TENTANG
+  =============================================================================
+  Halaman : tentang.html
+  Menunjukkan: riwayat (timeline), nilai, tim, dan struktur artikel.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tentang — Kopi Nusantara</title>
+  <meta name="description" content="Cerita Kopi Nusantara: mulai dari sangrai rumahan pada 2019, nilai yang kami pegang, dan orang-orang di baliknya.">
+  <meta name="theme-color" content="#14432f">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img src="../../assets/produk-kopi.svg" alt="" width="38" height="38">
+      <span class="brand-name">
+        Kopi Nusantara
+        <small>Sangrai kecil, rasa jujur</small>
+      </span>
+    </a>
+    <nav class="nav-main" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="tentang.html" aria-current="page">Tentang</a></li>
+        <li><a href="kontak.html">Kontak</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="page-hero" aria-labelledby="judul-halaman">
+    <div class="container">
+      <p class="eyebrow">Tentang kami</p>
+      <h1 id="judul-halaman">Dimulai dari satu alat sangrai dan rasa penasaran</h1>
+      <p>
+        Kami bukan perusahaan besar. Kopi Nusantara tumbuh dari kebiasaan
+        menyangrai di halaman belakang, lalu berbagi ke tetangga yang ingin
+        tahu bedanya kopi segar.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== CERITA ===================== -->
+  <section class="section" id="cerita" aria-labelledby="judul-cerita">
+    <div class="container split">
+      <figure style="margin:0">
+        <img src="../../assets/pemandangan.svg"
+             alt="Ilustrasi pegunungan tempat banyak kebun kopi berada"
+             width="800" height="450" loading="lazy">
+        <figcaption style="margin-top:.6rem;font-size:.8rem;color:var(--muted)">
+          Kebun kopi biasanya berada di dataran tinggi. Ilustrasi, bukan foto kebun kami.
+        </figcaption>
+      </figure>
+
+      <div>
+        <h2 id="judul-cerita">Kopi yang jujur, tanpa cerita berlebihan</h2>
+        <p>
+          Pada 2019, kami membeli 5 kg biji Gayo dari seorang petani yang
+          kebetulan sedang berkunjung ke Bandung. Sangrai pertama gagal:
+          terlalu gelap, pahit, dan tidak ada manisnya. Percobaan kelima baru
+          terasa layak dibagikan.
+        </p>
+        <p>
+          Sejak itu kami belajar satu hal: rasa tidak bisa dipalsukan dengan
+          kemasan atau istilah rumit. Yang bisa dilakukan adalah memilih biji
+          dengan teliti, menyangrai konsisten, dan mengirim cepat.
+        </p>
+        <p>
+          Sampai hari ini kami tetap batch kecil. Bukan karena ingin terlihat
+          eksklusif, tetapi karena kapasitas alat dan perhatian kami memang
+          terbatas — dan kami ingin menjaga keduanya.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TIMELINE ===================== -->
+  <section class="section section-soft" aria-labelledby="judul-riwayat">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Perjalanan</p>
+        <h2 id="judul-riwayat">Lima tahun, empat titik penting</h2>
+        <p>Bukan pertumbuhan cepat, tetapi arah yang kami pertahankan.</p>
+      </div>
+
+      <ol class="timeline">
+        <li>
+          <time datetime="2019">2019</time>
+          <strong>Sangrai pertama di dapur</strong>
+          <p>Alat sangrai 1 kg, tiga jenis biji, dan banyak catatan rasa yang gagal.</p>
+        </li>
+        <li>
+          <time datetime="2021">2021</time>
+          <strong>Membuka ruang seduh kecil</strong>
+          <p>Pelanggan bisa datang, mencoba, dan bertanya langsung tanpa harus membeli.</p>
+        </li>
+        <li>
+          <time datetime="2023">2023</time>
+          <strong>Mulai bekerja langsung dengan petani</strong>
+          <p>Harga dan kualitas disepakati di awal musim, bukan setelah panen.</p>
+        </li>
+        <li>
+          <time datetime="2026">2026</time>
+          <strong>Batch 5 kg dan pengiriman 48 jam</strong>
+          <p>Skala kecil yang sengaja dijaga agar setiap batch bisa dicicipi.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== NILAI ===================== -->
+  <section class="section" aria-labelledby="judul-nilai">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Pegangan kami</p>
+        <h2 id="judul-nilai">Tiga hal yang tidak kami kompromikan</h2>
+      </div>
+
+      <ul class="value-list">
+        <li>
+          <h3>Kejelasan asal</h3>
+          <p>Setiap kantong mencantumkan daerah, proses, dan tanggal sangrai. Tanpa itu, kami tidak menjualnya.</p>
+        </li>
+        <li>
+          <h3>Harga yang adil</h3>
+          <p>Petani tahu harga sebelum menanam. Kami tidak menawar di saat mereka paling butuh menjual.</p>
+        </li>
+        <li>
+          <h3>Rasa yang bisa diulang</h3>
+          <p>Profil sangrai dicatat per batch. Jika berubah, kami memberi tahu, bukan diam-diam mengganti.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== TIM ===================== -->
+  <section class="section section-soft" aria-labelledby="judul-tim">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Orang-orangnya</p>
+        <h2 id="judul-tim">Tiga orang, satu meja kerja</h2>
+        <p>Semua nama dan peran fiktif untuk latihan.</p>
+      </div>
+
+      <ul class="team">
+        <li>
+          <img src="../../assets/foto-profil.svg" alt="Ilustrasi avatar Rani" width="92" height="92" loading="lazy">
+          <strong>Rani</strong>
+          <span>Roaster &amp; pembeli biji</span>
+        </li>
+        <li>
+          <img src="../../assets/foto-profil.svg" alt="Ilustrasi avatar Bagas" width="92" height="92" loading="lazy">
+          <strong>Bagas</strong>
+          <span>Ruang seduh &amp; pelanggan</span>
+        </li>
+        <li>
+          <img src="../../assets/foto-profil.svg" alt="Ilustrasi avatar Sari" width="92" height="92" loading="lazy">
+          <strong>Sari</strong>
+          <span>Kemasan &amp; pengiriman</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="judul-ajak">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2 id="judul-ajak">Ingin tahu batch yang sedang tersedia?</h2>
+          <p>Kami memperbarui daftar setiap Senin. Tanyakan lewat halaman kontak.</p>
+        </div>
+        <a class="btn" href="kontak.html">Hubungi kami</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="../../assets/produk-kopi.svg" alt="" width="34" height="34">
+          <strong>Kopi Nusantara</strong>
+        </div>
+        <p>
+          Roastery kecil yang percaya bahwa kopi terbaik adalah kopi yang
+          bisa dinikmati pelan-pelan.
+        </p>
+      </div>
+
+      <div>
+        <h2>Halaman</h2>
+        <ul>
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="tentang.html">Tentang kami</a></li>
+          <li><a href="kontak.html">Kontak &amp; kunjungan</a></li>
+          <li><a href="../../index.html">Daftar materi HTML</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Alamat</h2>
+        <address>
+          Jl. Merdeka No. 10<br>
+          Bandung 40115<br>
+          <a href="mailto:halo@kopinusantara.contoh">halo@kopinusantara.contoh</a>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Kopi Nusantara. Situs fiktif untuk latihan HTML.</p>
+      <p><a href="../20_proyek_data_form.html">Lihat proyek sebelumnya</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

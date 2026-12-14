@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 17 - LOCAL & SESSION STORAGE
+  =============================================================================
+
+  PRASYARAT : materi 14 (validasi form), materi 16 (fetch)
+  ESTIMASI  : 45 menit
+  FILE      : 02_dom/17_storage.html
+
+  PETA BAGIAN:
+    1. Kenapa butuh penyimpanan sisi klien
+    2. localStorage
+    3. sessionStorage
+    4. Membaca, menulis, dan menghapus
+    5. Menyimpan objek sebagai JSON
+    6. Batas ukuran dan penangkapan error
+    7. Menyimpan preferensi tema
+    +  Latihan
+
+  CATATAN:
+    localStorage bertahan setelah browser ditutup,
+    sessionStorage hilang saat tab ditutup. Keduanya
+    hanya menyimpan teks dan hanya bisa dibaca dari
+    origin yang sama.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 17 — Local &amp; Session Storage</title>
+  <meta name="description" content="Materi JavaScript 17: web storage API, localStorage dan sessionStorage, menyimpan objek dengan JSON, penanganan error kuota, dan menyimpan preferensi pengguna.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 17 --- */
+    .demo-17-panel {
+      border: 1px solid #d9e2ec;
+      border-radius: 10px;
+      padding: .9rem;
+      background: #fff;
+    }
+
+    .demo-17-panel + .demo-17-panel { margin-top: .9rem; }
+
+    .demo-17-judul {
+      margin: 0 0 .6rem;
+      font: .78rem/1.4 ui-monospace, monospace;
+      color: #0f766e;
+      letter-spacing: .04em;
+    }
+
+    .demo-17-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin-bottom: .55rem;
+    }
+
+    .demo-17-baris input[type="text"] {
+      flex: 1 1 220px;
+      min-width: 0;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-17-baris input[type="text"]:focus {
+      outline: 3px solid #99f6e4;
+      outline-offset: 1px;
+      border-color: #0d9488;
+    }
+
+    .demo-17-tombol {
+      padding: .42rem .8rem;
+      border: 1px solid #0d9488;
+      border-radius: 8px;
+      background: #0d9488;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+
+    .demo-17-tombol:hover { background: #0f766e; }
+
+    .demo-17-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-17-tombol-abang {
+      background: #fff;
+      color: #0f766e;
+    }
+
+    .demo-17-tombol-abang:hover { background: #f0fdfa; }
+
+    .demo-17-keluaran {
+      margin: .5rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font: .82rem/1.6 ui-monospace, monospace;
+      color: #334155;
+      white-space: pre-wrap;
+      min-height: 2.4rem;
+      max-height: 16rem;
+      overflow: auto;
+    }
+
+    .demo-17-daftar {
+      margin: .5rem 0 0;
+      padding-left: 1.1rem;
+      font-size: .88rem;
+      color: #334155;
+    }
+
+    .demo-17-daftar li { margin-bottom: .2rem; }
+
+    .demo-17-catatan {
+      margin: .5rem 0 0;
+      font-size: .82rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 17</p>
+    <h1>Local &amp; Session Storage</h1>
+    <p class="ringkas">
+      Web Storage adalah cara sederhana menyimpan data
+      di browser tanpa server. Materi ini membahas
+      perbedaan <code>localStorage</code> dan
+      <code>sessionStorage</code>, cara menyimpan
+      objek dengan JSON, serta batas dan jebakan
+      yang sering terlewat.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 14 dan 16</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kenapa butuh penyimpanan sisi klien</a></li>
+      <li><a href="#bagian-2">localStorage</a></li>
+      <li><a href="#bagian-3">sessionStorage</a></li>
+      <li><a href="#bagian-4">Membaca, menulis, dan menghapus</a></li>
+      <li><a href="#bagian-5">Menyimpan objek sebagai JSON</a></li>
+      <li><a href="#bagian-6">Batas ukuran dan penangkapan error</a></li>
+      <li><a href="#bagian-7">Menyimpan preferensi tema</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan kapan penyimpanan sisi klien dibutuhkan.</li>
+      <li>Memilih antara <code>localStorage</code> dan <code>sessionStorage</code>.</li>
+      <li>Menyimpan dan mengambil objek lewat JSON.</li>
+      <li>Menangani error saat penyimpanan penuh atau diblokir.</li>
+      <li>Membuat penyimpan preferensi yang aman dipanggil.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kenapa butuh penyimpanan sisi klien</h2>
+
+    <p>
+      Saat halaman dimuat, seluruh isi DOM dihapus dan
+      dibangun ulang dari awal. Artinya data yang hanya
+      ada di memori JavaScript hilang begitu pengguna
+      berpindah halaman atau menekan muat ulang.
+    </p>
+
+    <p>
+      Web Storage menyediakan tempat sementara untuk
+      menyimpan beberapa nilai kecil tanpa perlu
+      server. Contoh pemakaian yang umum:
+    </p>
+
+    <ul>
+      <li>Menyimpan preferensi tampilan, seperti tema gelap.</li>
+      <li>Menyimpan isian form yang belum dikirim.</li>
+      <li>Menyimpan keranjang belanja sederhana.</li>
+      <li>Menyimpan catatan belajar pengguna.</li>
+      <li>Menyimpan preferensi bahasa.</li>
+    </ul>
+
+    <aside class="peringatan">
+      <strong>Storage bukan pengganti database</strong>
+      Data di browser bisa dihapus kapan saja oleh
+      pengguna, bisa tidak sinkron antar perangkat, dan
+      bisa diubah dari perangkat lain. Jangan pernah
+      menyimpan kata sandi, nomor kartu, atau data sensitif
+      di sini. Untuk data yang penting, simpan di server.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> localStorage</h2>
+
+    <p>
+      <code>localStorage</code> menyimpan data secara
+      permanen di browser. Data tetap ada setelah browser
+      ditutup, dan masih ada saat browser dibuka kembali
+      berminggu-minggu kemudian.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">local-storage.js</div>
+<pre><code>localStorage.setItem('nama', 'Andi');
+localStorage.setItem('umur', '20');
+
+// Reading
+console.log(localStorage.getItem('nama'));   // "Andi"
+console.log(localStorage.getItem('umur'));   // "20"
+
+// Deleting
+localStorage.removeItem('umur');</code></pre>
+    </div>
+
+    <p>
+      Semua nilai di storage adalah string. Angka
+      <code>20</code> yang disimpan akan dibaca kembali
+      sebagai <code>"20"</code>. Perhatikan juga
+      <code>getItem</code> mengembalikan
+      <code>null</code> kalau kuncinya tidak ada, bukan
+      <code>undefined</code> dan bukan string kosong.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cek-kunci.js</div>
+<pre><code>const nilai = localStorage.getItem('nilai');
+
+if (nilai === null) {
+  console.log('Belum ada nilai tersimpan');
+} else {
+  console.log('Nilai tersimpan:', nilai);
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Semua nilai bertipe string</strong>
+      Ini alasan kenapa <code>localStorage</code> cocok
+      untuk teks, tapi perlu bantuan JSON untuk menyimpan
+      objek dan array.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> sessionStorage</h2>
+
+    <p>
+      <code>sessionStorage</code> bekerja seperti
+      <code>localStorage</code>, tapi datanya hilang
+      begitu tab tempat data itu dibuat ditutup. Buka
+      tab baru, dan datanya tidak ikut.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">session-storage.js</div>
+<pre><code>sessionStorage.setItem('step', '2');
+console.log(sessionStorage.getItem('step'));   // "2"
+
+// Setelah tab ditutup, isinya hilang
+console.log(sessionStorage.length);   // 0 setelah tab ditutup</code></pre>
+    </div>
+
+    <table>
+      <caption>Perbandingan dua jenis storage</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">localStorage</th>
+          <th scope="col">sessionStorage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Umur data</td><td>Permanen</td><td>Per tab</td></tr>
+        <tr><td>Dibaca tab lain</td><td>Bisa</td><td>Tidak</td></tr>
+        <tr><td>Contoh pakai</td><td>Preferensi tema</td><td>Form langkah demi langkah</td></tr>
+        <tr><td>Batas ukuran</td><td>Sekitar 5 MB</td><td>Sekitar 5 MB</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Perhatikan bedanya</strong>
+      Sekilas, <code>sessionStorage</code> bisa dipakai
+      untuk menyimpan data sementara saat pengguna mengisi
+      formulir panjang, supaya tidak hilang kalau halaman
+      tidak sengaja dimuat ulang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Membaca, menulis, dan menghapus</h2>
+
+    <p>
+      Ada beberapa method yang perlu diingat:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">api-storage.js</div>
+<pre><code>// Menulis satu kunci
+localStorage.setItem('kunci', 'nilai');
+
+// Membaca satu kunci
+localStorage.getItem('kunci');
+
+// Menghapus satu kunci
+localStorage.removeItem('kunci');
+
+// Menghapus semua kunci
+localStorage.clear();
+
+// Berapa banyak kunci yang tersimpan
+localStorage.length;
+
+// Kunci pada posisi tertentu
+localStorage.key(0);</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">lihat-semua.js</div>
+<pre><code>for (let i = 0; i < localStorage.length; i++) {
+  const kunci = localStorage.key(i);
+  console.log(kunci, '=', localStorage.getItem(kunci));
+}</code></pre>
+    </div>
+
+    <p>
+      Cara paling umum untuk melihat semua data yang
+      tersimpan adalah dengan memakai
+      <code>Object.keys</code> dan
+      <code>Object.entries</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">lihat-semua-modern.js</div>
+<pre><code>function lihatSemua(storage) {
+  return Object.entries(storage);
+}
+
+console.table(lihatSemua(localStorage));</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Menyimpan objek sebagai JSON</h2>
+
+    <p>
+      Karena storage hanya menerima string, objek harus
+      diubah dulu ke teks dengan
+      <code>JSON.stringify</code>, dan diubah kembali
+      dengan <code>JSON.parse</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">json-storage.js</div>
+<pre><code>const profil = {
+  nama: 'Andi',
+  umur: 20,
+  minat: ['web', 'desain']
+};
+
+localStorage.setItem('profil', JSON.stringify(profil));
+
+const data = JSON.parse(localStorage.getItem('profil'));
+console.log(data.nama);          // "Andi"
+console.log(data.minat[0]);      // "web"
+console.log(typeof data.umur);   // "number"</code></pre>
+    </div>
+
+    <p>
+      Perhatikan bahwa <code>JSON.parse</code> mengembalikan
+      objek biasa, bukan <code>Map</code> atau instance
+      kelas. Property method kelas akan hilang saat
+      di serialisasi.
+    </p>
+
+    <aside class="peringatan">
+      <strong>JSON.parse bisa melempar error</strong>
+      Kalau datanya rusak atau bukan JSON yang valid,
+      <code>JSON.parse</code> melempar
+      <code>SyntaxError</code>. Selalu lindungi
+      pemanggilannya dengan <code>try catch</code>.
+    </aside>
+
+    <div class="kode">
+      <div class="kode-judul">json-aman.js</div>
+<pre><code>function bacaJson(storage, kunci, nilaiCadangan) {
+  try {
+    const mentah = storage.getItem(kunci);
+    if (mentah === null) {
+      return nilaiCadangan;
+    }
+    return JSON.parse(mentah);
+  } catch (error) {
+    console.warn('Data rusak, memakai nilai bawaan:', error);
+    return nilaiCadangan;
+  }
+}
+
+const profil = bacaJson(localStorage, 'profil', { nama: 'Tanpa nama' });</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Simpan dan baca objek</p>
+      <div class="demo-17-panel">
+        <p class="demo-17-judul">data profil</p>
+        <div class="demo-17-baris">
+          <input type="text" id="demo-17-nama" value="Andi" aria-label="Nama">
+          <button class="demo-17-tombol" type="button" id="demo-17-simpan">Simpan objek</button>
+          <button class="demo-17-tombol demo-17-tombol-abang" type="button" id="demo-17-baca">Baca objek</button>
+        </div>
+        <p class="demo-17-keluaran" id="demo-17-keluaran">Belum ada data.</p>
+        <p class="demo-17-catatan">
+          Perhatikan tipe data: umur tetap angka setelah
+          diserialisasi ke JSON dan dibaca lagi.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Batas ukuran dan penangkapan error</h2>
+
+    <p>
+      Browser memberi kuota sekitar 5 MB per origin.
+      Kalau kuota terlampaui, <code>setItem</code>
+      melempar <code>QuotaExceededError</code>. Penyimpanan
+      juga bisa dinonaktifkan pengguna atau diblokir
+      browser, dan dalam kondisi ini aksesnya bisa
+      melempar error atau diam-diam tidak bekerja.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">penyimpanan-aman.js</div>
+<pre><code>function simpanAman(kunci, nilai) {
+  try {
+    const teks = typeof nilai === 'string'
+      ? nilai
+      : JSON.stringify(nilai);
+
+    localStorage.setItem(kunci, teks);
+    return true;
+  } catch (error) {
+    console.error('Gagal menyimpan:', error);
+    return false;
+  }
+}
+
+function bacaAman(kunci, nilaiCadangan) {
+  try {
+    const mentah = localStorage.getItem(kunci);
+    if (mentah === null) {
+      return nilaiCadangan;
+    }
+    return JSON.parse(mentah);
+  } catch (error) {
+    return nilaiCadangan;
+  }
+}</code></pre>
+    </div>
+
+    <p>
+      Cara memeriksa apakah storage bisa dipakai sama
+      sekali adalah dengan menulis lalu menghapus satu
+      kunci uji.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cek-ketersediaan.js</div>
+<pre><code>function storageTersedia() {
+  try {
+    const uji = '__cek__';
+    localStorage.setItem(uji, '1');
+    localStorage.removeItem(uji);
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+if (!storageTersedia()) {
+  console.warn('Penyimpanan browser tidak tersedia');
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Jangan simpan file besar</strong>
+      Storage bukan tempat untuk gambar, video, atau
+      unduhan. Simpan lokasi file atau nama file saja,
+      lalu biarkan server yang menyimpan isinya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Menyimpan preferensi tema</h2>
+
+    <p>
+      Contoh paling umum dari penggunaan storage:
+      menyimpan pilihan tema agar tetap sama saat
+      pengguna membuka kembali situs.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">preferensi-tema.js</div>
+<pre><code>const KUNCI_TEMA = 'preferensi-tema';
+
+function ambilTema() {
+  try {
+    return localStorage.getItem(KUNCI_TEMA) || 'terang';
+  } catch (error) {
+    return 'terang';
+  }
+}
+
+function simpanTema(tema) {
+  try {
+    localStorage.setItem(KUNCI_TEMA, tema);
+  } catch (error) {
+    // Diabaikan: tema hanya preferensi, bukan data penting
+  }
+}
+
+function terapkanTema(tema) {
+  document.documentElement.dataset.tema = tema;
+}
+
+terapkanTema(ambilTema());</code></pre>
+    </div>
+
+    <p>
+      Perhatikan polanya: ada satu fungsi untuk membaca,
+      satu untuk menulis, dan satu untuk menerapkan.
+      Pemisahan ini membuat kode mudah diuji dan
+      mudah diubah.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Simpan preferensi</p>
+      <div class="demo-17-panel">
+        <p class="demo-17-judul">isi halaman</p>
+        <div class="demo-17-baris">
+          <button class="demo-17-tombol" type="button" id="demo-17-tambah">Tambah catatan</button>
+          <button class="demo-17-tombol demo-17-tombol-abang" type="button" id="demo-17-hapus">Hapus semua</button>
+          <button class="demo-17-tombol demo-17-tombol-abang" type="button" id="demo-17-baca-semua">Lihat isi storage</button>
+        </div>
+        <ul class="demo-17-daftar" id="demo-17-daftar"></ul>
+        <p class="demo-17-keluaran" id="demo-17-keluaran-isi">Storage masih kosong.</p>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Uji batasnya</strong>
+      Muat ulang halaman setelah menambah catatan.
+      Datanya masih ada karena <code>localStorage</code>
+      bertahan setelah tab ditutup. Kalau ini
+      <code>sessionStorage</code>, datanya akan hilang.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Simpan nama pengguna ke <code>localStorage</code>,
+        lalu tampilkan di halaman. Tampilkan pesan berbeda
+        kalau nama belum pernah disimpan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tombol yang menyimpan jumlah klik ke
+        <code>sessionStorage</code>, dan tombol lain yang
+        mengulanginya ke <code>localStorage</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tampilkan seluruh isi <code>localStorage</code>
+        sebagai daftar nama kunci dan nilainya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Simpan daftar tugas sebagai array JSON. Tambahkan
+        tugas baru dan tandai tugas yang selesai tanpa
+        menghapus data lama.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat fungsi <code>bacaAman</code> dan
+        <code>simpanAman</code> yang mengembalikan nilai
+        bawaan saat key tidak ada atau data rusak.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun penghitung kunjungan: simpan jumlah
+        kunjungan di <code>sessionStorage</code> supaya
+        dihitung per sesi, dan total kunjungan sepanjang
+        waktu di <code>localStorage</code>. Tampilkan
+        keduanya berdampingan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="16_async_fetch.html">Materi 16: Async &amp; Fetch</a>
+    <a href="18_oop_class.html">Materi 18: OOP &amp; Class &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 17 · Local &amp; Session Storage · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+  (function () {
+    /* --- simpan dan baca objek --- */
+    var inputNama = document.getElementById('demo-17-nama');
+    var btnSimpan = document.getElementById('demo-17-simpan');
+    var btnBaca = document.getElementById('demo-17-baca');
+    var keluaran = document.getElementById('demo-17-keluaran');
+
+    if (inputNama && btnSimpan && btnBaca && keluaran) {
+      btnSimpan.addEventListener('click', function () {
+        var profil = {
+          nama: inputNama.value,
+          umur: 20,
+          minat: ['web', 'desain'],
+          disimpanPada: new Date().toLocaleString('id-ID')
+        };
+
+        try {
+          localStorage.setItem('profil-demo-17', JSON.stringify(profil));
+          keluaran.textContent = 'Tersimpan sebagai JSON:\n' +
+            JSON.stringify(profil, null, 2);
+        } catch (error) {
+          keluaran.textContent = 'Gagal menyimpan: ' + error.message;
+        }
+      });
+
+      btnBaca.addEventListener('click', function () {
+        try {
+          var mentah = localStorage.getItem('profil-demo-17');
+          if (mentah === null) {
+            keluaran.textContent = 'Belum ada data tersimpan.';
+            return;
+          }
+          var data = JSON.parse(mentah);
+          keluaran.textContent =
+            'nama     : ' + data.nama + '\n' +
+            'umur    : ' + data.umur + ' (tipe: ' + typeof data.umur + ')\n' +
+            'minat   : ' + data.minat.join(', ') + '\n' +
+            'disimpan: ' + data.disimpanPada;
+        } catch (error) {
+          keluaran.textContent = 'Data rusak atau tidak bisa dibaca.';
+        }
+      });
+    }
+
+    /* --- catatan --- */
+    var daftar = document.getElementById('demo-17-daftar');
+    var btnTambah = document.getElementById('demo-17-tambah');
+    var btnHapus = document.getElementById('demo-17-hapus');
+    var btnLihat = document.getElementById('demo-17-baca-semua');
+    var keluaranIsi = document.getElementById('demo-17-keluaran-isi');
+
+    function bacaCatatan() {
+      try {
+        var mentah = localStorage.getItem('catatan-demo-17');
+        if (!mentah) { return []; }
+        var data = JSON.parse(mentah);
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function tulisCatatan(data) {
+      try {
+        localStorage.setItem('catatan-demo-17', JSON.stringify(data));
+      } catch (error) {
+        keluaranIsi.textContent = 'Gagal menyimpan: ' + error.message;
+      }
+    }
+
+    function segarkanDaftar() {
+      if (!daftar) { return; }
+      var data = bacaCatatan();
+      daftar.innerHTML = '';
+      if (data.length === 0) {
+        var kosong = document.createElement('li');
+        kosong.textContent = 'Belum ada catatan.';
+        daftar.appendChild(kosong);
+        return;
+      }
+      data.forEach(function (teks, index) {
+        var item = document.createElement('li');
+        item.textContent = (index + 1) + '. ' + teks;
+        daftar.appendChild(item);
+      });
+    }
+
+    if (btnTambah) {
+      btnTambah.addEventListener('click', function () {
+        var data = bacaCatatan();
+        data.push('Catatan #' + (data.length + 1) + ' — ' +
+          new Date().toLocaleTimeString('id-ID'));
+        tulisCatatan(data);
+        segarkanDaftar();
+      });
+    }
+
+    if (btnHapus) {
+      btnHapus.addEventListener('click', function () {
+        try {
+          localStorage.removeItem('catatan-demo-17');
+        } catch (error) {
+          keluaranIsi.textContent = 'Gagal menghapus: ' + error.message;
+          return;
+        }
+        segarkanDaftar();
+      });
+    }
+
+    if (btnLihat) {
+      btnLihat.addEventListener('click', function () {
+        if (!keluaranIsi) { return; }
+        var semua = Object.keys(localStorage);
+        if (semua.length === 0) {
+          keluaranIsi.textContent = 'Storage masih kosong.';
+          return;
+        }
+        keluaranIsi.textContent = semua.map(function (kunci) {
+          return kunci + ' = ' + localStorage.getItem(kunci);
+        }).join('\n');
+      });
+    }
+
+    segarkanDaftar();
+  })();
+</script>
+
+</body>
+</html>

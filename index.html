@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar &amp; Latihan Koding</title>
+  <meta name="description" content="Kumpulan kurikulum belajar pemrograman dari nol: C++, HTML, CSS, JavaScript, dan PHP. Setiap materi adalah halaman utuh berisi penjelasan, demo yang langsung berjalan, dan latihan.">
+  <link rel="icon" href="CSS/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="CSS/assets/materi.css">
+  <style>
+    .peta-jalur {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+      gap: 1rem;
+      margin: 1.2rem 0;
+    }
+
+    .peta-jalur .jalur {
+      border: 1px solid #d9e2ec;
+      border-radius: 12px;
+      background: #fff;
+      padding: 1.1rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+    }
+
+    .peta-jalur h2 {
+      margin: 0 0 .2rem;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .peta-jalur .jumlah {
+      margin: 0 0 .7rem;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .peta-jalur ul {
+      margin: 0 0 .9rem;
+      padding-left: 1.1rem;
+      font-size: .88rem;
+      color: #475569;
+    }
+
+    .peta-jalur li { margin-bottom: .3rem; }
+
+    .peta-jalur .tombol {
+      display: inline-block;
+      padding: .45rem .95rem;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: .87rem;
+      text-decoration: none;
+    }
+
+    .peta-jalur .tombol:hover { background: #1d4ed8; }
+
+    .peta-jalur .tombol.secondary {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+
+    .peta-jalur .tombol.secondary:hover { background: #f1f5f9; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">Kurikulum pemrograman</p>
+    <h1>Belajar &amp; Latihan Koding</h1>
+    <p class="ringkas">
+      Lima jalur belajar dari nol. Setiap materi adalah file mandiri berisi
+      penjelasan, demo yang langsung berjalan di browser, dan latihan di
+      bagian akhir.
+    </p>
+    <ul class="meta">
+      <li>Jalur: 5</li>
+      <li>Materi: 156</li>
+      <li>Bahasa: Indonesia</li>
+      <li>Tanpa instalasi database</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Memilih jalur belajar yang sesuai kebutuhan.</li>
+      <li>Menjalankan materi langsung di browser atau lewat server lokal.</li>
+      <li>Memahami urutan materi di tiap jalur.</li>
+      <li>Menyelesaikan latihan di setiap materi.</li>
+    </ul>
+  </section>
+
+  <section class="bagian" id="jalur">
+    <h2><span class="nomor">1</span> Lima jalur belajar</h2>
+
+    <div class="peta-jalur">
+      <div class="jalur">
+        <h2>C++</h2>
+        <p class="jumlah">64 materi &middot; 7 section</p>
+        <ul>
+          <li>Dasar: variabel, operator, percabangan, perulangan</li>
+          <li>Struktur data: array, string, pointer, fungsi, rekursi</li>
+          <li>OOP: class, inheritance, polymorphism, operator overloading</li>
+          <li>Template, STL, modern C++20, dan C++23</li>
+        </ul>
+        <a class="tombol" href="C++/README.md">Baca peta materi</a>
+      </div>
+
+      <div class="jalur">
+        <h2>HTML</h2>
+        <p class="jumlah">23 materi &middot; 3 section</p>
+        <ul>
+          <li>Struktur dokumen dan elemen</li>
+          <li>Semantik dan aksesibilitas</li>
+          <li>Form dan input</li>
+          <li>Proyek halaman statis</li>
+        </ul>
+        <a class="tombol" href="HTML/index.html">Buka daftar materi</a>
+      </div>
+
+      <div class="jalur">
+        <h2>CSS</h2>
+        <p class="jumlah">23 materi &middot; 3 section</p>
+        <ul>
+          <li>Cascade, selector, dan spesifisitas</li>
+          <li>Tipografi, warna, dan box model</li>
+          <li>Flexbox, Grid, dan responsif</li>
+          <li>Variabel, tema, transisi, dan animasi</li>
+        </ul>
+        <a class="tombol" href="CSS/index.html">Buka daftar materi</a>
+      </div>
+
+      <div class="jalur">
+        <h2>JavaScript</h2>
+        <p class="jumlah">24 materi &middot; 3 section</p>
+        <ul>
+          <li>Variabel, tipe data, perulangan, fungsi, array</li>
+          <li>DOM, event, form, dan penanganan galat</li>
+          <li>Async, fetch, storage, class, modul, prototype</li>
+          <li>Proyek todo, kalkulator, kuis, galeri</li>
+        </ul>
+        <a class="tombol" href="JS/index.html">Buka daftar materi</a>
+      </div>
+
+      <div class="jalur">
+        <h2>PHP</h2>
+        <p class="jumlah">22 materi &middot; 3 section</p>
+        <ul>
+          <li>Sintaks, operator, fungsi, array, string</li>
+          <li>OOP, session, upload, keamanan, validasi</li>
+          <li>PDO, REST API, dan 4 proyek akhir</li>
+          <li>Data contoh tersimpan di berkas JSON</li>
+        </ul>
+        <a class="tombol" href="PHP/index.html">Buka daftar materi</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="menjalankan">
+    <h2><span class="nomor">2</span> Menjalankan materi</h2>
+
+    <p>
+      Materi HTML, CSS, dan JavaScript bisa langsung dibuka di browser.
+      Untuk materi PHP, jalankan server bawaan dari folder
+      <code>PHP/</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">terminal</div>
+<pre><code># Server statis untuk HTML, CSS, dan JavaScript
+python -m http.server 8000
+
+# Server PHP
+cd PHP
+php -S localhost:8000</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Tidak perlu database</strong>
+      Proyek PHP memakai berkas JSON sebagai penyimpanan, jadi seluruh
+      materi bisa dicoba tanpa MySQL. Cara build tiap section C++
+      dijelaskan di README foldernya.
+    </aside>
+  </section>
+
+  <section class="bagian" id="struktur">
+    <h2><span class="nomor">3</span> Struktur repo</h2>
+
+    <div class="kode">
+      <div class="kode-judul">struktur</div>
+<pre><code>.
+├── C++/          kurikulum C++ (64 materi)
+├── HTML/         kurikulum HTML (23 materi)
+├── CSS/          kurikulum CSS (23 materi)
+├── JS/           kurikulum JavaScript (24 materi)
+├── PHP/          kurikulum PHP (22 materi)
+├── _PANDUAN_MATERI.md   pedoman menulis materi
+└── _RENCANA_MATERI.md   peta materi lengkap</code></pre>
+    </div>
+
+    <p>
+      Tiap folder kurikulum punya susunan yang sama: section bernomor,
+      file materi bernomor, folder <code>assets/</code> untuk gaya
+      bersama, <code>index.html</code> sebagai daftar materi, dan
+      <code>README.md</code> sebagai peta materi.
+    </p>
+
+    <aside class="tips">
+      <strong>Mulai dari yang paling mudah</strong>
+      Kalau belum pernah menyentuh web, mulai dari HTML. Kalau sudah
+      paham HTML dan CSS, lanjutkan ke JavaScript, lalu PHP untuk sisi
+      server.
+    </aside>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi">
+    <a href="README.md">Baca README repo</a>
+    <a href="HTML/index.html">Mulai dari HTML &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Belajar &amp; Latihan Koding &middot; C++, HTML, CSS, JavaScript, PHP
+  </div>
+</footer>
+
+</body>
+</html>

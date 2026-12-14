@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 21 - PROYEK 1: TO-DO LIST (LOCALSTORAGE)
+  =============================================================================
+
+  PRASYARAT : materi 11-14 (DOM, event, manipulasi DOM, form),
+              materi 17 (localStorage)
+  ESTIMASI  : 90 menit
+  FILE      : 03_proyek/21_proyek_todo.html
+
+  PETA BAGIAN:
+    1. Brief & requirement
+    2. Wireframe (kerangka layar)
+    3. Solusi lengkap (HTML + CSS + JS)
+    4. Penjelasan logika: state, render, event delegation, storage
+    5. Enhancement: sentuh yang sering terlewat
+    +  Latihan
+
+  CATATAN:
+    Proyek ini adalah "materi + demo hidup" dalam satu file. Semua
+    kode ada di halaman ini supaya bisa langsung diklik dan dicoba.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 21 — Proyek 1: To-Do List</title>
+  <meta name="description" content="Materi JS 21: membangun aplikasi To-Do List lengkap dengan tambah, tandai selesai, hapus, filter, dan localStorage, lengkap dengan penjelasan logika.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- proyek 21: to-do list (kelas kustom, tidak menabrak .kartu/.grid-2) --- */
+    .demo-proyek {
+      --todo-line: #dfe4ee;
+      --todo-ink: #1b2433;
+      --todo-muted: #5b6478;
+      --todo-accent: #4f46e5;
+    }
+
+    .demo-proyek .todo-utama {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: .9rem;
+    }
+
+    .demo-proyek .todo-utama input[type="text"] {
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+
+    .demo-proyek .todo-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: .5rem .95rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--todo-accent);
+      color: #fff;
+    }
+
+    .demo-proyek .todo-btn:hover { background: #3730a3; }
+    .demo-proyek .todo-btn.gris { background: #e5e7eb; color: var(--todo-ink); }
+    .demo-proyek .todo-btn.gris:hover { background: #d6dbe5; }
+    .demo-proyek .todo-btn.merah { background: #b91c1c; }
+    .demo-proyek .todo-btn.merah:hover { background: #991b1b; }
+
+    .demo-proyek .todo-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: .8rem;
+    }
+
+    .demo-proyek .todo-filter button {
+      background: #fff;
+      color: var(--todo-ink);
+      border: 1px solid var(--todo-line);
+      border-radius: 999px;
+      padding: .3rem .8rem;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .demo-proyek .todo-filter button:hover { border-color: var(--todo-accent); }
+
+    .demo-proyek .todo-filter button.aktif {
+      background: var(--todo-accent);
+      border-color: var(--todo-accent);
+      color: #fff;
+    }
+
+    .demo-proyek .todo-daftar {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--todo-line);
+    }
+
+    .demo-proyek .todo-item {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .55rem .1rem;
+      border-bottom: 1px dashed var(--todo-line);
+    }
+
+    .demo-proyek .todo-item input[type="checkbox"] {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--todo-accent);
+      cursor: pointer;
+    }
+
+    .demo-proyek .todo-teks { flex: 1 1 auto; word-break: break-word; }
+
+    .demo-proyek .todo-item.selesai .todo-teks {
+      text-decoration: line-through;
+      color: var(--todo-muted);
+    }
+
+    .demo-proyek .todo-hapus {
+      background: none;
+      border: 0;
+      color: #b91c1c;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: .2rem .4rem;
+    }
+
+    .demo-proyek .todo-hapus:hover { text-decoration: underline; }
+
+    .demo-proyek .todo-meta {
+      margin: .7rem 0 0;
+      font-size: .88rem;
+      color: var(--todo-muted);
+    }
+
+    .demo-proyek .todo-kosong {
+      margin: .6rem 0 0;
+      font-size: .92rem;
+      color: var(--todo-muted);
+    }
+
+    /* daftar Pointovan */
+    .poin-kanvas {
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: .82rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 03_proyek · Materi 21</p>
+    <h1>Proyek 1: To-Do List</h1>
+    <p class="ringkas">
+      Aplikasi kecil yang merangkum semua hal penting di kurikulum JavaScript:
+      menyimpan state di array, merender ulang DOM saat state berubah, mendeteksi
+      klik dengan event delegation, dan menyimpan data secara permanen di
+      localStorage.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 90 menit</li>
+      <li>Prasyarat: materi 11–14, 17</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Brief &amp; requirement</a></li>
+      <li><a href="#bagian-2">Wireframe</a></li>
+      <li><a href="#bagian-3">Solusi lengkap</a></li>
+      <li><a href="#bagian-4">Penjelasan logika</a></li>
+      <li><a href="#bagian-5">Detail yang sering terlewat</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis requirement aplikasi yang bisa diuji (bukan "aplikasi to-do").</li>
+      <li>Menyimpan data aplikasi di satu objek <code>state</code> dan me-render ulang dari state.</li>
+      <li>Menangani klik pada elemen dinamis dengan event delegation.</li>
+      <li>Menyimpan dan memuat array objek lewat <code>localStorage</code> + <code>JSON</code>.</li>
+      <li>Memisahkan concerns: model, view, dan controller dalam satu file.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Brief &amp; requirement</h2>
+
+    <p>
+      Brief adalah deskripsi singkat: <em>apa</em> yang harus dibuat, untuk
+      siapa, dan batasan apa yang berlaku. Tanpa brief, aplikasi mudah
+      melebar dan tidak pernah selesai.
+    </p>
+
+    <h3>Brief</h3>
+    <p>
+      Buat aplikasi <strong>To-Do List</strong> satu halaman yang dipakai satu
+      orang di komputernya sendiri. Pengguna menambah tugas, menandai tugas
+      selesai, menghapus tugas, dan menyaring daftar. Tugas yang sudah
+      ditambahkan harus tetap ada setelah halaman ditutup dan dibuka lagi.
+    </p>
+
+    <h3>Requirement fungsional</h3>
+    <table>
+      <caption>Daftar requirement fungsional dan cara mengujinya</caption>
+      <thead>
+        <tr>
+          <th scope="col">No</th>
+          <th scope="col">Kebutuhan</th>
+          <th scope="col">Cara diuji</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Menambah tugas baru melalui satu input teks</td>
+          <td>Ketik teks, tekan Enter, tugas muncul di daftar</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Menandai tugas selesai / belum selesai</td>
+          <td>Klik checkbox, teks tercoret dan gaya berubah</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Menghapus tugas</td>
+          <td>Klik tombol Hapus, item hilang</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Menyaring daftar: Semua, Aktif, Selesai</td>
+          <td>Klik tombol filter, hanya item yang sesuai yang tampil</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Menyimpan data secara permanen</td>
+          <td>Tutup tab, buka lagi, tugas masih ada</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Menampilkan jumlah tugas aktif dan selesai</td>
+          <td>Angka berubah setiap kali state berubah</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Batasan (constraint)</h3>
+    <ul>
+      <li>Tanpa framework, tanpa library, tanpa koneksi internet.</li>
+      <li>Semua logika di dalam <code>&lt;script&gt;</code> biasa (bukan modul).</li>
+      <li>Satu file HTML: markup, CSS proyek, dan JS ada di file yang sama.</li>
+      <li>Belum ada fitur edit, urut ulang, atau tag/kategori.</li>
+    </ul>
+
+    <div class="catatan">
+      <strong>Requirement harus bisa diuji.</strong>
+      "Tampilan cantik" bukan requirement yang bisa diuji. "Klik filter
+      Selesai, hanya tugas selesai yang tampil" bisa diuji — dan itu yang
+      menentukan kode mana yang harus kamu tulis.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Wireframe</h2>
+
+    <p>
+      Wireframe adalah gambar kasar tata letak, digambar sebelum menulis
+      kode. Gunanya: memisahkan keputusan <em>tampilan</em> dari keputusan
+      <em>perilaku</em>, sehingga kamu tidak terjebak mengotak-atak warna
+      sebelum alur datanya jelas.
+    </p>
+
+    <div class="poin-kanvas">+-------------------------------------------------------+
+|  TO-DO LIST                       [ Kosongkan semua ]  |
++-------------------------------------------------------+
+|  [ Masukkan tugas baru...            ] [ Tambah ]      |
++-------------------------------------------------------+
+|  ( Semua ) ( Aktif ) ( Selesai )                        |
++-------------------------------------------------------+
+|  [x] Beli groceries                                        |
+|  [ ] Latihan JavaScript                                   |
+|  [x] Bayar listrik                                  Hapus  |
+|  [ ] Kirim laporan mingguan                              |
++-------------------------------------------------------+
+|  Total 4  .  Aktif 2  .  Selesai 2                        |
++-------------------------------------------------------+</div>
+
+    <p>Dari wireframe itu kamu bisa langsung menebak struktur DOM-nya:</p>
+
+    <table>
+      <caption>Pemetaan bagian wireframe ke elemen HTML</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian wireframe</th>
+          <th scope="col">Elemen HTML</th>
+          <th scope="col">Peran</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Kolom isian + Tambah</td>
+          <td><code>&lt;form&gt;</code> berisi <code>input</code> + <code>button</code></td>
+          <td>Wadah input</td>
+        </tr>
+        <tr>
+          <td>(Semua) (Aktif) (Selesai)</td>
+          <td><code>&lt;button data-filter="..."&gt;</code></td>
+          <td>Pemilih filter</td>
+        </tr>
+        <tr>
+          <td>Daftar tugas</td>
+          <td><code>&lt;ul&gt;</code> + <code>&lt;li&gt;</code> per item</td>
+          <td>Hasil render</td>
+        </tr>
+        <tr>
+          <td>Baris ringkasan</td>
+          <td><code>&lt;p id="todo-hitung"&gt;</code></td>
+          <td>Angka dari state</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tips">
+      <strong>Wireframe tidak harus cantik.</strong>
+      Yang penting bentuk, urutan, dan jumlah elemen. Kalau gambarmu sudah
+      terasa enak, itu bagus — tapi  jangan tergesa-gesa menggambar warna dulu.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Solusi lengkap</h2>
+
+    <p>
+      Aplikasi di bawah ini benar-benar jalan: tanpa internet, tanpa aset
+      tambahan, tanpa framework. Silakan klik, centang, hapus, saring, lalu
+      refresh halamannya untuk melihat efek <code>localStorage</code>.
+    </p>
+
+    <div class="demo demo-proyek">
+      <p class="demo-label">Aplikasi hidup — To-Do List</p>
+
+      <div class="todo-utama">
+        <form id="todo-form" style="display:contents">
+          <input id="todo-input" type="text" placeholder="Masukkan tugas baru..." autocomplete="off" aria-label="Tugas baru">
+          <button class="todo-btn" type="submit">Tambah</button>
+        </form>
+        <button class="todo-btn merah" type="button" id="todo-reset">Kosongkan semua</button>
+      </div>
+
+      <div class="todo-filter" id="todo-filter" role="group" aria-label="Filter daftar tugas">
+        <button type="button" data-filter="semua" class="aktif">Semua</button>
+        <button type="button" data-filter="aktif">Aktif</button>
+        <button type="button" data-filter="selesai">Selesai</button>
+      </div>
+
+      <ul class="todo-daftar" id="todo-daftar"></ul>
+      <p class="todo-kosong" id="todo-kosong" hidden>Belum ada tugas di daftar ini.</p>
+
+      <p class="todo-meta" id="todo-hitung">Total 0 · Aktif 0 · Selesai 0</p>
+    </div>
+
+    <h3>3.1 Markup</h3>
+
+    <p>
+      Perhatikan bahwa daftar tugas (<code>&lt;ul id="todo-daftar"&gt;</code>)
+      sengaja <strong>kosong</strong> di HTML. Item dibuat oleh JavaScript.
+      Mengapa? Karena isi daftar bisa berubah setiap saat; menulis
+      "&lt;li&gt;" secara manual di HTML akan jadi sumber bug.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html (potongan)</div>
+<pre><code>&lt;div class="todo-utama"&gt;
+  &lt;form id="todo-form" style="display:contents"&gt;
+    &lt;input id="todo-input" type="text" placeholder="Masukkan tugas baru..."&gt;
+    &lt;button class="todo-btn" type="submit"&gt;Tambah&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;button class="todo-btn merah" type="button" id="todo-reset"&gt;Kosongkan semua&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="todo-filter" id="todo-filter"&gt;
+  &lt;button type="button" data-filter="semua" class="aktif"&gt;Semua&lt;/button&gt;
+  &lt;button type="button" data-filter="aktif"&gt;Aktif&lt;/button&gt;
+  &lt;button type="button" data-filter="selesai"&gt;Selesai&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;ul class="todo-daftar" id="todo-daftar"&gt;&lt;/ul&gt;
+&lt;p class="todo-kosong" id="todo-kosong" hidden&gt;Belum ada tugas di daftar ini.&lt;/p&gt;
+&lt;p class="todo-meta" id="todo-hitung"&gt;&lt;/p&gt;</code></pre>
+    </div>
+
+    <div class="catatan">
+      <strong>Kenapa pakai <code>&lt;form&gt;</code>?</strong>
+      Karena ketikan Enter di dalam <code>input</code> otomatis mengirim
+      form. Tanpa <code>&lt;form&gt;</code>, kamu harus memasang listener
+      <code>keydown</code> sendiri. Form juga memberi bonus: nilai
+      <code>required</code> dan tombol submit nonaktif saat kosong.
+    </div>
+
+    <h3>3.2 CSS proyek</h3>
+
+    <p>
+      CSS proyek memakai kelas kustom bergawalan <code>todo-</code> supaya
+      tidak menabrak kelas milik <code>materi.css</code>. Semua selektor
+      diawali <code>.demo-proyek</code> supaya styling tombol proyek mengalahkan
+      style bawaan kotak demo.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">style.css (potongan)</div>
+<pre><code>.demo-proyek .todo-item {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .1rem;
+  border-bottom: 1px dashed var(--todo-line);
+}
+
+.demo-proyek .todo-item.selesai .todo-teks {
+  text-decoration: line-through;
+  color: var(--todo-muted);
+}
+
+.demo-proyek .todo-filter button.aktif {
+  background: var(--todo-accent);
+  border-color: var(--todo-accent);
+  color: #fff;
+}</code></pre>
+    </div>
+
+    <h3>3.3 JavaScript</h3>
+
+    <p>Seluruh logika aplikasi ada di satu <code>&lt;script&gt;</code> di akhir body.</p>
+
+    <div class="kode">
+      <div class="kode-judul">script.js</div>
+<pre><code>/* ===== 1. KONSTANTA & STATE ===== */
+const KUNCI_SIMPANAN = 'latihan-todo-v1';
+
+const state = {
+  daftar: [],          // sumber kebenaran: [{ id, teks, selesai }]
+  filter: 'semua'       // 'semua' | 'aktif' | 'selesai'
+};
+
+/* ===== 2. ELEMEN DOM ===== */
+const formTugas  = document.getElementById('todo-form');
+const inputTugas = document.getElementById('todo-input');
+const daftarEl   = document.getElementById('todo-daftar');
+const kosongEl   = document.getElementById('todo-kosong');
+const hitungEl   = document.getElementById('todo-hitung');
+const filterEl   = document.getElementById('todo-filter');
+
+/* ===== 3. LOCALSTORAGE ===== */
+function muatDariStorage() {
+  try {
+    const mentah = localStorage.getItem(KUNCI_SIMPANAN);
+    if (!mentah) return [];
+    const data = JSON.parse(mentah);
+    if (!Array.isArray(data)) return [];
+    return data.filter((t) =&gt; t &amp;&amp; typeof t.teks === 'string');
+  } catch (err) {
+    console.warn('Data rusak, mulai dari daftar kosong.', err);
+    return [];
+  }
+}
+
+function simpanKeStorage() {
+  try {
+    localStorage.setItem(KUNCI_SIMPANAN, JSON.stringify(state.daftar));
+  } catch (err) {
+    console.warn('Gagal menyimpan.', err);
+  }
+}
+
+/* ===== 4. AKSI (MODEL) ===== */
+function tambahTugas(teks) {
+  const bersih = teks.trim();
+  if (!bersih) return;
+  state.daftar.unshift({
+    id: Date.now() + Math.random(),
+    teks: bersih,
+    selesai: false
+  });
+  simpanKeStorage();
+  render();
+}
+
+function toggleTugas(id) {
+  const item = state.daftar.find((t) =&gt; t.id === id);
+  if (!item) return;
+  item.selesai = !item.selesai;
+  simpanKeStorage();
+  render();
+}
+
+function hapusTugas(id) {
+  state.daftar = state.daftar.filter((t) =&gt; t.id !== id);
+  simpanKeStorage();
+  render();
+}
+
+function setFilter(filterBaru) {
+  state.filter = filterBaru;
+  render();
+}
+
+/* ===== 5. RENDER (VIEW) ===== */
+function tugasYangTampil() {
+  if (state.filter === 'aktif')   return state.daftar.filter((t) =&gt; !t.selesai);
+  if (state.filter === 'selesai') return state.daftar.filter((t) =&gt; t.selesai);
+  return state.daftar;
+}
+
+function render() {
+  const tampil = tugasYangTampil();
+  daftarEl.textContent = '';           // bersihkan dulu
+
+  for (const tugas of tampil) {
+    const li = document.createElement('li');
+    li.className = 'todo-item' + (tugas.selesai ? ' selesai' : '');
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = tugas.selesai;
+    cb.dataset.aksi = 'toggle';
+    cb.dataset.id = String(tugas.id);
+
+    const teks = document.createElement('span');
+    teks.className = 'todo-teks';
+    teks.textContent = tugas.tekst;      // aman: bukan innerHTML
+
+    const btnHapus = document.createElement('button');
+    btnHapus.type = 'button';
+    btnHapus.className = 'todo-hapus';
+    btnHapus.dataset.aksi = 'hapus';
+    btnHapus.dataset.id = String(tugas.id);
+    btnHapus.textContent = 'Hapus';
+
+    li.append(cb, teks, btnHapus);
+    daftarEl.append(li);
+  }
+
+  kosongEl.hidden = tampil.length &gt; 0;
+
+  const total = state.daftar.length;
+  const aktif = state.daftar.filter((t) =&gt; !t.selesai).length;
+  hitungEl.textContent = `Total ${total} · Aktif ${aktif} · Selesai ${total - aktif}`;
+
+  for (const btn of filterEl.querySelectorAll('button')) {
+    const aktifFilter = btn.dataset.filter === state.filter;
+    btn.classList.toggle('aktif', aktifFilter);
+    btn.setAttribute('aria-pressed', aktifFilter ? 'true' : 'false');
+  }
+}
+
+/* ===== 6. EVENT (CONTROLLER) ===== */
+formTugas.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();                    // jangan reload halaman
+  tambahTugas(inputTugas.value);
+  inputTugas.value = '';
+  inputTugas.focus();
+});
+
+filterEl.addEventListener('click', (e) =&gt; {
+  const btn = e.target.closest('button[data-filter]');
+  if (!btn) return;
+  setFilter(btn.dataset.filter);
+});
+
+// Event delegation: SATU listener untuk semua item (termasuk item baru)
+daftarEl.addEventListener('click', (e) =&gt; {
+  const target = e.target.closest('[data-aksi]');
+  if (!target) return;
+  const id = Number(target.dataset.id);
+  if (target.dataset.aksi === 'toggle') toggleTugas(id);
+  if (target.dataset.aksi === 'hapus')  hapusTugas(id);
+});
+
+document.getElementById('todo-reset').addEventListener('click', () =&gt; {
+  state.daftar = [];
+  simpanKeStorage();
+  render();
+});
+
+/* ===== 7. MULAI ===== */
+state.daftar = muatDariStorage();
+render();</code></pre>
+    </div>
+
+    <div class="peringatan">
+      <strong>Perhatikan ejaan properti.</strong>
+      Baris hitung aktif menulis <code>!t.selesai</code> — huruf "ai"
+      di akhir. Kalau ejaannya keliru (<code>t.sellesai</code>), <code>render()</code>
+      melempar <code>TypeError</code> dan seluruh daftar jadi kosong setelah
+      interaksi apa pun. Kalau kamu melihat "Tidak bisa membaca properti dari
+      undefined", cari dulu ejaan properti.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Penjelasan logika</h2>
+
+    <p>
+      Aplikasi kecil ini punya empat bagian penting. Kalau kamu paham
+      keempatnya, kamu bisa membuat aplikasi lain dengan pola yang sama.
+    </p>
+
+    <h3>4.1 State: satu sumber kebenaran</h3>
+
+    <p>
+      <code>state.daftar</code> adalah satu-satunya sumber data. DOM bukan
+      sumber data — DOM hanyalah <em>tampilan</em> dari state. Aturan mainnya:
+      <strong>ubah state &rarr; render ulang</strong>. Jangan pernah
+      mengubah DOM secara langsung tanpa lewat state, karena nanti state dan
+      tampilan akan berbeda (ketinggalan sinkron).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola yang benar</div>
+<pre><code>// BENAR: ubah data, lalu gambar ulang
+item.selesai = !item.selesai;
+render();
+
+// SALAH: ubah tampilan saja
+checkBox.checked = true;      // state tidak ikut berubah</code></pre>
+    </div>
+
+    <p>
+      Kenapa satu objek <code>state</code> dan bukan beberapa variabel
+      terpisah? Karena filter ini juga bagian dari state. Kalau filter
+      disimpan sebagai variabel bebas, kamu bisa menyaring daftar dengan
+      <code>semua</code> padahal filter aktif sudah diganti — bug yang
+      susah ditelusuri. Dengan satu objek, semuaonyatypek apa yang sedang
+      aktif jelas.
+    </p>
+
+    <h3>4.2 Render: gambar ulang dari nol</h3>
+
+    <p>
+      <code>render()</code> menghapus isi <code>&lt;ul&gt;</code> lalu
+      membangun ulang semua <code>&lt;li&gt;</code> dari state. Kedengarannya
+      boros, tapi untuk daftar pendek ini paling aman dan paling mudah
+      dipahami. Kalau daftarnya ribuan item, kamu perlu teknik
+      <em>incremental rendering</em> (hanya perbarui yang berubah).
+    </p>
+
+    <p>Tiga keputusan penting di dalam <code>render()</code>:</p>
+    <ul>
+      <li><code>daftarEl.textContent = ''</code> — cara paling aman mengosongkan
+        elemen (setara dengan <code>innerHTML = ''</code> tapi tanpa memicu
+        parsing HTML).</li>
+      <li><code>teks.textContent = tugas.teks</code> — <code>textContent</code>
+        memperlakukan teks sebagai teks, bukan HTML. Kalau kamu memakai
+        <code>innerHTML</code> dengan isi dari user, seseorang bisa menyisipkan
+        <code>&lt;script&gt;</code> (XSS). Lihat bagian 5.</li>
+      <li>Kelas <code>todo-item selesai</code> dibuat dari state, sehingga
+        gaya "selesai" selalu konsisten dengan checkbox.</li>
+    </ul>
+
+    <h3>4.3 Event delegation: satu listener untuk banyak elemen</h3>
+
+    <p>
+      Item tugas dibuat <em>setelah</em> halaman selesai dimuat. Kalau kita
+      memasang listener di setiap <code>&lt;li&gt;</code> saat render, kita
+      memasang listener baru setiap kali render — dan listener lama masih
+      menempel pada elemen yang sudah dibuang (membocorkan memori).
+    </p>
+
+    <p>
+      Solusinya <strong>event delegation</strong>: pasang satu listener di
+      elemen induk yang memang sudah ada di HTML (<code>&lt;ul&gt;</code>),
+      lalu cari elemen anak yang dikenali lewat atribut <code>data-aksi</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">alur event delegation</div>
+<pre><code>// 1. listener hidup di elemen induk
+daftarEl.addEventListener('click', (e) =&gt; {
+  // 2. dari target klik, naik ke atas cari elemen ber-data-aksi
+  const target = e.target.closest('[data-aksi]');
+  if (!target) return;                 // klik bukan pada kontrol apa pun
+
+  // 3. baca data yang dibawa elemen itu
+  const id = Number(target.dataset.id);
+  if (target.dataset.aksi === 'toggle') toggleTugas(id);
+});</code></pre>
+    </div>
+
+    <p>
+      <code>closest()</code> berjalan naik dari elemen yang diklik sampai
+      menemukan elemen pertama yang cocok selector-nya. Karena itu
+      <code>e.target</code> bisa berupa elemen dalam (misalnya
+      <code>&lt;span&gt;</code> di dalam item), dan kita tetap bisa menemukan
+      tombol Hapus-nya.
+    </p>
+
+    <p>
+      Atribut <code>data-aksi</code> dan <code>data-id</code> membuat
+      "identitas" item travels bersama elemennya di DOM, tanpa perlu
+      menyimpan referensi ke tiap node di variabel luar.
+    </p>
+
+    <h3>4.4 Storage: JSON di localStorage</h3>
+
+    <p>
+      <code>localStorage</code> hanya bisa menyimpan <strong>string</strong>.
+      Data kita adalah array objek, jadi harus "dibuat jadi teks" dulu
+      dengan <code>JSON.stringify()</code> dan dibaca kembali dengan
+      <code>JSON.parse()</code>.
+    </p>
+
+    <table>
+      <caption>Perbandingan nilai sebelum dan sesudah disimpan</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tahap</th>
+          <th scope="col">Nilai</th>
+          <th scope="col">Tipe</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Di memory</td>
+          <td><code>[{ id: 1, teks: "Belajar", selesai: false }]</code></td>
+          <td>Array of object</td>
+        </tr>
+        <tr>
+          <td>Disimpan</td>
+          <td><code>'[{"id":1,"teks":"Belajar","selesai":false}]'</code></td>
+          <td>String</td>
+        </tr>
+        <tr>
+          <td>Dibaca lagi</td>
+          <td><code>JSON.parse(mentah)</code> &rarr; array objek</td>
+          <td>Array of object</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Kenapa dibungkus <code>try/catch</code>? Karena:</p>
+    <ul>
+      <li><code>JSON.parse</code> melempar error kalau string-nya bukan JSON
+        valid (misalnya pengguna mengedit isi localStorage lewat DevTools).</li>
+      <li><code>localStorage.setItem</code> melempar error kalau penyimpanan
+        penuh atau cookies/blokir storage di browser.</li>
+    </ul>
+
+    <p>
+      Tanpa <code>try/catch</code>, satu data rusak akan membuat seluruh
+      aplikasi mati saat dibuka. Dengan <code>try/catch</code>, aplikasi
+      sempat hidup dengan daftar kosong — lebih baik daripada gagal total.
+    </p>
+
+    <div class="catatan">
+      <strong>Kuota localStorage sekitar 5 MB per origin.</strong>
+      Untuk daftar tugas realistis, ini jauh lebih dari cukup. Jangan
+      menyimpan file besar atau gambar di localStorage.
+    </div>
+
+    <h3>4.5 Ringkasan alur</h3>
+
+    <table>
+      <caption>Alur satu peristiwa pada aplikasi ini</caption>
+      <thead>
+        <tr>
+          <th scope="col">Langkah</th>
+          <th scope="col">Kode</th>
+          <th scope="col">Perubahan apa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. User menekan Enter</td>
+          <td>listener <code>submit</code> pada <code>&lt;form&gt;</code></td>
+          <td>Form tidak direload (<code>preventDefault</code>)</td>
+        </tr>
+        <tr>
+          <td>2. Data masuk model</td>
+          <td><code>tambahTugas()</code></td>
+          <td><code>state.daftar</code> bertambah satu item</td>
+        </tr>
+        <tr>
+          <td>3. Data disimpan</td>
+          <td><code>simpanKeStorage()</code></td>
+          <td>localStorage diperbarui</td>
+        </tr>
+        <tr>
+          <td>4. Tampilan digambar ulang</td>
+          <td><code>render()</code></td>
+          <td>DOM daftar dibangun ulang dari state</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Detail yang sering terlewat</h2>
+
+    <h3>5.1 Keamanan: jangan pernah pakai innerHTML untuk data user</h3>
+
+    <p>
+      Kalau kamu menulis <code>li.innerHTML = tugas.teks</code>, dan ada
+      yang mengetik <code>&lt;img src=x onerror="..."&gt;</code>, kode itu
+      ikut dieksekusi. <code>textContent</code> aman karena teksnya
+      diperlakukan sebagai teks biasa.
+    </p>
+
+    <h3>5.2 <code>const</code> vs <code>let</code></h3>
+
+    <ul>
+      <li><code>const</code> untuk referensi yang tidak pernah diganti:
+        <code>state</code>, elemen DOM, <code>KUNCI_SIMPANAN</code>.</li>
+      <li><code>let</code> untuk nilai yang memang berubah:
+        <code>state.filter</code>, isi input, hasil perhitungan.</li>
+    </ul>
+    <p>
+      Properti di dalam objek boleh diubah meski objeknya <code>const</code>
+      — yang tidak bisa diganti adalah <em>referensinya</em> ke objek lain.
+    </p>
+
+    <h3>5.3 <code>===</code> bukan <code>==</code></h3>
+
+    <p>
+      Di kode ini, perbandingan ID memakai <code>===</code>:
+      <code>Number(target.dataset.id)</code> menghasilkan number, dan
+      <code>t.id</code> juga number. Dengan <code>==</code> JavaScript
+      melakukan konversi otomatis yang bisa membuat perbandingan string
+      dan number dianggap sama padahal tidak.
+    </p>
+
+    <h3>5.4 Aksesibilitas kecil</h3>
+
+    <ul>
+      <li>Checkbox punya label tekstual di sebelahnya, jadi screen reader
+        membacanya dengan benar.</li>
+      <li>Tombol filter memakai <code>aria-pressed</code> untuk
+        memberi tahu keadaan tombol yang sedang aktif.</li>
+      <li>Elemen "kosong" memakai atribut <code>hidden</code>, bukan
+        <code>display:none</code> manual, supaya remain konsisten dengan
+        HTML.</li>
+    </ul>
+
+    <div class="tips">
+      <strong>Cobakcal.latihan rekam diff-nya sendiri.</strong>
+      Setelah selesai, coba ubah <code>render()</code> agar tidak menghapus
+      <code>&lt;ul&gt;</code> sepenuhnya, tapi hanya mengganti isi item yang
+      berubah. Perhatikan bagaimana jumlah listener <code>click</code>
+      tetap satu — itulah-manfaat event delegation.
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+
+    <p>
+      Kerjakan dari nol: buat folder baru, satu file <code>index.html</code>,
+      dan tulis ulang semuanya tanpa menyalin kode di atas. Kerjakan berurutan.
+    </p>
+
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat To-Do List tanpa localStorage: input teks, tombol Tambah, dan
+        daftar tugas. Gunakan array sebagai state dan fungsi
+        <code>render()</code> untuk menggambar ulang daftar.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan checkbox untuk menandai tugas selesai, lalu coret teks
+        tugas yang sudah selesai. Pastikan checkbox dan gaya teks selalu
+        sinkron.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan tombol Hapus pada setiap item. Gunakan
+        <code>event delegation</code> pada elemen <code>&lt;ul&gt;</code>,
+        bukan listener di tiap item.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan tiga tombol filter (Semua, Aktif, Selesai) dan simpan
+        filter aktif di dalam objek <code>state</code>. Tampilkan jumlah
+        tugas aktif dan selesai.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Simpan daftar tugas ke <code>localStorage</code> dengan
+        <code>JSON.stringify</code>/<code>JSON.parse</code>, dan muat
+        kembali saat halaman dibuka. Bungkus proses baca dengan
+        <code>try/catch</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Cegah input kosong (setelah <code>trim()</code>) ditambahkan, dan
+        tampilkan pesan "Belum ada tugas" ketika daftar kosong.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan fitur edit: klik teks tugas untuk mengubahnya, lalu simpan
+        dengan <code>prompt()</code>. Pastikan perubahannya ikut disimpan
+        ke localStorage.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan kata kunci pencarian yang menyaring daftar berdasarkan
+        teks, dan bisa digabung dengan filter status (cari + status).
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan tanggal jatuh tempo (due date) per tugas, tandai tugas yang
+        lewat tanggal dengan warna berbeda, dan urutkan daftar berdasarkan
+        tanggal terdekat.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="22_proyek_kalkulator.html">Materi 22: Kalkulator &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 21 · Proyek 1: To-Do List · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+/* =============================================================================
+   PROYEK 21 - TO-DO LIST
+   Struktur file:
+     1. Konstanta & state
+     2. Elemen DOM
+     3. LocalStorage
+     4. Aksi (model)
+     5. Render (view)
+     6. Event (controller)
+     7. Mulai
+   ============================================================================= */
+
+/* ===== 1. KONSTANTA & STATE ===== */
+const KUNCI_SIMPANAN = 'latihan-todo-v1';
+
+const state = {
+  daftar: [],     // sumber kebenaran: [{ id, teks, selesai }]
+  filter: 'semua' // 'semua' | 'aktif' | 'selesai'
+};
+
+/* ===== 2. ELEMEN DOM ===== */
+const formTugas  = document.getElementById('todo-form');
+const inputTugas = document.getElementById('todo-input');
+const daftarEl   = document.getElementById('todo-daftar');
+const kosongEl   = document.getElementById('todo-kosong');
+const hitungEl   = document.getElementById('todo-hitung');
+const filterEl   = document.getElementById('todo-filter');
+const resetEl    = document.getElementById('todo-reset');
+
+/* ===== 3. LOCALSTORAGE ===== */
+function muatDariStorage() {
+  try {
+    const mentah = localStorage.getItem(KUNCI_SIMPANAN);
+    if (!mentah) return [];
+    const data = JSON.parse(mentah);
+    if (!Array.isArray(data)) return [];
+    return data.filter(function (t) {
+      return t && typeof t.teks === 'string';
+    });
+  } catch (err) {
+    console.warn('Data localStorage rusak, mulai dari daftar kosong.', err);
+    return [];
+  }
+}
+
+function simpanKeStorage() {
+  try {
+    localStorage.setItem(KUNCI_SIMPANAN, JSON.stringify(state.daftar));
+  } catch (err) {
+    console.warn('Gagal menyimpan ke localStorage.', err);
+  }
+}
+
+/* ===== 4. AKSI (MODEL) ===== */
+function tambahTugas(teks) {
+  const bersih = teks.trim();
+  if (!bersih) return;
+  state.daftar.unshift({
+    id: Date.now() + Math.random(),
+    teks: bersih,
+    selesai: false
+  });
+  simpanKeStorage();
+  render();
+}
+
+function toggleTugas(id) {
+  const item = state.daftar.find(function (t) {
+    return t.id === id;
+  });
+  if (!item) return;
+  item.selesai = !item.selesai;
+  simpanKeStorage();
+  render();
+}
+
+function hapusTugas(id) {
+  state.daftar = state.daftar.filter(function (t) {
+    return t.id !== id;
+  });
+  simpanKeStorage();
+  render();
+}
+
+function setFilter(filterBaru) {
+  state.filter = filterBaru;
+  render();
+}
+
+function kosongkanSemua() {
+  state.daftar = [];
+  simpanKeStorage();
+  render();
+}
+
+/* ===== 5. RENDER (VIEW) ===== */
+function tugasYangTampil() {
+  if (state.filter === 'aktif') {
+    return state.daftar.filter(function (t) { return !t.selesai; });
+  }
+  if (state.filter === 'selesai') {
+    return state.daftar.filter(function (t) { return t.selesai; });
+  }
+  return state.daftar;
+}
+
+function render() {
+  const tampil = tugasYangTampil();
+  daftarEl.textContent = '';
+
+  for (const tugas of tampil) {
+    const li = document.createElement('li');
+    li.className = 'todo-item' + (tugas.selesai ? ' selesai' : '');
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = tugas.selesai;
+    cb.dataset.aksi = 'toggle';
+    cb.dataset.id = String(tugas.id);
+
+    const teks = document.createElement('span');
+    teks.className = 'todo-teks';
+    teks.textContent = tugas.tekst;
+
+    const btnHapus = document.createElement('button');
+    btnHapus.type = 'button';
+    btnHapus.className = 'todo-hapus';
+    btnHapus.dataset.aksi = 'hapus';
+    btnHapus.dataset.id = String(tugas.id);
+    btnHapus.textContent = 'Hapus';
+
+    li.append(cb, teks, btnHapus);
+    daftarEl.append(li);
+  }
+
+  kosongEl.hidden = tampil.length > 0;
+
+  const total = state.daftar.length;
+  const aktif = state.daftar.filter(function (t) { return !t.selesai; }).length;
+  hitungEl.textContent = 'Total ' + total + ' · Aktif ' + aktif + ' · Selesai ' + (total - aktif);
+
+  for (const btn of filterEl.querySelectorAll('button')) {
+    const aktifFilter = btn.dataset.filter === state.filter;
+    btn.classList.toggle('aktif', aktifFilter);
+    btn.setAttribute('aria-pressed', aktifFilter ? 'true' : 'false');
+  }
+}
+
+/* ===== 6. EVENT (CONTROLLER) ===== */
+formTugas.addEventListener('submit', function (e) {
+  e.preventDefault();
+  tambahTugas(inputTugas.value);
+  inputTugas.value = '';
+  inputTugas.focus();
+});
+
+filterEl.addEventListener('click', function (e) {
+  const btn = e.target.closest('button[data-filter]');
+  if (!btn) return;
+  setFilter(btn.dataset.filter);
+});
+
+/* Event delegation: satu listener untuk semua item, termasuk item baru. */
+daftarEl.addEventListener('click', function (e) {
+  const target = e.target.closest('[data-aksi]');
+  if (!target) return;
+  const id = Number(target.dataset.id);
+  if (target.dataset.aksi === 'toggle') toggleTugas(id);
+  if (target.dataset.aksi === 'hapus') hapusTugas(id);
+});
+
+resetEl.addEventListener('click', kosongkanSemua);
+
+/* ===== 7. MULAI ===== */
+state.daftar = muatDariStorage();
+render();
+</script>
+
+</body>
+</html>

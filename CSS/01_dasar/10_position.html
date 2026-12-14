@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 10 - POSITION
+  =============================================================================
+
+  PRASYARAT : materi 09 (display)
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/10_position.html
+
+  PETA BAGIAN:
+    1. Aliran normal dan sistem koordinat
+    2. position: relative
+    3. position: absolute
+    4. position: fixed
+    5. position: sticky
+    6. z-index dan urutan lapis
+    +  Latihan
+
+  CATATAN:
+    Position mengubah elemen dari "ikut mengalir seperti biasa"
+    menjadi "berdiri di posisi tertentu". Hampir semua use case
+    floating UI — menu lengket, tombol mengambang, tooltip —
+    dibangun di atas materi ini.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 10 — Position</title>
+  <meta name="description" content="Materi CSS 10: properti position, nilai static relative absolute fixed sticky, sistem koordinat, containing block, dan z-index.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 10 --- */
+    .demo-10-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-10-panel {
+      flex: 1 1 210px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-10-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-10-relative {
+      position: relative;
+      height: 110px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .demo-10-anchor {
+      position: relative;
+      left: 40px;
+      top: 18px;
+      display: inline-block;
+      padding: .35rem .6rem;
+      border-radius: 6px;
+      background: #4f46e5;
+      color: #fff;
+      font-size: .8rem;
+    }
+
+    .demo-10-absolute-kotak {
+      position: relative;
+      height: 110px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .demo-10-absolute {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: .35rem .6rem;
+      border-radius: 6px;
+      background: #0f766e;
+      color: #fff;
+      font-size: .8rem;
+    }
+
+    .demo-10-kotak-relative {
+      position: relative;
+      height: 120px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .demo-10-sticky {
+      position: sticky;
+      top: 0;
+      padding: .4rem .6rem;
+      border-radius: 0 0 6px 6px;
+      background: #b45309;
+      color: #fff;
+      font-size: .8rem;
+      z-index: 2;
+    }
+
+    .demo-10-torlur {
+      height: 320px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .demo-10-isian {
+      padding: 1rem;
+      font-size: .85rem;
+      color: #475569;
+    }
+
+    .demo-10-lapis {
+      position: relative;
+      height: 140px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .demo-10-kartu-lapis {
+      position: absolute;
+      width: 110px;
+      padding: .45rem .6rem;
+      border-radius: 6px;
+      color: #fff;
+      font-size: .8rem;
+    }
+
+    .demo-10-kartu-lapis[data-z="1"] { background: #64748b; left: 16px; top: 16px; z-index: 1; }
+    .demo-10-kartu-lapis[data-z="2"] { background: #4f46e5; left: 46px; top: 40px; z-index: 2; }
+    .demo-10-kartu-lapis[data-z="3"] { background: #b45309; left: 76px; top: 64px; z-index: 3; }
+
+    .demo-10-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-10-tombol-flot {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 50;
+      padding: .55rem .9rem;
+      border: none;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, .35);
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 10</p>
+    <h1>Position</h1>
+    <p class="ringkas">
+      Dengan <code>position</code> kamu bisa melepas elemen dari
+      aliran biasa dan menaruhnya di posisi tertentu. Materi ini
+      membandingkan kelima nilai yang tersedia, menjelaskan
+      koordinat mana yang jadi acuan, dan menunjukkan kapan
+      masing-masing dipakai.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 09</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Aliran normal dan sistem koordinat</a></li>
+      <li><a href="#bagian-2">position: relative</a></li>
+      <li><a href="#bagian-3">position: absolute</a></li>
+      <li><a href="#bagian-4">position: fixed</a></li>
+      <li><a href="#bagian-5">position: sticky</a></li>
+      <li><a href="#bagian-6">z-index dan urutan lapis</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan bedanya lima nilai <code>position</code>.</li>
+      <li>Menentukan koordinat acuan untuk setiap elemen yang diposisikan.</li>
+      <li>Memilih <code>containing block</code> yang benar untuk elemen absolut.</li>
+      <li>Menggunakan <code>z-index</code> untuk mengatur urutan lapis.</li>
+      <li>Memilih antara <code>fixed</code> dan <code>sticky</code> untuk UI lengket.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Aliran normal dan sistem koordinat</h2>
+
+    <p>
+      Sebelum ada <code>position</code>, elemen punya satu perilaku
+      bawaan: ikut mengalir. Elemen block mengisi lebar induknya
+      dan mulai dari baris baru, elemen inline menempel di sisi
+      elemen sebelumnya, dan seterusnya.
+    </p>
+
+    <p>
+      <code>position</code> mengubah perilaku itu. Nilai yang
+      dipakai menentukan dua hal sekaligus: apakah elemen itu
+      masih menempati ruang di aliran, dan koordinat mana yang jadi
+      acuan saat kamu menggesernya.
+    </p>
+
+    <table>
+      <caption>Ringkasan lima nilai position</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nilai</th>
+          <th scope="col">Masih di aliran?</th>
+          <th scope="col">Acuan koordinat</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>static</code></td>
+          <td>Ya</td>
+          <td>Tidak bisa digeser</td>
+        </tr>
+        <tr>
+          <td><code>relative</code></td>
+          <td>Ya (tempatnya)</td>
+          <td>Posisinya sendiri</td>
+        </tr>
+        <tr>
+          <td><code>absolute</code></td>
+          <td>Tidak</td>
+          <td>Ancestor berpositif terdekat</td>
+        </tr>
+        <tr>
+          <td><code>fixed</code></td>
+          <td>Tidak</td>
+          <td>Viewport</td>
+        </tr>
+        <tr>
+          <td><code>sticky</code></td>
+          <td>Ya, sampai batasnya</td>
+          <td>Aliran normal, lalu nempel</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Static itu default</strong>
+      Kalau <code>position</code> tidak ditulis, elemen memakai
+      <code>static</code>. Menulis <code>position: static</code>
+      eksplisit berguna untuk mengembalikan sebuah elemen ke
+      perilaku biasa.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> position: relative</h2>
+
+    <p>
+      <code>relative</code> menggeser elemen dari posisi aslinya,
+      tetapi ruang tempatnya di aliran tetap ada. Kalau elemen
+      bergeser 20px ke kanan, elemen berikutnya masih mulai dari
+      posisi lama, bukan dari posisi baru.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">relative.css</div>
+<pre><code>.kartu {
+  position: relative;
+  left: 20px;
+  top: 10px;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Geser dari posisi asalnya</p>
+      <div class="demo-10-relative">
+        <span class="demo-10-anchor">Kotak ini bergeser 40px ke kanan dan 18px ke bawah</span>
+      </div>
+      <p class="demo-10-keterangan">
+        Perhatikan ruang kosong di sebelah kiri tetap ada —
+        itulah tanda elemen ini masih menempati tempat di aliran.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Fungsi tersembunyi</strong>
+     Kegunaan
+      <code>relative</code> sering dipakai hanya sebagai
+      <strong>ancestor</strong> untuk elemen absolut di
+      dalamnya. Lihat bagian berikutnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> position: absolute</h2>
+
+    <p>
+      <code>absolute</code> melepas elemen dari aliran sepenuhnya.
+      Elemen ini tidak lagi mengambil ruang, dan posisinya
+      ditentukan relatif terhadap ancestor berpositif terdekat.
+    </p>
+
+    <p>
+      Ancestor berpositif itu bisa <code>relative</code>,
+      <code>absolute</code>, <code>fixed</code>, atau
+      <code>sticky</code>. Kalau tidak ada ancestor seperti itu,
+      acuan koordinatnya menjadi halaman itu sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">absolute.css</div>
+<pre><code>.wadah {
+  position: relative;   /* jadi acuan */
+  height: 120px;
+}
+
+.tanda {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Absolut di dalam wadah berpositif</p>
+      <div class="demo-10-lajur">
+        <div class="demo-10-panel">
+          <p class="demo-10-judul">wadah: relative</p>
+          <div class="demo-10-absolute-kotak">
+            <span class="demo-10-absolute">Kanan bawah</span>
+          </div>
+        </div>
+        <div class="demo-10-panel">
+          <p class="demo-10-judul">wadah: static</p>
+          <div class="demo-10-absolute-kotak" style="position:static">
+            <span class="demo-10-absolute">Kanan bawah</span>
+          </div>
+        </div>
+      </div>
+      <p class="demo-10-keterangan">
+        Di kiri, kotak menempel pada wadahnya karena wadahnya
+        berpositif. Di kanan, wadahnya tidak berpositif sehingga
+        kotaknya melompat keluar dan menempel pada halaman.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Tempatkan anchor-nya dengan sengaja</strong>
+      Kalau elemen absolut tiba-tiba melompat jauh dari
+      tempat yang kamu inginkan, periksa dulu apakah induknya
+      punya <code>position: relative</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> position: fixed</h2>
+
+    <p>
+      <code>fixed</code> Like <code>absolute</code>, tetapi acuan
+      koordinatnya adalah viewport. Karena itu elemennya tetap di
+      tempat yang sama saat halaman digulir.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fixed.css</div>
+<pre><code>.tombol-flot {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Elemen fixed tidak bergeser</p>
+      <p class="demo-10-keterangan">
+        Ada tombol ungu di pojok kanan bawah layar ini. Gulir
+        halaman ke bawah — tombolnya tetap di sana, tidak ikut
+        bergerak.
+      </p>
+    </div>
+
+    <table>
+      <caption>fixed atau sticky?</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">fixed</th>
+          <th scope="col">sticky</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Lekat ke</td><td>Viewport</td><td>Wadahnya sendiri</td></tr>
+        <tr><td>Ikut gulir?</td><td>Selalu tidak</td><td>Sampai mencapai batas</td></tr>
+        <tr><td>Typical dipakai untuk</td><td>Tombol mengambang, panel</td><td>Header tabel, navigasi</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Masalah lama dengan fixed</strong>
+      Di beberapa browser versi lama, elemen
+      <code>fixed</code> bisa ikut ter-scroll kalau salah satu
+      induknya punya <code>transform</code> atau
+      <code>filter</code>. Kalau kamu menemukan elemen fixed
+      ikut bergeser, periksa property itu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> position: sticky</h2>
+
+    <p>
+      <code>sticky</code> menggabungkan dua perilaku: selama
+      masih ada ruang, elemen mengikuti aliran seperti biasa.
+      Begitu posisinya akan keluar dari wadahnya, elemen itu
+      "nempel" di posisi yang kamu tentukan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">sticky.css</div>
+<pre><code>.kepala-tabel {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 2;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Gulir di dalam kotak ini</p>
+      <div class="demo-10-torlur">
+        <div class="demo-10-sticky">Baris ini menempel di atas</div>
+        <div class="demo-10-isian">
+          <p>Isi baris pertama. Lanjut ke bawah untuk
+            melihat apakah baris di atas tetap menempel.</p>
+          <p>Isi baris kedua. Kamu akan melihat baris ungu tetap
+            berada di atas kotak saat digulir.</p>
+          <p>Isi baris ketiga.</p>
+          <p>Isi baris keempat.</p>
+          <p>Isi baris kelima.</p>
+          <p>Isi baris keenam — hampir sampai bawah, baris ungu
+            masih nempel.</p>
+        </div>
+      </div>
+      <p class="demo-10-keterangan">
+        <code>sticky</code> hanya bisa menempel selama wadahnya
+        masih terlihat. Begitu wadahnya keluar dari layar,
+        elemennya ikut keluar.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Syarat wajib</strong>
+      Untuk <code>sticky</code> bekerja, wadahnya harus punya
+      tinggi yang pasti (atau <code>max-height</code> dengan
+      <code>overflow</code> yang bisa digulir), dan elemennya
+      tidak boleh punya <code>overflow: hidden</code> di
+      sepanjang jalur menuju posisi lengketnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> z-index dan urutan lapis</h2>
+
+    <p>
+      <code>z-index</code> menentukan elemen mana yang berada di
+      atas ketika dua elemen saling menutupi. Nilainya adalah
+      bilangan bulat, dan makin besar berarti makin di depan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">z-index.css</div>
+<pre><code>.latar   { z-index: 1; }
+.kartu   { z-index: 2; }
+.menu    { z-index: 999; }   /* selalu di atas */</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Tiga kartu bertumpuk</p>
+      <div class="demo-10-lapis">
+        <div class="demo-10-kartu-lapis" data-z="1">z-index 1</div>
+        <div class="demo-10-kartu-lapis" data-z="2">z-index 2</div>
+        <div class="demo-10-kartu-lapis" data-z="3">z-index 3</div>
+      </div>
+      <p class="demo-10-keterangan">
+        Yang paling akhir ke depan adalah yang paling kiri
+        tertutup. Urutan ini yang membuat menu dan tooltip bisa
+        muncul di atas konten biasa.
+      </p>
+    </div>
+
+    <p>
+      <code>z-index</code> hanya berlaku pada elemen yang
+      berpositif (tidak <code>static</code>). Elemen dengan
+      <code>position: static</code> mengabaikan <code>z-index</code>
+      sepenuhnya.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Nilai negatif</strong>
+      <code>z-index</code> negatif menaruh elemen di belakang
+      elemen yang tidak punya <code>z-index</code> sama sekali.
+      Itu berguna untuk membuat bayangan atau latar dekoratif.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat kotak berpositif <code>relative</code> dan taruh
+        satu label di dalamnya dengan <code>left: 30px</code>.
+        Jelaskan kenapa elemen berikutnya masih mulai dari
+        posisi lama.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah label tadi menjadi <code>absolute</code>. Amati
+        apa yang berubah pada posisinya dan pada ruang yang
+        tersisa, lalu jelaskan keduanya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tombol yang menempel di pojok kanan bawah
+        viewport memakai <code>fixed</code>. Pastikan tombolnya
+        tetap di sana saat halaman digulir.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat kepala tabel yang <code>sticky</code> di dalam
+        wadah bergulir. Jelaskan apa yang terjadi ketika
+        wadahnya sendiri sudah keluar dari layar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat tiga kotak yang saling menutupi dengan nilai
+        <code>z-index</code> berbeda. Ubah salah satu menjadi
+        <code>static</code> dan jelaskan apa yang terjadi pada
+        urutannya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat dropdown menu yang muncul di bawah tombol dan
+        tetap berada di atas konten lain, tapi tidak keluar
+        dari wadahnya. Pilih sendiri antara
+        <code>absolute</code> dan <code>fixed</code>, jelaskan
+        alasannya, dan tambahkan <code>z-index</code> yang
+        tepat.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="09_display.html">Materi 09: Display</a>
+    <a href="../02_layout/11_flexbox.html">Materi 11: Flexbox &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 10 · Position · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var tombol = document.getElementById('demo-10-tombol');
+    if (!tombol) { return; }
+    tombol.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+</script>
+
+</body>
+</html>

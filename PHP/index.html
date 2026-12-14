@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar PHP dari Nol</title>
+  <meta name="description" content="Kurikulum belajar PHP dari nol sampai bisa membuat form, login, CRUD, dan blog: 22 materi server-side dengan kode yang benar-benar dijalankan PHP.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .18), transparent 32%),
+        linear-gradient(135deg, #1e1b4b, #4f46e5 55%, #0e7490);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #e0e7ff; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #c7d2fe; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid var(--accent); }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, .12);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: var(--accent); font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar PHP dari Nol</h1>
+    <p>
+      Dari “apa itu &lt;?php ?&gt;” sampai sistem login, CRUD produk, dan blog.
+      Setiap materi adalah halaman server-side yang kodenya benar-benar
+      dijalankan PHP di sisi server.
+    </p>
+    <ul class="statistik">
+      <li><strong>18</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: PHP CLI</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Pasang PHP dulu</h3>
+      <p>Materi PHP wajib dijalankan lewat server, bukan klik dua kali.</p>
+      <p><a class="tombol" href="01_dasar/01_mengenal_php.php">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Selesaikan latihan sebelum lanjut.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Empat proyek yang menggabungkan semua materi.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar PHP
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: sintaks, data, alur program, fungsi, array, string, dan form.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_mengenal_php.php">
+        <span class="materi-nomor">01</span>
+        <span><strong>Mengenal PHP</strong><small>PHP itu apa, cara menjalankan, tag <code>&lt;?php</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_variabel_tipe_data.php">
+        <span class="materi-nomor">02</span>
+        <span><strong>Variabel &amp; Tipe Data</strong><small>Variabel, konstanta, tipe data, <code>declare</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_operator.php">
+        <span class="materi-nomor">03</span>
+        <span><strong>Operator</strong><small>Aritmetika, perbandingan, logika, string, ternary</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_percabangan.php">
+        <span class="materi-nomor">04</span>
+        <span><strong>Percabangan</strong><small><code>if/elseif/else</code>, <code>switch</code>, <code>match</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_perulangan.php">
+        <span class="materi-nomor">05</span>
+        <span><strong>Perulangan</strong><small><code>for</code>, <code>while</code>, <code>foreach</code>, break/continue</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_fungsi.php">
+        <span class="materi-nomor">06</span>
+        <span><strong>Fungsi</strong><small>Parameter, return, scope, fungsi bawaan</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_array.php">
+        <span class="materi-nomor">07</span>
+        <span><strong>Array</strong><small>Array indeks &amp; asosiatif, foreach, fungsi array</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_string.php">
+        <span class="materi-nomor">08</span>
+        <span><strong>String</strong><small>Interpolasi, konversi, fungsi string</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_form_superglobal.php">
+        <span class="materi-nomor">09</span>
+        <span><strong>Form &amp; Superglobal</strong><small>GET/POST, <code>$_GET</code>, <code>$_POST</code>, <code>$_REQUEST</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_include_require.php">
+        <span class="materi-nomor">10</span>
+        <span><strong>Include &amp; Require</strong><small><code>include</code>, <code>require</code>, <code>_once</code>, template</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan">
+      <span class="nomor">02</span> PHP Lanjutan
+    </h2>
+    <p class="section-deskripsi">
+      8 materi: OOP, session, upload, keamanan, validasi, database, dan REST API.
+    </p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_lanjutan/11_kelas_oop.php">
+        <span class="materi-nomor">11</span>
+        <span><strong>Kelas &amp; OOP</strong><small>Class, property, method, visibility, constructor</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/12_pewarisan_interface.php">
+        <span class="materi-nomor">12</span>
+        <span><strong>Pewarisan &amp; Interface</strong><small>Inheritance, interface, trait, abstract class</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/13_session_cookie.php">
+        <span class="materi-nomor">13</span>
+        <span><strong>Session &amp; Cookie</strong><small>Session, cookie, alur login, <code>session_regenerate_id</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/14_upload_file.php">
+        <span class="materi-nomor">14</span>
+        <span><strong>Upload File</strong><small>Validasi MIME, ukuran, nama file aman</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/15_keamanan.php">
+        <span class="materi-nomor">15</span>
+        <span><strong>Keamanan</strong><small>XSS, SQL injection, hashing password, CSRF</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/16_validasi.php">
+        <span class="materi-nomor">16</span>
+        <span><strong>Validasi Input</strong><small>Required, format, whitelist, pesan error</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/17_database_pdo.php">
+        <span class="materi-nomor">17</span>
+        <span><strong>Database &amp; PDO</strong><small>PDO, prepared statement, CRUD, koneksi</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_lanjutan/18_rest_api.php">
+        <span class="materi-nomor">18</span>
+        <span><strong>REST API</strong><small>JSON, header HTTP, endpoint sederhana</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">03</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      Empat proyek utuh. Semua memakai penyimpanan file JSON, jadi langsung
+      jalan tanpa setup database.
+    </p>
+    <ol class="daftar-materi proyek" start="19">
+      <li><a class="materi-link" href="03_proyek/19_proyek_daftar_pendaftar.php">
+        <span class="materi-nomor">19</span>
+        <span><strong>Proyek 1 — Form Pendaftaran</strong><small>Validasi server-side, simpan ke JSON, tampilkan tabel</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/20_proyek_login.php">
+        <span class="materi-nomor">20</span>
+        <span><strong>Proyek 2 — Login</strong><small>Session, proteksi halaman, logout, hash password</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/21_proyek_crud.php">
+        <span class="materi-nomor">21</span>
+        <span><strong>Proyek 3 — CRUD Produk</strong><small>Tambah, baca, ubah, hapus dengan file JSON</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/22_proyek_blog.php">
+        <span class="materi-nomor">22</span>
+        <span><strong>Proyek 4 — Blog Sederhana</strong><small>Daftar artikel, detail per-ID, pencarian</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <div class="catatan-bawah">
+    <h2>Sebelum mulai</h2>
+    <ul>
+      <li>Baca <a href="README.md">README</a> untuk konvensi dan jalur belajar.</li>
+      <li>Jalankan server lokal: <code>php -S localhost:8000</code> dari folder <code>PHP/</code>.</li>
+      <li>Klik dua kali file <code>.php</code> <strong>tidak akan jalan</strong> — kode PHP perlu dieksekusi server.</li>
+      <li>Jangan menimpa file materi; simpan jawaban latihan di file baru.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Kurikulum PHP · 18 materi + 4 proyek · Dibuat untuk latihan mandiri.
+  </div>
+</footer>
+
+</body>
+</html>

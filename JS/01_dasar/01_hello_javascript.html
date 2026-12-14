@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 01 - HELLO JAVASCRIPT
+  =============================================================================
+
+  PRASYARAT : tidak ada (titik awal kurikulum JS)
+  ESTIMASI  : 30 menit
+  FILE      : 01_dasar/01_hello_javascript.html
+
+  PETA BAGIAN:
+    1. JavaScript itu apa
+    2. Menjalankan JavaScript di halaman
+    3. Statement, titik koma, dan baris baru
+    4. Komentar
+    5. console.log dan menampilkan output ke halaman
+    +  Latihan
+
+  CATATAN:
+    Browser sudah punya mesin JavaScript di dalam dirinya. Kamu tidak perlu
+    memasang apa pun. Cukup buka file .html, ketik tag script, lalu refresh.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 01 — Hello JavaScript</title>
+  <meta name="description" content="Materi JS 01: apa itu JavaScript, cara menjalankannya di halaman, statement, titik koma, komentar, dan cara menampilkan output console ke halaman.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 01</p>
+    <h1>Hello JavaScript</h1>
+    <p class="ringkas">
+      JavaScript adalah bahasa pemrograman yang sudah tertanam di dalam
+      browser. Di materi ini kamu menyalakannya, menulis statement pertama,
+      dan membuat hasilnya terlihat di halaman — bukan cuma di console.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 30 menit</li>
+      <li>Prasyarat: tidak ada</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">JavaScript itu apa</a></li>
+      <li><a href="#bagian-2">Menjalankan JavaScript</a></li>
+      <li><a href="#bagian-3">Statement dan titik koma</a></li>
+      <li><a href="#bagian-4">Komentar</a></li>
+      <li><a href="#bagian-5">console.log &amp; output di halaman</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan apa yang dilakukan JavaScript di dalam browser.</li>
+      <li>Menjalankan statement JavaScript pertama lewat tag <code>&lt;script&gt;</code>.</li>
+      <li>Menentukan kapan tag <code>&lt;script&gt;</code> sebaiknya diletakkan.</li>
+      <li>Menulis komentar satu baris dan multi baris.</li>
+      <li>Menampilkan hasil program ke elemen <code>&lt;pre&gt;</code> di halaman.</li>
+      <li>Membaca pesan error dasar di DevTools console.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> JavaScript itu apa</h2>
+
+    <p>
+      <strong>JavaScript</strong> (disingkat <em>JS</em>) adalah bahasa
+      pemrograman yang berjalan di dalam <strong>browser</strong>. Browser
+      sudah membawa mesin JavaScript secara bawaan, jadi kamu cukup
+      menyimpang file <code>.html</code> lalu membukanya di browser.
+    </p>
+
+    <p>
+      Bedanya dengan HTML dan CSS:
+    </p>
+
+    <table>
+      <caption>Tiga lapis web dan tugasnya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bahasa</th>
+          <th scope="col">Tugas</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HTML</strong></td>
+          <td>Struktur &amp; makna</td>
+          <td><code>&lt;h1&gt;Judul&lt;/h1&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>CSS</strong></td>
+          <td>Tampilan</td>
+          <td><code>h1 { color: teal; }</code></td>
+        </tr>
+        <tr>
+          <td><strong>JavaScript</strong></td>
+          <td>Perilaku &amp; data</td>
+          <td><code>tombol.onclick = ...</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Yang membuat JavaScript ekstra adalah <strong>ia bisa mengubah isi
+      halaman setelah halaman itu tampil</strong>. Menghitung harga,
+      memvalidasi form, memuat daftar produk — semuanya terjadi di sisi
+      pengguna, tanpa perlu server.
+    </p>
+
+    <aside class="catatan">
+      <strong>Analogi</strong>
+      HTML kerangka, CSS cat, JavaScript listrik. Tanpa listrik, bangunan
+      berdiri saja. JavaScript-lah yang membuat tombolmu bereaksi.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Menjalankan JavaScript di halaman</h2>
+
+    <p>
+      Cara paling sederhana menyalakan JavaScript: tulis tag
+      <code>&lt;script&gt;</code> di dalam <code>&lt;body&gt;</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hello.html</div>
+      <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Hello JS&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Halo&lt;/h1&gt;
+
+  &lt;script&gt;
+    console.log("Halo dari JavaScript!");
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <p>
+      Simpan file itu sebagai <code>hello.html</code>, buka di browser, lalu
+      tekan <kbd>F12</kbd> dan pilih tab <strong>Console</strong>. Kamu akan
+      melihat pesan <code>Halo dari JavaScript!</code>.
+    </p>
+
+    <h3>Tiga cara menyalakan JavaScript</h3>
+
+    <table>
+      <caption>Cara memasang JavaScript</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cara</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Kapan dipakai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Internal</td>
+          <td><code>&lt;script&gt;...&lt;/script&gt;</code> di body</td>
+          <td>Materi belajar, kode pendek</td>
+        </tr>
+        <tr>
+          <td>Eksternal</td>
+          <td><code>&lt;script src="app.js" defer&gt;&lt;/script&gt;</code></td>
+          <td>Proyek nyata, kode reused</td>
+        </tr>
+        <tr>
+          <td>Event handler</td>
+          <td><code>&lt;button onclick="hitung()"&gt;</code></td>
+          <td>Demo sangat kecil</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Urutan itu penting</strong>
+      JavaScript dieksekusi <strong>sejak dibaca</strong>, bukan setelah
+      seluruh halaman selesai dimuat. Kalau skrip di <code>&lt;head&gt;</code>
+      mencoba mengubah elemen <code>&lt;h1&gt;</code> yang ada di
+      <code>&lt;body&gt;</code>, elemen itu belum ada — hasilnya
+      <code>undefined</code>. Solusinya: taruh <code>&lt;script&gt;</code> di
+      akhir <code>&lt;body&gt;</code>, atau tambahkan atribut
+      <code>defer</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — statement pertama dijalankan browser</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol di bawah. Pesan muncul di halaman <strong>dan</strong>
+        di console browser.
+      </p>
+      <button id="btn-hello">Jalankan statement</button>
+      <pre id="out-hello" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Statement, titik koma, dan baris baru</h2>
+
+    <p>
+    <em>program</em> JavaScript dibaca dari atas ke bawah, satu
+      <strong>statement</strong> (perintah) demi satu statement. Perintah
+      diakhiri titik koma <code>;</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">beberapa statement</div>
+      <pre><code>let nama = "Sari";
+let umur = 21;
+let kota = "Bandung";
+
+console.log(nama);
+console.log(umur);
+console.log(kota);</code></pre>
+    </div>
+
+    <p>
+      Baris baru <strong>bukan</strong> pemisah statement di JavaScript.
+      Yang memisahkan statement adalah titik koma. Baris baru hanya membuat
+      kode lebih enak dibaca.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu baik">
+        <h3>Benar</h3>
+        <p>Titik koma di setiap akhir statement. Kode aman walau ditulis
+          satu baris panjang.</p>
+      </div>
+      <div class="kartu buruk">
+        <h3>Salah</h3>
+        <p>Mengelyingkan baris baru sebagai pemisah. Baris baru bisa saja
+          tersesat dan memunculkan error yang membingungkan.</p>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Kebiasaan yang baik</strong>
+      Biasakan mengakhiri statement dengan <code>;</code>, Baik kamu
+      menulis satu baris atau banyak. Editor modern juga bisa otomatis
+      menambah titik koma, tapi lebih baik kamu paham aturannya sendiri.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Komentar</h2>
+
+    <p>
+      Komentar adalah catatan untuk manusia. Browser mengabaikannya
+      sepenuhnya — kodenya tidak dijalankan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tiga jenis komentar</div>
+      <pre><code>// komentar satu baris
+
+/* komentar
+   beberapa baris */
+
+/*
+  bisa juga dipakai sebagai
+  catatan panjang di atas blok kode
+*/
+let total = 10; // di baris yang sama</code></pre>
+    </div>
+
+    <ul>
+      <li><code>//</code> berlaku sampai akhir baris.</li>
+      <li><code>/* ... */</code> berlaku sampai penutupnya, bisa banyak
+        baris.</li>
+      <li>Biasanya dipakai untuk menjelaskan <em>kenapa</em>, bukan
+        <em>apa</em>. Komentar yang mengulang kode itu sendiri hanya
+        menambah beban baca.</li>
+    </ul>
+
+    <aside class="catatan">
+      <strong>Komentar yang berguna</strong>
+      <code>// total = harga * jumlah</code> itu komentar sia-sia — kodenya
+      sudah jelas. Tapi <code>// dibulatkan ke bawah karena stok hanya
+      7 paket</code> menjawab pertanyaan yang tidak bisa dijawab kode.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> console.log dan output yang terlihat</h2>
+
+    <p>
+      <code>console.log(...)</code> mencetak nilai ke console DevTools. Sangat
+      berguna saat belajar, tapi pembaca halaman tidak melihatnya. Untuk
+      materi, hasil penting sebaiknya <strong>ditulis ke dalam halaman</strong>
+      juga.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola console + output di halaman</div>
+      <pre><code>const out = document.getElementById("output");
+
+function tulis(pesan) {
+  out.textContent += pesan + "\n";
+  console.log(pesan);
+}
+
+tulis("Halo dari JavaScript!");</code></pre>
+    </div>
+
+    <p>
+      Pola ini dipakai berulang kali di seluruh kurikulum ini: setiap demo
+      menulis ke console <strong>dan</strong> ke elemen
+      <code>&lt;pre&gt;</code>, supaya kamu bisa melihat, menyalin, dan
+      memeriksa hasilnya sekaligus.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">method console yang sering dipakai</div>
+      <pre><code>console.log("nilai:", 42);      // nilai: 42
+console.warn("hati-hati");          // pesan peringatan (kuning)
+console.error("gagal");             // pesan error (merah)
+console.table([1, 2, 3]);           // tampil sebagai tabel
+console.info("informasi");</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo — input diproses dan hasilnya ditampilkan</p>
+      <p style="margin-bottom:.5rem">
+        Ketik nama di bawah, lalu tekan tombol. Lihat teks berubah di
+        halaman dan pesan muncul di console.
+      </p>
+      <input id="in-hello" type="text" placeholder="Tulis namamu" aria-label="Nama">
+      <button id="btn-sapa">Sapa</button>
+      <pre id="out-sapa" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Bedakan dua jenis output</strong>
+      <code>console.log</code> untuk kamu, sebagai pengembang.
+      Elemen <code>&lt;pre&gt;</code> untuk pengguna, sebagai bagian dari
+      tampilan halaman. Jangan sampai programmu “berhasil” di console tapi
+      hampa di layar.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan-01.html</code> berisi satu
+        <code>&lt;script&gt;</code> yang mencetak namamu ke console. Buka
+        DevTools dan pastikan pesannya muncul.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan <code>&lt;pre id="output"&gt;</code> di body, lalu ubah
+        skripmu supaya juga menulis ke elemen itu. Jelaskan bedanya dengan
+        output console.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis statement yang salah (misalnya <code>console.log("a")</code>
+        tanpa titik koma di akhir baris berikutnya). Lihat pesan error di
+        DevTools, lalu tulis ulang dengan benar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat tombol yang, ketika diklik, menambah angka 1 pada nilai yang
+        ditampilkan. Nilai awal harus dibaca dari elemen HTML, bukan
+        ditulis langsung di JavaScript.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Pindahkan tag <code>&lt;script&gt;</code> ke dalam
+        <code>&lt;head&gt;</code> <em>tanpa</em> atribut
+        <code>defer</code>. Jelaskan apa yang berubah dan kenapa.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman "pengenal": satu input teks dan satu tombol. Saat
+        tombol ditekan, program menampilkan nama, panjang karakternya,
+        dan versi kapitalnya — sekaligus ke console dan ke halaman.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="02_variabel.html">Materi 02: Variabel &amp; Scope &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 01 · Hello JavaScript · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 01 - Hello JavaScript
+   ------------------------------------------------------------------ */
+
+const outHello = document.getElementById("out-hello");
+const btnHello = document.getElementById("btn-hello");
+
+function tulisKe(el, baris) {
+  const isiSekarang = el.textContent.includes("Output akan tampil")
+    ? ""
+    : el.textContent + "\n";
+  el.textContent = isiSekarang + baris;
+}
+
+btnHello.addEventListener("click", function () {
+  const pesan = "Halo dari JavaScript!";
+  console.log(pesan);
+  tulisKe(outHello, pesan);
+});
+
+const inSapa = document.getElementById("in-sapa");
+const outSapa = document.getElementById("out-sapa");
+const btnSapa = document.getElementById("btn-sapa");
+
+btnSapa.addEventListener("click", function () {
+  const nama = inSapa.value.trim();
+  if (nama === "") {
+    const pesan = "Isi dulu kolomnya, ya.";
+    console.warn(pesan);
+    tulisKe(outSapa, pesan);
+    return;
+  }
+  const pesan = "Halo, " + nama + "! Panjang namamu " + nama.length + " karakter.";
+  console.log(pesan);
+  tulisKe(outSapa, pesan);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 22 - PROYEK 2: KALKULATOR (PARSER SENDIRI)
+  =============================================================================
+
+  PRASYARAT : materi 09-10 (string & number), 11-14 (DOM, event),
+              15 (array & object)
+  ESTIMASI  : 90 menit
+  FILE      : 03_proyek/22_proyek_kalkulator.html
+
+  PETA BAGIAN:
+    1. Brief & requirement
+    2. Wireframe (kerangka layar)
+    3. Solusi lengkap (HTML + CSS + JS)
+    4. Penjelasan logika: state, tokenizer, parser presedensi, riwayat
+    5. Detail yang sering terlewat (tanpa eval!)
+    +  Latihan
+
+  CATATAN:
+    Proyek ini mengajarkan cara menghitung matematika tanpa eval.
+    Semua kode ada di halaman ini supaya bisa langsung diklik dan dicoba.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 22 — Proyek 2: Kalkulator</title>
+  <meta name="description" content="Materi JS 22: membangun kalkulator dengan keypad, operator precedence, parser sendiri tanpa eval, tombol clear dan backspace, serta riwayat perhitungan.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- proyek 22: kalkulator (kelas kustom, tidak menabrak .kartu/.grid-2) --- */
+    .demo-kalkulator {
+      --kalk-line: #dfe4ee;
+      --kalk-ink: #1b2433;
+      --kalk-muted: #5b6478;
+      --kalk-accent: #0f766e;
+      --kalk-accent2: #1d4ed8;
+      --kalk-bg: #0f172a;
+    }
+
+    .demo-kalkulator .kalk-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .demo-kalkulator .kalk-wrap { grid-template-columns: 1fr; }
+    }
+
+    .demo-kalkulator .kalk-panel {
+      background: var(--kalk-bg);
+      border-radius: 12px;
+      padding: .9rem;
+      color: #e2e8f0;
+    }
+
+    .demo-kalkulator .kalk-display {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: .7rem .8rem;
+      min-height: 78px;
+      text-align: right;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .demo-kalkulator .kalk-ekspresi {
+      font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: .95rem;
+      color: #94a3b8;
+      min-height: 1.3em;
+    }
+
+    .demo-kalkulator .kalk-nilai {
+      font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: .25rem;
+    }
+
+    .demo-kalkulator .kalk-nilai.salah { color: #fca5a5; font-size: 1rem; }
+
+    .demo-kalkulator .kalk-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .45rem;
+      margin-top: .7rem;
+    }
+
+    .demo-kalkulator .kalk-key {
+      border: 0;
+      border-radius: 9px;
+      padding: .7rem .2rem;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .demo-kalkulator .kalk-key:hover { background: #334155; }
+    .demo-kalkulator .kalk-key:active { transform: translateY(1px); }
+
+    .demo-kalkulator .kalk-key.op { background: #1e3a8a; color: #dbeafe; }
+    .demo-kalkulator .kalk-key.op:hover { background: #1d4ed8; }
+
+    .demo-kalkulator .kalk-key.sama {
+      background: var(--kalk-accent);
+      color: #fff;
+      grid-row: span 2;
+    }
+    .demo-kalkulator .kalk-key.sama:hover { background: #115e59; }
+
+    .demo-kalkulator .kalk-key.fungsi {
+      background: #334155;
+      color: #fde68a;
+      font-size: .9rem;
+    }
+    .demo-kalkulator .kalk-key.fungsi:hover { background: #475569; }
+
+    .demo-kalkulator .kalk-key.luas { grid-column: span 2; }
+
+    .demo-kalkulator .kalk-histori-judul {
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--kalk-muted);
+      margin: 0 0 .4rem;
+    }
+
+    .demo-kalkulator .kalk-riwayat {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--kalk-line);
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .demo-kalkulator .kalk-riwayat-item {
+      padding: .5rem .2rem;
+      border-bottom: 1px dashed var(--kalk-line);
+      cursor: pointer;
+    }
+
+    .demo-kalkulator .kalk-riwayat-item:hover { background: #f1f5f9; }
+
+    .demo-kalkulator .kalk-riwayat-item .r-ekspresi {
+      font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: .82rem;
+      color: var(--kalk-muted);
+      word-break: break-word;
+    }
+
+    .demo-kalkulator .kalk-riwayat-item .r-hasil {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .demo-kalkulator .kalk-kosong {
+      font-size: .9rem;
+      color: var(--kalk-muted);
+      margin: .5rem 0 0;
+    }
+
+    .demo-kalkulator .kalk-status {
+      font-size: .82rem;
+      color: var(--kalk-muted);
+      margin: .6rem 0 0;
+    }
+
+    .demo-kalkulator .kalk-status b { color: var(--kalk-accent2); }
+
+    /* daftar ASCII */
+    .poin-kanvas {
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: .82rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS &middot; 03_proyek &middot; Materi 22</p>
+    <h1>Proyek 2: Kalkulator</h1>
+    <p class="ringkas">
+      Aplikasi kalkulator yang membaca tombol seperti kalkulator sungguhan:
+      keypad angka dan operator, prioritas operasi (<code>*</code> dan
+      <code>/</code> lebih dulu dari <code>+</code> dan <code>-</code>),
+      tombol hapus satu karakter, dan riwayat perhitungan. Semua aritmetika
+      ditulis dengan parser sendiri, tanpa <code>eval()</code>.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 90 menit</li>
+      <li>Prasyarat: materi 09&ndash;10, 11&ndash;14, 15</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Brief &amp; requirement</a></li>
+      <li><a href="#bagian-2">Wireframe</a></li>
+      <li><a href="#bagian-3">Solusi lengkap</a></li>
+      <li><a href="#bagian-4">Penjelasan logika</a></li>
+      <li><a href="#bagian-5">Kenapa tanpa <code>eval</code></a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Merancang requirement kalkulator yang bisa diuji (bukan "kalkulator bagus").</li>
+      <li>Memisahkan input tombol dari output tampilan lewat objek <code>state</code>.</li>
+      <li>Memecah string ekspresi menjadi token, lalu menghitungnya dengan parser sendiri.</li>
+      <li>Menerapkan prioritas operasi tanpa pustaka dan tanpa <code>eval()</code>.</li>
+      <li>Menyimpan riwayat perhitungan dari state, bukan dari menebak-nebak DOM.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Brief &amp; requirement</h2>
+
+    <p>
+      Brief adalah deskripsi singkat: <em>apa</em> yang dibangun, untuk siapa,
+      dan batasan apa yang berlaku. Kalkulator adalah contoh bagus untuk
+      belajar parsing, karena masalahnya kecil tapi solusinya tidak
+      sesederhana yang dibayangkan.
+    </p>
+
+    <h3>Brief</h3>
+    <p>
+      Buat aplikasi <strong>Kalkulator</strong> satu halaman yang dipakai di
+      browser desktop maupun ponsel. Pengguna menekan tombol angka dan
+      operator untuk menyusun ekspresi, melihat pratinjau ekspresi dan
+      hasil, lalu menekan <code>=</code> untuk menghitung. Setiap hasil
+      yang sudah dihitung disimpan sebagai riwayat, dan bisa dipanggil lagi
+      dengan sekali klik.
+    </p>
+
+    <h3>Requirement fungsional</h3>
+    <table>
+      <caption>Daftar requirement fungsional dan cara mengujinya</caption>
+      <thead>
+        <tr>
+          <th scope="col">No</th>
+          <th scope="col">Kebutuhan</th>
+          <th scope="col">Cara diuji</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Keypad angka 0&ndash;9 dan koma desimal</td>
+          <td>Tekan tombol, angka muncul di layar</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Operator <code>+ - * /</code> dan tanda kurung</td>
+          <td>Susun ekspresi, pratinjau menampilkan apa yang diketik</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Prioritas operator: <code>*</code>/<code>/</code> didahulukan</td>
+          <td><code>2+3*4</code> harus bernilai <code>14</code>, bukan <code>20</code></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Tombol <code>AC</code> menghapus semua isian</td>
+          <td>Layar kembali kosong</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Tombol backspace menghapus satu karakter terakhir</td>
+          <td>Tekan sekali, karakter terakhir hilang</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Tombol <code>=</code> menghitung dan menyimpan ke riwayat</td>
+          <td>Hasil tampil, satu baris baru muncul di riwayat</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Klik baris riwayat untuk memakai ulang ekspresinya</td>
+          <td>Baris yang diklik pindah ke layar kalkulator</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Error ekspresi tidak menghancurkan aplikasi</td>
+          <td>Tekan <code>2+</code> lalu <code>=</code>, muncul pesan, tombol tetap berfungsi</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Batasan (constraint)</h3>
+    <ul>
+      <li>Tanpa framework, tanpa library, tanpa koneksi internet.</li>
+      <li>Dilarang memakai <code>eval()</code> atau <code>new Function()</code>.</li>
+      <li>Satu file HTML: markup, CSS proyek, dan JS ada di file yang sama.</li>
+      <li>Riwayat disimpan di memori saja (hilang saat halaman di-refresh).</li>
+      <li>Hanya operasi aritmetika dasar; tanpa pangkat, akar, atau trigonometri.</li>
+    </ul>
+
+    <div class="catatan">
+      <strong>Kenapa <code>eval</code> dilarang?</strong>
+      Karena <code>eval</code> menjalankan <em>apa pun</em> yang kamu tulis
+      di input. Di kalkulator pribadi mungkin tidak berbahaya, tapi begitu
+      ekspresi bisa datang dari orang lain (server, parameter URL, pesan),
+      itu langsung jadi celah keamanan. Parser sendiri jauh lebih aman
+      dan jauh lebih bisa dipercaya.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Wireframe</h2>
+
+    <p>
+      Wireframe memisahkan keputusan <em>tampilan</em> dari keputusan
+      <em>perilaku</em>. Untuk kalkulator, wireframe bahkan lebih penting
+      karena bentuk keypad menentukan urutan tombol di HTML.
+    </p>
+
+    <div class="poin-kanvas">+-----------------------------+  +----------------------+
+|         KALKULATOR        |  | RIWAYAT                 |
++-----------------------------+  +----------------------+
+|  2 + 3 * 4                |  | 2 + 3 * 4      = 14    |
+|                     14    |  | 10 / 4         = 2.5   |
++-----------------------------+  | (1+2)*3         = 9    |
+| [ AC ] [ ( ) ] [ % ] [ / ] |  |                      |
+| [ 7 ] [ 8 ] [ 9 ] [ * ]   |  | (klik baris untuk     |
+| [ 4 ] [ 5 ] [ 6 ] [ - ]   |  |  memakai ulang)        |
+| [ 1 ] [ 2 ] [ 3 ] [ + ]   |  +----------------------+
+| [ 0 ] [ . ] [ = ]          |
++-----------------------------+</div>
+
+    <p>Dari wireframe itu, pemetaan ke elemen HTML-nya jelas:</p>
+
+    <table>
+      <caption>Pemetaan bagian wireframe ke elemen HTML</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian wireframe</th>
+          <th scope="col">Elemen HTML</th>
+          <th scope="col">Peran</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Layar</td>
+          <td><code>&lt;div class="kalk-ekspresi"&gt;</code> + <code>&lt;div class="kalk-nilai"&gt;</code></td>
+          <td>Pratinjau input dan hasil</td>
+        </tr>
+        <tr>
+          <td>Keypad</td>
+          <td><code>&lt;div class="kalk-keypad"&gt;</code> berisi <code>&lt;button class="kalk-key"&gt;</code></td>
+          <td>Sumber input</td>
+        </tr>
+        <tr>
+          <td>Riwayat</td>
+          <td><code>&lt;ul class="kalk-riwayat"&gt;</code></td>
+          <td>Hasil render dari state</td>
+        </tr>
+        <tr>
+          <td>Tombol riwayat</td>
+          <td><code>&lt;li data-ekspresi="..."&gt;</code></td>
+          <td>Identitas baris di DOM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tips">
+      <strong>Tombol keypad cukup pakai <code>data-</code>.</strong>
+      Setiap tombol membawa nilai yang akan dimasukkan, misalnya
+      <code>data-nilai="7"</code> atau <code>data-aksi="maju"</code>.
+      Dengan begitu JavaScript tidak perlu menulis listener untuk 20 tombol
+      satu per satu.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Solusi lengkap</h2>
+
+    <p>
+      Kalkulator di bawah ini benar-benar jalan: tanpa internet, tanpa aset
+      tambahan, tanpa framework, dan tanpa <code>eval</code>. Silakan coba
+      <code>2+3*4</code> untuk melihat prioritas operasi bekerja.
+    </p>
+
+    <div class="demo demo-kalkulator">
+      <p class="demo-label">Aplikasi hidup — Kalkulator</p>
+
+      <div class="kalk-wrap">
+        <div class="kalk-panel">
+          <div class="kalk-display">
+            <div class="kalk-ekspresi" id="kalk-ekspresi">&nbsp;</div>
+            <div class="kalk-nilai" id="kalk-nilai">0</div>
+          </div>
+
+          <div class="kalk-keypad" id="kalk-keypad">
+            <button type="button" class="kalk-key fungsi" data-aksi="clear">AC</button>
+            <button type="button" class="kalk-key fungsi" data-aksi="maju">&#9003;</button>
+            <button type="button" class="kalk-key fungsi" data-aksi="kurung-buka">(</button>
+            <button type="button" class="kalk-key op" data-nilai="/">/</button>
+
+            <button type="button" class="kalk-key" data-nilai="7">7</button>
+            <button type="button" class="kalk-key" data-nilai="8">8</button>
+            <button type="button" class="kalk-key" data-nilai="9">9</button>
+            <button type="button" class="kalk-key op" data-nilai="*">*</button>
+
+            <button type="button" class="kalk-key" data-nilai="4">4</button>
+            <button type="button" class="kalk-key" data-nilai="5">5</button>
+            <button type="button" class="kalk-key" data-nilai="6">6</button>
+            <button type="button" class="kalk-key op" data-nilai="-">-</button>
+
+            <button type="button" class="kalk-key" data-nilai="1">1</button>
+            <button type="button" class="kalk-key" data-nilai="2">2</button>
+            <button type="button" class="kalk-key" data-nilai="3">3</button>
+            <button type="button" class="kalk-key op" data-nilai="+">+</button>
+
+            <button type="button" class="kalk-key luas" data-nilai="0">0</button>
+            <button type="button" class="kalk-key" data-nilai=".">.</button>
+            <button type="button" class="kalk-key sama" data-aksi="sama">=</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="kalk-histori-judul">Riwayat perhitungan</p>
+          <ul class="kalk-riwayat" id="kalk-riwayat"></ul>
+          <p class="kalk-kosong" id="kalk-kosong" hidden>Belum ada riwayat.</p>
+          <p class="kalk-status" id="kalk-status">
+            Ketik angka atau gunakan keyboard. <b>Enter</b> = hitung,
+            <b>Backspace</b> = hapus satu, <b>Esc</b> = bersihkan.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3>3.1 Markup</h3>
+
+    <p>
+      Perhatikan bahwa keypad <strong>tidak</strong> ditulis sebagai
+      <code>&lt;input type="text"&gt;</code> yang bisa diketik bebas. Semua
+      input masuk lewat tombol, dan tombol membawa nilainya di atribut
+      <code>data-nilai</code> (untuk angka/operator) atau
+      <code>data-aksi</code> (untuk tombol fungsi seperti <code>AC</code>
+      dan <code>=</code>).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html (potongan)</div>
+<pre><code>&lt;div class="kalk-keypad" id="kalk-keypad"&gt;
+  &lt;button type="button" class="kalk-key fungsi" data-aksi="clear"&gt;AC&lt;/button&gt;
+  &lt;button type="button" class="kalk-key fungsi" data-aksi="kurung-buka"&gt;(&lt;/button&gt;
+  &lt;button type="button" class="kalk-key fungsi" data-aksi="kurung-tutup"&gt;)&lt;/button&gt;
+  &lt;button type="button" class="kalk-key op" data-nilai="/"&gt;/&lt;/button&gt;
+  ...
+  &lt;button type="button" class="kalk-key sama" data-aksi="sama"&gt;=&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;ul class="kalk-riwayat" id="kalk-riwayat"&gt;&lt;/ul&gt;</code></pre>
+    </div>
+
+    <h3>3.2 CSS proyek</h3>
+
+    <p>
+      CSS proyek memakai kelas kustom bergawalan <code>kalk-</code> supaya
+      tidak menabrak kelas milik <code>materi.css</code>. Semua selektor
+      diawali <code>.demo-kalkulator</code> supaya style tombol proyek
+      mengalahkan style bawaan kotak demo.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">style.css (potongan)</div>
+<pre><code>.demo-kalkulator .kalk-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .45rem;
+}
+
+.demo-kalkulator .kalk-key {
+  border: 0;
+  border-radius: 9px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-kalkulator .kalk-key.sama {
+  background: var(--kalk-accent);
+  grid-row: span 2;
+}</code></pre>
+    </div>
+
+    <div class="catatan">
+      <strong>Kenapa pakai <code>grid</code>, bukan <code>flex</code> atau
+      <code>&lt;table&gt;</code>?</strong>
+      Karena <code>grid</code> dengan <code>repeat(4, 1fr)</code> otomatis
+      membagi lebar menjadi 4 kolom sama besar, dan tombol <code>=</code>
+      bisa dibuat tinggi dua baris cukup dengan
+      <code>grid-row: span 2</code>. <code>flex</code> tidak punya konsep
+      "baris" seperti itu.
+    </div>
+
+    <h3>3.3 JavaScript</h3>
+
+    <p>Seluruh logika aplikasi ada di satu <code>&lt;script&gt;</code> di akhir body.</p>
+
+    <div class="kode">
+      <div class="kode-judul">script.js</div>
+<pre><code>/* ===== 1. STATE ===== */
+const state = {
+  ekspresi: '',      // string ekspresi yang sedang disusun
+  hasil: 0,          // hasil terakhir (atau pesan error)
+  galat: false,
+  riwayat: []        // [{ ekspresi, nilai }]
+};
+
+/* ===== 2. ELEMEN DOM ===== */
+const ekspresiEl = document.getElementById('kalk-ekspresi');
+const nilaiEl    = document.getElementById('kalk-nilai');
+const keypadEl   = document.getElementById('kalk-keypad');
+const riwayatEl  = document.getElementById('kalk-riwayat');
+const kosongEl   = document.getElementById('kalk-kosong');
+
+/* ===== 3. TOKENIZER ===== */
+function tokenisasi(src) {
+  const token = [];
+  let i = 0;
+  while (i &lt; src.length) {
+    const c = src.charAt(i);
+    if (c === ' ') { i += 1; continue; }
+    if (/[0-9.]/.test(c)) {
+      let angka = '';
+      while (i &lt; src.length &amp;&amp; /[0-9.]/.test(src.charAt(i))) {
+        angka += src.charAt(i);
+        i += 1;
+      }
+      token.push({ jenis: 'angka', nilai: parseFloat(angka) });
+      continue;
+    }
+    if ('+-*/()'.indexOf(c) !== -1) {
+      token.push({ jenis: c });
+      i += 1;
+      continue;
+    }
+    throw new Error('Karakter tidak dikenal: ' + c);
+  }
+  return token;
+}
+
+/* ===== 4. PARSER (recursive descent) ===== */
+function hitung(src) {
+  const token = tokenisasi(src);
+  let pos = 0;
+
+  function peek() { return token[pos]; }
+
+  // ekspresi := term (('+' | '-') term)*
+  function ekspresi() {
+    let nilai = term();
+    while (peek() &amp;&amp; (peek().jenis === '+' || peek().jenis === '-')) {
+      const op = peek().jenis;
+      pos += 1;
+      const kanan = term();
+      nilai = (op === '+') ? nilai + kanan : nilai - kanan;
+    }
+    return nilai;
+  }
+
+  // term := faktor (('*' | '/') faktor)*
+  function term() {
+    let nilai = faktor();
+    while (peek() &amp;&amp; (peek().jenis === '*' || peek().jenis === '/')) {
+      const op = peek().jenis;
+      pos += 1;
+      const kanan = faktor();
+      if (op === '/' &amp;&amp; kanan === 0) throw new Error('Tidak bisa membagi dengan nol');
+      nilai = (op === '*') ? nilai * kanan : nilai / kanan;
+    }
+    return nilai;
+  }
+
+  // faktor := ('-' | '+')? (angka | '(' ekspresi ')')
+  function faktor() {
+    const t = peek();
+    if (!t) throw new Error('Ekspresi tidak lengkap');
+    if (t.jenis === '-') { pos += 1; return -faktor(); }
+    if (t.jenis === '+') { pos += 1; return faktor(); }
+    if (t.jenis === '(') {
+      pos += 1;
+      const nilai = ekspresi();
+      const t2 = peek();
+      if (!t2 || t2.jenis !== ')') throw new Error('Kurung tidak ditutup');
+      pos += 1;
+      return nilai;
+    }
+    if (t.jenis === 'angka') { pos += 1; return t.nilai; }
+    throw new Error('Ekspresi tidak valid');
+  }
+
+  const hasil = ekspresi();
+  if (pos &lt; token.length) throw new Error('Ada karakter yang tidak dikenali');
+  return hasil;
+}
+
+/* ===== 5. AKSI ===== */
+function masukNilai(nilai) {
+  state.galat = false;
+  state.ekspresi += nilai;
+  render();
+}
+
+function hapusSatu() {
+  state.galat = false;
+  state.ekspresi = state.ekspresi.slice(0, -1);
+  render();
+}
+
+function bersihkan() {
+  state.ekspresi = '';
+  state.hasil = 0;
+  state.galat = false;
+  render();
+}
+
+function samakan() {
+  if (!state.ekspresi.trim()) return;
+  try {
+    const nilai = hitung(state.ekspresi);
+    state.hasil = nilai;
+    state.galat = false;
+    state.riwayat.unshift({ ekspresi: state.ekspresi, nilai: nilai });
+    if (state.riwayat.length &gt; 20) state.riwayat.pop();
+  } catch (err) {
+    state.hasil = err.message;
+    state.galat = true;
+  }
+  render();
+}
+
+/* ===== 6. RENDER ===== */
+function render() {
+  ekspresiEl.textContent = state.ekspresi || ' ';
+  nilaiEl.textContent = state.galat ? state.hasil : formatAngka(state.hasil);
+  nilaiEl.classList.toggle('salah', state.galat);
+
+  riwayatEl.textContent = '';
+  for (const item of state.riwayat) {
+    const li = document.createElement('li');
+    li.className = 'kalk-riwayat-item';
+    li.dataset.ekspresi = item.ekspresi;
+
+    const atas = document.createElement('div');
+    atas.className = 'r-ekspresi';
+    atas.textContent = item.ekspresi;
+
+    const bawah = document.createElement('div');
+    bawah.className = 'r-hasil';
+    bawah.textContent = '= ' + formatAngka(item.nilai);
+
+    li.append(atas, bawah);
+    riwayatEl.append(li);
+  }
+  kosongEl.hidden = state.riwayat.length &gt; 0;
+}
+
+/* ===== 7. EVENT ===== */
+keypadEl.addEventListener('click', function (e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.nilai !== undefined) { masukNilai(btn.dataset.nilai); return; }
+  switch (btn.dataset.aksi) {
+    case 'clear': bersihkan(); break;
+    case 'sama': samakan(); break;
+    case 'maju': hapusSatu(); break;
+  }
+});
+
+riwayatEl.addEventListener('click', function (e) {
+  const item = e.target.closest('[data-ekspresi]');
+  if (!item) return;
+  state.ekspresi = item.dataset.ekspresi;
+  state.galat = false;
+  render();
+});
+
+/* ===== 8. MULAI ===== */
+render();</code></pre>
+    </div>
+
+    <div class="peringatan">
+      <strong>Perhatikan <code>peek()</code> di dalam loop.</strong>
+      Loop parser selalu memeriksa <code>peek()</code> sebelum membaca
+      token berikutnya. Kalau pemeriksaan ini hilang, <code>peek()</code>
+      mengembalikan <code>undefined</code> dan <code>peek().jenis</code>
+      melempar <code>TypeError</code>. Pola
+      <code>while (peek() &amp;&amp; ...)</code> dipakai di semua loop parser
+      karena itu.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Penjelasan logika</h2>
+
+    <p>
+      Ada empat bagian penting di kalkulator ini: state, alur event,
+      tokenizer + parser, dan riwayat.
+    </p>
+
+    <h3>4.1 State: input string, bukan input terpisah</h3>
+
+    <p>
+      Kalkulator modern biasanya menyimpan dua hal: ekspresi yang sedang
+      diketik dan hasil terakhir. Keduanya disimpan dalam satu objek
+      <code>state</code>. Tidak ada variabel lain yang menyimpan isi layar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola yang benar</div>
+<pre><code>// BENAR: ubah data, lalu gambar ulang
+state.ekspresi += nilai;
+render();
+
+// SALAH: tulis langsung ke DOM
+ekspresiEl.textContent += nilai;</code></pre>
+    </div>
+
+    <p>
+      Kenapa harus begitu? Karena saat user menekan <code>=</code>, kode
+      butuh tahu <em>ekspresi lengkap</em> untuk dihitung. Kalau isian layar
+      hanya hidup di DOM, kamu harus membacanya balik dari DOM dengan
+      <code>textContent</code> lalu mem-parsing-nya. Dengan state, catatan
+      <code>ekspresi</code> yang akurat.
+    </p>
+
+    <p>
+      Perhatikan juga <code>state.galat</code>. Error bukan exception yang
+      terus Living di memori; ia adalah <em>keadaan</em> yang perlu
+      ditampilkan. Karena itu ia masuk state, bukan hanya
+      <code>console.error</code>.
+    </p>
+
+    <h3>4.2 Alur event: satu listener untuk seluruh keypad</h3>
+
+    <p>
+      Ada 20 tombol. Mendengarkan semuanya satu per satu berarti 20 baris
+      listener yang repetitive. Solusinya: satu listener di elemen keypad,
+      lalu baca <code>data-</code> dari tombol yang diklik.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">alur klik tombol</div>
+<pre><code>keypadEl.addEventListener('click', function (e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+
+  // 1. tombol angka/operator: bawaan nilainya sendiri
+  if (btn.dataset.nilai !== undefined) {
+    masukNilai(btn.dataset.nilai);
+    return;
+  }
+
+  // 2. tombol fungsi: pernamed karena perilakunya beda
+  switch (btn.dataset.aksi) {
+    case 'clear': bersihkan(); break;
+    case 'sama':  samakan();  break;
+  }
+});</code></pre>
+    </div>
+
+    <p>
+      Perhatikan <code>btn.dataset.nilai !== undefined</code>. Ini penting!
+      Kalau kamu menulis <code>if (btn.dataset.nilai)</code>, maka nilai
+      <code>"0"</code> dianggap falsy dan tombol angka nol akan diabaikan.
+      Bandingkan dengan <code>undefined</code>, bukan dengan kebenaran
+      nilai itu sendiri.
+    </p>
+
+    <div class="catatan">
+      <strong>Aturan umum.</strong>
+      Untuk memeriksa keberadaan nilai yang bisa berupa string kosong atau
+      nol, gunakan perbandingan eksplisit dengan <code>undefined</code> atau
+      <code>null</code>. <code>==</code> dan <code>==="</code> tidak sama
+      <code>==</code> dan <code>===</code> tidak sama hal: <code>undefined</code> hanya bisa dibandingkan
+      dengan <code>undefined</code>, sedangkan <code>null == undefined</code>
+      bernilai <code>true</code> karena konversi tipe. Di sini kita memakai
+      <code>===</code>.
+    </div>
+
+    <h3>4.3 Tokenizer: mengubah string menjadi daftar atom</h3>
+
+    <p>
+      Parser tidak bisa bekerja pada string mentah. Langkah pertama adalah
+      memecah string <code>"2+3*4"</code> menjadi daftar token:
+    </p>
+
+    <table>
+      <caption>Hasil tokenisasi untuk beberapa input</caption>
+      <thead>
+        <tr>
+          <th scope="col">Input</th>
+          <th scope="col">Token</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>2+3*4</code></td>
+          <td><code>[angka 2, +, angka 3, *, angka 4]</code></td>
+        </tr>
+        <tr>
+          <td><code>12.5-2</code></td>
+          <td><code>[angka 12.5, -, angka 2]</code></td>
+        </tr>
+        <tr>
+          <td><code>(1+2)*3</code></td>
+          <td><code>[(, angka 1, +, angka 2, ), *, angka 3]</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Tokenizer berjalan dengan satu pointer <code>i</code> yang bergerak
+      maju. Perhatikan perulangan dalam (<code>while</code>) untuk angka:
+      angka bisa banyak digit dan bisa punya koma desimal, jadi tokenizer
+      harus membaca <em>seluruh</em> angka itu, bukan satu karakter.
+    </p>
+
+    <h3>4.4 Parser: recursive descent untuk presedensi</h3>
+
+    <p>
+      Presedensi operator tercapai dengan cara membagi ekspresi menjadi
+      beberapa <em>tingkat</em>. Masing-masing tingkat punya aturan
+      sendiri, dan tingkat yang lebih rendah memanggil tingkat yang lebih
+      tinggi. Ini namanya <strong>recursive descent</strong>.
+    </p>
+
+    <table>
+      <caption>Tiga tingkat parser dan presedensinya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fungsi</th>
+          <th scope="col">Aturan</th>
+          <th scope="col">Presedensi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>ekspresi()</code></td>
+          <td><code>term (('+'|'-') term)*</code></td>
+          <td>Terendah</td>
+        </tr>
+        <tr>
+          <td><code>term()</code></td>
+          <td><code>faktor (('*'|'/') faktor)*</code></td>
+          <td>Menengah</td>
+        </tr>
+        <tr>
+          <td><code>faktor()</code></td>
+          <td><code>('-'|'+')? (angka | '(' ekspresi ')')</code></td>
+          <td>Tertinggi</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan bahwa <code>ekspresi()</code> memanggil <code>term()</code>,
+      dan <code>term()</code> memanggil <code>faktor()</code>. Karena itu
+      <code>term()</code> selesai menghitung bagian perkalian dan
+      penjumlahan <em>sebelum</em> penjumlahan di <code>ekspresi()</code>
+      dijalankan. Itulah presedensi, tanpa satu pun kondisi khusus.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">telusuri "2+3*4"</div>
+<pre><code>ekspresi()
+  nilai = term()
+    nilai = faktor()   -&gt; 2
+    peek() = '+', bukan '*' atau '/', loop berhenti
+  peek() = '+', op = '+', pos++
+  kanan = term()
+    nilai = faktor()   -&gt; 3
+    peek() = '*', op = '*', pos++
+    kanan = faktor()   -&gt; 4
+    nilai = 3 * 4 = 12
+  nilai = 2 + 12 = 14</code></pre>
+    </div>
+
+    <p>
+      Tanda kurung bekerja tanpa logika tambahan: di <code>faktor()</code>,
+      kurung buka memicu pemanggilan <em>rekursif</em> ke
+      <code>ekspresi()</code> untuk menghitung isi dalam kurung. Karena
+      ekspresi di dalam kurung dihitung penuh (termasuk perkaliannya)
+      sebelum dikembalikan, kurung otomatis punya presedensi tertinggi.
+    </p>
+
+    <p>
+      Kenapa pakai variabel <code>pos</code> bersama, bukan variabel
+      terpisah per fungsi? Karena semua fungsi membaca satu aliran token
+      yang sama. <code>pos</code> adalah "kursor" saat ini. Variabel ini
+      sengaja dibuat di dalam <code>hitung()</code> supaya
+      tidak bocor ke luar: setiap pemanggilan <code>hitung()</code> memulai
+      parser yang bersih.
+    </p>
+
+    <h3>4.5 Riwayat: render dari state</h3>
+
+    <p>
+      Riwayat disimpan di <code>state.riwayat</code> sebagai array objek
+      <code>{ ekspresi, nilai }</code>, lalu digambar ulang di
+      <code>render()</code>. Baris riwayat membawa
+      <code>data-ekspresi</code> supaya bisa diklik dan dipakai ulang.
+    </p>
+
+    <p>
+      Kenapa array dibatasi 20 elemen? Karena state.riwayat tumbuh terus
+      selama halaman terbuka. Batas sederhana ini mencegah memori menumpuk
+      tanpa batas. Di aplikasi nyata, batasnya biasanya "50 terakhir" atau
+      "hanya hari ini".
+    </p>
+
+    <p>
+      Perhatikan juga <code>state.riwayat.unshift(...)</code>: elemen baru
+      ditaruh di <em>depan</em> supaya hasil terbaru muncul paling atas,
+      seperti aplikasi kalkulator pada umumnya.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Detail yang sering terlewat</h2>
+
+    <h3>5.1 Format angka</h3>
+
+    <p>
+      Hasil <code>10/4</code> adalah <code>2.5</code>, tapi
+      <code>8/2</code> adalah <code>4</code> — bukan <code>4</code> dengan
+      banyak nol di belakang. <code>formatAngka()</code> membulatkan ke
+      maksimal 10 angka desimal dan membuang nol di belakang, supaya
+      tampilan rapi.
+    </p>
+
+    <h3>5.2 <code>const</code> vs <code>let</code></h3>
+
+    <ul>
+      <li><code>const</code> untuk hal yang tidak pernah diganti:
+        <code>state</code>, referensi elemen DOM.</li>
+      <li><code>let</code> untuk nilai yang memang berubah:
+        <code>state.ekspresi</code>, <code>state.hasil</code>.</li>
+      <li>Properti objek boleh diubah walau objeknya <code>const</code>.</li>
+    </ul>
+
+    <h3>5.3 Error harus ramah, bukan mematikan</h3>
+
+    <p>
+      <code>hitung()</code> melempar exception kalau ekspresinya salah.
+      Yang menangkap adalah <code>samakan()</code> lewat
+      <code>try/catch</code>. Aplikasi tidak boleh berhenti hanya karena
+      user menekan <code>=</code> pada ekspresi setengah jadi.
+    </p>
+
+    <h3>5.4 Dukungan keyboard</h3>
+
+    <p>
+      Listener <code>keydown</code> di <code>document</code> membuat
+      kalkulator bisa dipakai tanpa mouse: angka dan operator langsung masuk,
+      <code>Enter</code> menghitung, <code>Backspace</code> menghapus satu
+      karakter, <code>Escape</code> membersihkan. Perhatikan
+      <code>e.preventDefault()</code> pada <code>Backspace</code> supaya
+      browser tidak ikut melakukan navigasi "kembali".
+    </p>
+
+    <div class="tips">
+      <strong>Coba menguji batasnya.</strong>
+      Tekan <code>1/0</code> lalu <code>=</code>: aplikasi harus menampilkan
+      pesan "Tidak bisa membagi dengan nol", bukan <code>Infinity</code>,
+      dan bukan halaman kosong. Penanganan error yang baik adalah bagian
+      dari requirement, bukan tambahan.
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+
+    <p>
+      Kerjakan dari nol: buat folder baru, satu file <code>index.html</code>,
+      dan tulis ulang semuanya tanpa menyalin kode di atas. Kerjakan
+      berurutan.
+    </p>
+
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat keypad sederhana: layar yang menampilkan input, tombol angka
+        0&ndash;9, dan tombol <code>+</code>. Simpan input di satu variabel
+        string, gambar ulang setiap tombol ditekan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan operator <code>-</code>, <code>*</code>, <code>/</code>,
+        tombol <code>AC</code>, dan tombol backspace (hapus satu karakter).
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Hitung hasil saat tombol <code>=</code> ditekan. Dulu boleh pakai
+        <code>eval</code> untuk berlatih, lalu ganti menjadi
+        parser tokenizer + recursive descent seperti di atas.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat fungsi <code>tokenisasi()</code> dan <code>hitung()</code>
+        yang terpisah, lalu panggil <code>hitung("2+3*4")</code> dari
+        konsol browser untuk memastikan hasilnya <code>14</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan tanda kurung ke parser dan pastikan
+        <code>(1+2)*3</code> bernilai <code>9</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan daftar riwayat di samping kalkulator. Setiap hasil
+        disimpan, dan klik sebuah baris untuk memuat ekspresinya kembali
+        ke layar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tangani error ekspresi: kurung tidak ditutup, ekspresi kosong,
+        dan pembagian dengan nol. Tampilkan pesan di layar tanpa membuat
+        aplikasi macet.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan operator sisa <code>%</code> (modulo) dan tombol
+        <code>=</code> yang bisa diulang: menekan <code>=</code> lagi
+        memakai ekspresi terakhir dengan nilai terakhir yang sama.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan tombol <code>1/x</code> (resiprosikal), tombol <code>+/-</code>,
+        dan tombol persen yang mengubah <code>50%</code> menjadi <code>0.5</code>
+        di dalam ekspresi.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Simpan riwayat ke <code>localStorage</code> dengan
+        <code>JSON.stringify</code>/<code>JSON.parse</code> supaya tetap
+        ada setelah halaman di-refresh, dan sediakan tombol untuk menghapus
+        seluruh riwayat.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="21_proyek_todo.html">&larr; Materi 21: To-Do List</a>
+    <a href="23_proyek_kuis.html">Materi 23: Kuis &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 22 &middot; Proyek 2: Kalkulator &middot; Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+/* =============================================================================
+   PROYEK 22 - KALKULATOR
+   Struktur file:
+     1. State
+     2. Elemen DOM
+     3. Tokenizer
+     4. Parser (recursive descent)
+     5. Aksi
+     6. Render
+     7. Event
+     8. Mulai
+   ============================================================================= */
+
+/* ===== 1. STATE ===== */
+const state = {
+  ekspresi: '',   // string ekspresi yang sedang disusun
+  hasil: 0,       // hasil terakhir, atau pesan error
+  galat: false,   // true kalau hasil berisi pesan error
+  riwayat: []     // [{ ekspresi, nilai }]
+};
+
+/* ===== 2. ELEMEN DOM ===== */
+const ekspresiEl = document.getElementById('kalk-ekspresi');
+const nilaiEl    = document.getElementById('kalk-nilai');
+const keypadEl   = document.getElementById('kalk-keypad');
+const riwayatEl  = document.getElementById('kalk-riwayat');
+const kosongEl   = document.getElementById('kalk-kosong');
+
+/* ===== 3. TOKENIZER =====
+   Mengubah string seperti "2+3*4" menjadi daftar token:
+   [{ jenis: 'angka', nilai: 2 }, { jenis: '+' }, ...]
+   Tokenizer hanya mengenali karakter yang boleh; karakter lain
+   langsung dilempar sebagai error. */
+function tokenisasi(src) {
+  const token = [];
+  let i = 0;
+
+  while (i < src.length) {
+    const c = src.charAt(i);
+
+    if (c === ' ') {
+      i += 1;
+      continue;
+    }
+
+    if (/[0-9.]/.test(c)) {
+      let angka = '';
+      while (i < src.length && /[0-9.]/.test(src.charAt(i))) {
+        angka += src.charAt(i);
+        i += 1;
+      }
+      const nilai = parseFloat(angka);
+      if (isNaN(nilai)) {
+        throw new Error('Angka tidak valid: ' + angka);
+      }
+      token.push({ jenis: 'angka', nilai: nilai });
+      continue;
+    }
+
+    if ('+-*/()'.indexOf(c) !== -1) {
+      token.push({ jenis: c });
+      i += 1;
+      continue;
+    }
+
+    throw new Error('Karakter tidak dikenal: ' + c);
+  }
+
+  return token;
+}
+
+/* ===== 4. PARSER (recursive descent) =====
+   Tiga tingkat: ekspresi -> term -> faktor.
+   Setiap tingkat hanya boleh memanggil tingkat yang lebih tinggi,
+   dan itulah yang menghasilkan presedensi operator. */
+function hitung(src) {
+  const token = tokenisasi(src);
+  let pos = 0;
+
+  function peek() {
+    return token[pos];
+  }
+
+  // ekspresi := term (('+' | '-') term)*
+  function ekspresi() {
+    let nilai = term();
+    while (peek() && (peek().jenis === '+' || peek().jenis === '-')) {
+      const op = peek().jenis;
+      pos += 1;
+      const kanan = term();
+      nilai = (op === '+') ? nilai + kanan : nilai - kanan;
+    }
+    return nilai;
+  }
+
+  // term := faktor (('*' | '/') faktor)*
+  function term() {
+    let nilai = faktor();
+    while (peek() && (peek().jenis === '*' || peek().jenis === '/')) {
+      const op = peek().jenis;
+      pos += 1;
+      const kanan = faktor();
+      if (op === '/' && kanan === 0) {
+        throw new Error('Tidak bisa membagi dengan nol');
+      }
+      nilai = (op === '*') ? nilai * kanan : nilai / kanan;
+    }
+    return nilai;
+  }
+
+  // faktor := ('-' | '+')? (angka | '(' ekspresi ')')
+  function faktor() {
+    const t = peek();
+    if (!t) {
+      throw new Error('Ekspresi tidak lengkap');
+    }
+    if (t.jenis === '-') {
+      pos += 1;
+      return -faktor();
+    }
+    if (t.jenis === '+') {
+      pos += 1;
+      return faktor();
+    }
+    if (t.jenis === '(') {
+      pos += 1;
+      const nilai = ekspresi();
+      const penutup = peek();
+      if (!penutup || penutup.jenis !== ')') {
+        throw new Error('Kurung tidak ditutup');
+      }
+      pos += 1;
+      return nilai;
+    }
+    if (t.jenis === 'angka') {
+      pos += 1;
+      return t.nilai;
+    }
+    throw new Error('Ekspresi tidak valid');
+  }
+
+  const hasil = ekspresi();
+  if (pos < token.length) {
+    throw new Error('Ada karakter yang tidak dikenali');
+  }
+  return hasil;
+}
+
+/* ===== 5. AKSI ===== */
+function masukNilai(nilai) {
+  state.galat = false;
+  state.ekspresi += nilai;
+  render();
+}
+
+function hapusSatu() {
+  state.galat = false;
+  state.ekspresi = state.ekspresi.slice(0, -1);
+  render();
+}
+
+function bersihkan() {
+  state.ekspresi = '';
+  state.hasil = 0;
+  state.galat = false;
+  render();
+}
+
+function samakan() {
+  if (!state.ekspresi.trim()) {
+    return;
+  }
+  try {
+    const nilai = hitung(state.ekspresi);
+    state.hasil = nilai;
+    state.galat = false;
+    state.riwayat.unshift({ ekspresi: state.ekspresi, nilai: nilai });
+    if (state.riwayat.length > 20) {
+      state.riwayat.pop();
+    }
+  } catch (err) {
+    state.hasil = err.message;
+    state.galat = true;
+  }
+  render();
+}
+
+function pakaiRiwayat(ekspresi) {
+  state.ekspresi = ekspresi;
+  state.galat = false;
+  render();
+}
+
+/* ===== 6. RENDER ===== */
+function formatAngka(nilai) {
+  if (!isFinite(nilai)) {
+    return String(nilai);
+  }
+  const bulat = Math.round(nilai * 1e10) / 1e10;
+  return String(bulat);
+}
+
+function render() {
+  ekspresiEl.textContent = state.ekspresi || ' ';
+
+  if (state.galat) {
+    nilaiEl.textContent = state.hasil;
+    nilaiEl.classList.add('salah');
+  } else {
+    nilaiEl.textContent = formatAngka(state.hasil);
+    nilaiEl.classList.remove('salah');
+  }
+
+  riwayatEl.textContent = '';
+
+  for (const item of state.riwayat) {
+    const li = document.createElement('li');
+    li.className = 'kalk-riwayat-item';
+    li.dataset.ekspresi = item.ekspresi;
+
+    const atas = document.createElement('div');
+    atas.className = 'r-ekspresi';
+    atas.textContent = item.ekspresi;
+
+    const bawah = document.createElement('div');
+    bawah.className = 'r-hasil';
+    bawah.textContent = '= ' + formatAngka(item.nilai);
+
+    li.append(atas, bawah);
+    riwayatEl.append(li);
+  }
+
+  kosongEl.hidden = state.riwayat.length > 0;
+}
+
+/* ===== 7. EVENT ===== */
+keypadEl.addEventListener('click', function (e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+
+  // Penting: bandingkan dengan undefined, bukan memakai nilai itu
+  // sebagai boolean, supaya tombol "0" tetap bekerja.
+  if (btn.dataset.nilai !== undefined) {
+    masukNilai(btn.dataset.nilai);
+    return;
+  }
+
+  const aksi = btn.dataset.aksi;
+  if (aksi === 'clear') {
+    bersihkan();
+  } else if (aksi === 'sama') {
+    samakan();
+  }
+});
+
+riwayatEl.addEventListener('click', function (e) {
+  const item = e.target.closest('[data-ekspresi]');
+  if (!item) return;
+  pakaiRiwayat(item.dataset.ekspresi);
+});
+
+/* Dukungan keyboard: angka, operator, Enter, Backspace, Escape. */
+document.addEventListener('keydown', function (e) {
+  const tombol = e.key;
+
+  if (/^[0-9.+\-*/()]$/.test(tombol)) {
+    masukNilai(tombol);
+    e.preventDefault();
+    return;
+  }
+
+  if (tombol === 'Enter' || tombol === '=') {
+    samakan();
+    e.preventDefault();
+    return;
+  }
+
+  if (tombol === 'Backspace') {
+    hapusSatu();
+    e.preventDefault();
+    return;
+  }
+
+  if (tombol === 'Escape') {
+    bersihkan();
+    e.preventDefault();
+  }
+});
+
+/* ===== 8. MULAI ===== */
+render();
+</script>
+
+</body>
+</html>

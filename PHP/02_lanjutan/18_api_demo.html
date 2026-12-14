@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  DEMO API - MATERI 18
+  =============================================================================
+
+  Halaman kecil yang memanggil endpoint JSON 18_rest_api_endpoint.php.
+  Jalankan lewat server PHP agar permintaan tidak diblokir browser:
+
+    cd PHP/02_lanjutan
+    php -S localhost:8000
+    buka http://localhost:8000/18_api_demo.html
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo API &mdash; Materi 18</title>
+  <meta name="description" content="Halaman demo yang memanggil endpoint JSON milik materi 18 REST API memakai fetch.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    .demo-api-alat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin-bottom: .8rem;
+    }
+
+    .demo-api-alat input[type="text"] {
+      flex: 1 1 200px;
+      min-width: 0;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-api-alat input[type="text"]:focus {
+      outline: 3px solid #bfdbfe;
+      outline-offset: 1px;
+      border-color: #2563eb;
+    }
+
+    .demo-api-tombol {
+      padding: .45rem .85rem;
+      border: 1px solid #2563eb;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+
+    .demo-api-tombol:hover { background: #1d4ed8; }
+
+    .demo-api-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-api-tombol-abang {
+      background: #fff;
+      color: #1d4ed8;
+    }
+
+    .demo-api-tombol-abang:hover { background: #eff6ff; }
+
+    .demo-api-hasil {
+      margin: .6rem 0 0;
+      padding: .7rem .8rem;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font: .82rem/1.6 ui-monospace, monospace;
+      white-space: pre-wrap;
+      min-height: 8rem;
+      max-height: 26rem;
+      overflow: auto;
+    }
+
+    .demo-api-daftar {
+      margin: .6rem 0 0;
+      padding-left: 1.1rem;
+      font-size: .9rem;
+      color: #334155;
+    }
+
+    .demo-api-daftar li { margin-bottom: .3rem; }
+
+    .demo-api-status {
+      margin: .5rem 0 0;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .demo-api-status.berhasil { color: #047857; }
+    .demo-api-status.gagal { color: #b91c1c; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">PHP &middot; 02_lanjutan &middot; Demo Materi 18</p>
+    <h1>Demo API</h1>
+    <p class="ringkas">
+      Halaman ini memanggil endpoint JSON
+      <code>18_rest_api_endpoint.php</code> menggunakan
+      <code>fetch</code>, lalu menampilkan hasilnya.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Butuh: PHP 8 + server lokal</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="bagian" id="bagian-demo">
+    <h2><span class="nomor">1</span> Panggil endpoint</h2>
+
+    <div class="demo">
+      <p class="demo-label">Hasil permintaan</p>
+      <div class="demo-api-alat">
+        <input type="text" id="demo-api-url" value="18_rest_api_endpoint.php" aria-label="Alamat endpoint">
+        <button class="demo-api-tombol" type="button" id="demo-api-ambil">Ambil data</button>
+        <button class="demo-api-tombol demo-api-tombol-abang" type="button" id="demo-api-satu">Ambil id=2</button>
+        <button class="demo-api-tombol demo-api-tombol-abang" type="button" id="demo-api-kategori">Ambil kategori=dasar</button>
+      </div>
+      <p class="demo-api-status" id="demo-api-status">Belum ada permintaan.</p>
+      <p class="demo-api-hasil" id="demo-api-hasil">{}</p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Jalankan lewat server</strong>
+      Kalau halaman dibuka langsung dari berkas, permintaan ke endpoint
+      akan ditolak browser karena kebijakan keamanan. Jalankan
+      <code>php -S localhost:8000</code> dari folder
+      <code>PHP/02_lanjutan</code>.
+    </aside>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="18_rest_api.php">Materi 18: REST API</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Demo API &middot; Materi 18 &middot; Kurikulum PHP
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var inputUrl = document.getElementById('demo-api-url');
+    var btnAmbil = document.getElementById('demo-api-ambil');
+    var btnSatu = document.getElementById('demo-api-satu');
+    var btnKategori = document.getElementById('demo-api-kategori');
+    var status = document.getElementById('demo-api-status');
+    var hasil = document.getElementById('demo-api-hasil');
+
+    if (!inputUrl || !btnAmbil || !status || !hasil) { return; }
+
+    function panggil(alamat) {
+      status.className = 'demo-api-status';
+      status.textContent = 'Memuat ' + alamat + ' ...';
+      hasil.textContent = 'Memuat...';
+
+      fetch(alamat)
+        .then(function (respons) {
+          return respons.json().then(function (data) {
+            return { ok: respons.ok, status: respons.status, data: data };
+          });
+        })
+        .then(function (hasilAmbil) {
+          if (hasilAmbil.ok) {
+            status.className = 'demo-api-status berhasil';
+            status.textContent = 'Berhasil. Status ' + hasilAmbil.status;
+          } else {
+            status.className = 'demo-api-status gagal';
+            status.textContent = 'Gagal. Status ' + hasilAmbil.status;
+          }
+          hasil.textContent = JSON.stringify(hasilAmbil.data, null, 2);
+        })
+        .catch(function (error) {
+          status.className = 'demo-api-status gagal';
+          status.textContent = 'Permintaan gagal: ' + error.message;
+          hasil.textContent = 'Tidak ada respons.\n\n'
+            + 'Jalankan server PHP dari folder PHP/02_lanjutan:\n'
+            + 'php -S localhost:8000';
+        });
+    }
+
+    btnAmbil.addEventListener('click', function () {
+      panggil(inputUrl.value.trim());
+    });
+
+    if (btnSatu) {
+      btnSatu.addEventListener('click', function () {
+        panggil('18_rest_api_endpoint.php?id=2');
+      });
+    }
+
+    if (btnKategori) {
+      btnKategori.addEventListener('click', function () {
+        panggil('18_rest_api_endpoint.php?kategori=dasar');
+      });
+    }
+
+    panggil('18_rest_api_endpoint.php');
+  })();
+</script>
+
+</body>
+</html>

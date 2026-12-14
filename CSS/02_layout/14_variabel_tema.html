@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 14 - VARIABEL CSS DAN TEMA WARNA
+  =============================================================================
+
+  PRASYARAT : materi 05 (warna) dan materi 13 (layout responsif)
+  ESTIMASI  : 55 menit
+  FILE      : 02_layout/14_variabel_tema.html
+
+  PETA BAGIAN:
+    1. Masalahnya: nilai yang sama ditulis berkali-kali
+    2. Membuat custom property: sintaks dan aturan nama
+    3. Membaca nilai: var() dan nilai cadangan
+    4. Cakupan dan pewarisan custom property
+    5. Menyusun sistem warna yang bisa ditukar
+    6. Mode gelap: data-theme dan prefers-color-scheme
+    7. Demo: tombol pengalih tema
+    +  Latihan
+
+  CATATAN:
+    Custom property bukan variabel biasa. Nilainya dibaca browser saat
+    halaman dirender, bisa diubah kapan saja, dan bisa berisi teks apa pun
+    (bukan hanya warna). Semua nilai custom property ikut mewarisi ke
+    elemen anak, dan itu yang membuatnya bisa dipakai untuk tema.
+  =============================================================================
+-->
+<html lang="id" data-theme="terang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 14 — Variabel CSS &amp; Tema Warna</title>
+  <meta name="description" content="Materi CSS 14: custom property, var(), pewarisan variabel, sistem warna yang bisa ditukar, dan pembuatan mode gelap memakai data-theme serta prefers-color-scheme.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 14 --- */
+
+    /* Token warna dasar milik halaman ini. Namanya sengaja deskriptif
+       supaya saat nilainya ditukar, maksudnya tetap terbaca. */
+    :root {
+      --demo-14-warna-utama: #4f46e5;
+      --demo-14-warna-sekunder: #0e7490;
+      --demo-14-warna-peringatan: #b45309;
+      --demo-14-radius: 12px;
+      --demo-14-jarak: 1rem;
+    }
+
+    /* Mode gelap: hanya variabel yang diganti, aturan lain tetap sama.
+       Atribut ini dipasang pada elemen <html> lewat tombol pengalih. */
+    [data-theme="gelap"] {
+      --bg: #0f1420;
+      --card: #161d2e;
+      --ink: #e6ebf5;
+      --muted: #9aa5bb;
+      --line: #2a3348;
+      --accent: #8f8bf7;
+      --accent-soft: #232b45;
+      --cyan: #67c3dd;
+      --code-bg: #0a0f1a;
+      --code-ink: #dce4f2;
+
+      --demo-14-warna-utama: #8f8bf7;
+      --demo-14-warna-sekunder: #67c3dd;
+      --demo-14-warna-peringatan: #f0b45e;
+    }
+
+    /* Permukaan demo supaya ikut gelap, tanpa menyentuh kelas bersama. */
+    .demo-14-permukaan {
+      background: #fbfcff;
+      border: 2px dashed #c7cede;
+    }
+    [data-theme="gelap"] .demo-14-permukaan {
+      background: #131a2b;
+      border-color: #33405c;
+    }
+    [data-theme="gelap"] .demo-14-kode-judul {
+      background: #16203a;
+      border-color: #2b3550;
+      color: #9fb0cc;
+    }
+
+    /* --- bagian 3: nilai cadangan --- */
+    .demo-14-kotak-cadangan {
+      border: 2px solid var(--demo-14-warna-utama);
+      border-radius: var(--demo-14-radius);
+      padding: var(--demo-14-jarak);
+      background: var(--demo-14-warna-utama);
+      color: #fff;
+    }
+    .demo-14-kotak-cadangan p {
+      margin: .3rem 0 0;
+      font-size: .85rem;
+      opacity: .92;
+    }
+
+    /* --- bagian 4: pewarisan --- */
+    .demo-14-luar {
+      --demo-14-warna-diwarisi: #0f766e;
+      border: 2px dashed var(--demo-14-warna-diwarisi);
+      border-radius: var(--demo-14-radius);
+      padding: var(--demo-14-jarak);
+      background: #f0fdfa;
+      color: #134e4a;
+    }
+    [data-theme="gelap"] .demo-14-luar {
+      background: #0d2422;
+      color: #99f6e4;
+    }
+    .demo-14-tengah {
+      padding: .7rem;
+      border-radius: 9px;
+      background: var(--demo-14-warna-diwarisi);
+      color: #fff;
+      font-size: .84rem;
+    }
+    .demo-14-dalam {
+      padding: .7rem;
+      margin-top: .5rem;
+      border-radius: 9px;
+      border: 1px solid var(--demo-14-warna-diwarisi);
+      font-size: .84rem;
+    }
+
+    /* --- bagian 5: sistem warna --- */
+    .demo-14-palet {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: .7rem;
+    }
+    .demo-14-warna {
+      border-radius: var(--demo-14-radius);
+      padding: .9rem .8rem;
+      font-size: .82rem;
+      font-weight: 600;
+      border: 1px solid rgba(0, 0, 0, .08);
+    }
+    .demo-14-warna-utama {
+      background: var(--demo-14-warna-utama);
+      color: #fff;
+    }
+    .demo-14-warna-info {
+      background: var(--demo-14-warna-sekunder);
+      color: #fff;
+    }
+    .demo-14-warna-sentinel {
+      background: var(--demo-14-warna-peringatan);
+      color: #fff;
+    }
+    .demo-14-warna-netral {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    [data-theme="gelap"] .demo-14-warna-netral {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .demo-14-warna-kode {
+      display: block;
+      margin-top: .3rem;
+      font-family: var(--mono);
+      font-size: .72rem;
+      font-weight: 400;
+      opacity: .85;
+    }
+
+    /* --- bagian 6 dan 7: panel bertema --- */
+    .demo-14-panel {
+      border-radius: var(--demo-14-radius);
+      border: 1px solid var(--demo-14-warna-utama);
+      background: var(--demo-14-warna-utama);
+      color: #fff;
+      padding: var(--demo-14-jarak);
+      font-size: .9rem;
+    }
+    .demo-14-panel-judul {
+      margin: 0 0 .5rem;
+      font-size: 1.05rem;
+    }
+    .demo-14-panel p { margin: .3rem 0 0; }
+    .demo-14-tombol {
+      margin-top: .9rem;
+      border: 1px solid #fff;
+      background: #fff;
+      color: #312e81;
+      border-radius: 8px;
+      padding: .45rem .9rem;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .demo-14-tombol:hover {
+      background: #eef0ff;
+    }
+    .demo-14-tombol:focus-visible {
+      outline: 3px solid #ffd166;
+      outline-offset: 2px;
+    }
+    .demo-14-status {
+      display: inline-block;
+      margin-top: .7rem;
+      font-family: var(--mono);
+      font-size: .76rem;
+      padding: .15rem .5rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .18);
+    }
+
+    .demo-14-kartu {
+      border-radius: var(--demo-14-radius);
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: var(--demo-14-jarak);
+    }
+    .demo-14-kartu h4 {
+      margin: 0 0 .4rem;
+      font-size: .98rem;
+      color: var(--ink);
+    }
+    .demo-14-kartu p {
+      margin: 0;
+      font-size: .84rem;
+      color: var(--muted);
+    }
+    .demo-14-lencana {
+      display: inline-block;
+      margin-top: .7rem;
+      padding: .18rem .6rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 14</p>
+    <h1>Variabel CSS &amp; Tema Warna</h1>
+    <p class="ringkas">
+      Custom property membuat nama untuk sebuah nilai, sehingga
+     warnanya bisa diubah dari satu titik saja. Dari sana kita bisa
+      menyusun sistem warna yang utuh, lalu menukar seluruh tampilan
+      menjadi mode gelap hanya dengan mengganti isi variabelnya.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula–menengah</li>
+      <li>Estimasi: 55 menit</li>
+      <li>Prasyarat: materi 05 (warna), materi 13 (layout responsif)</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Nilai yang sama ditulis berkali-kali</a></li>
+      <li><a href="#bagian-2">Membuat custom property</a></li>
+      <li><a href="#bagian-3">Membaca nilai: var() dan nilai cadangan</a></li>
+      <li><a href="#bagian-4">Cakupan dan pewarisan</a></li>
+      <li><a href="#bagian-5">Menyusun sistem warna</a></li>
+      <li><a href="#bagian-6">Mode gelap</a></li>
+      <li><a href="#bagian-7">Demo: tombol pengalih tema</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat custom property dengan nama yang jelas dan mudah diingat.</li>
+      <li>Menggunakan <code>var()</code> beserta nilai cadangannya pada aturan mana pun.</li>
+      <li>Menjelaskan kenapa nilai custom property ikut mewarisi ke elemen anak.</li>
+      <li>Menyusun sekumpulan nama variabel warna yang memisahkan peran dari warnanya.</li>
+      <li>Membuat mode gelap dengan menukar nilai variabel, tanpa menyalin ulang aturan.</li>
+      <li>Membaca nilai variabel di dalam <code>calc()</code> dan menyatukannya dengan satuan lain.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Nilai yang sama ditulis berkali-kali</h2>
+
+    <p>
+      Bayangkan sebuah tombol. Warnanya ungu, teksnya putih, sudutnya
+      membulat, dan jaraknya 12 piksel. Tombol itu muncul di kepala
+      halaman, di dalam daftar, dan di bagian bawah. Kalau kamu menulis
+      keempat nilai itu di tiga tempat berbeda, kamu sudah punya tiga
+      titik yang harus diubah setiap kali tombolnya berubah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tanpa variabel: nilai melayang di mana-mana</div>
+<pre><code>.tombol-utama {
+  background: #4f46e5;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 12px 20px;
+}
+
+.kartu-promo .tombol-utama {
+  background: #4f46e5;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 12px 20px;
+}</code></pre>
+    </div>
+
+    <p>
+      Masalahnya bukan jumlah baris. Masalahnya adalah <em>keberhasilan
+      mana yang benar</em>. Kalau nanti tombol utama berubah jadi hijau
+      untuk Prudential campaign, kamu harus menemukan ketiga tempat itu.
+      Kalau kelewat satu, halaman jadi tidak serasi, dan bug seperti ini
+      sulit ditemukan karena tampilannya masih "cukup bagus".
+    </p>
+
+    <h3>Solusinya: beri nama pada nilainya</h3>
+
+    <p>
+      Custom property adalah fitur CSS yang memungkinkan kita menyimpan
+      sebuah nilai di bawah sebuah nama, lalu memakainya di mana saja
+      nama itu dibutuhkan. Nilainya tidak disimpan di satu tempat aja;
+      nama tersebut bisa dipakai berulang kali dan, kalau perlu,
+      ditimpa.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">dengan variabel: nama jadi satu-satunya sumber</div>
+<pre><code>:root {
+  --warna-utama: #4f46e5;
+  --warna-teks: #ffffff;
+  --sudut: 8px;
+  --jarak-tombol: 12px 20px;
+}
+
+.tombol-utama {
+  background: var(--warna-utama);
+  color: var(--warna-teks);
+  border-radius: var(--sudut);
+  padding: var(--jarak-tombol);
+}
+
+.kartu-promo .tombol-utama {
+  background: var(--warna-utama);
+  color: var(--warna-teks);
+  border-radius: var(--sudut);
+  padding: var(--jarak-tombol);
+}</code></pre>
+    </div>
+
+    <p>
+      Sekarang kalau warnanya berubah, kamu hanya menyentuh satu baris.
+      Aturan yang lain tetap sama dan otomatis ikut berubah.
+    </p>
+
+    <aside class="catatan">
+      <strong>Custom property bukan variabel bahasa pemrograman</strong>
+      Nilai variabel di CSS dibaca browser saat halaman dirender. Kamu
+      tidak bisa melakukan aritmetika seperti <code>v + 1</code> di atas
+      variabel, dan kamu juga tidak bisa membacanya lewat JavaScript
+      seperti membaca objek biasa. Yang bisa dilakukan adalah memakai
+      nilainya di dalam <code>calc()</code>, <code>var()</code>, dan
+      aturan CSS biasa.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Membuat custom property: sintaks dan aturan nama</h2>
+
+    <p>
+      Sintaksnya sangat sederhana: tanda dua garis (<code>--</code>)
+      diikuti nama, lalu titik dua, lalu nilai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk dasar deklarasi</div>
+<pre><code>:root {
+  --warna-utama: #4f46e5;
+}</code></pre>
+    </div>
+
+    <h3>Aturan nama</h3>
+
+    <table>
+      <caption>Ketentuan nama custom property</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aturan</th>
+          <th scope="col">Contoh benar</th>
+          <th scope="col">Contoh salah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Harus diawali dua garis</td>
+          <td><code>--warna-utama</code></td>
+          <td><code>-warna-utama</code>, <code>warna-utama</code></td>
+        </tr>
+        <tr>
+          <td>Huruf besar dan huruf kecil dibedakan</td>
+          <td><code>--Warna-Utama</code> berbeda dari <code>--warna-utama</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>boleh memakai huruf, angka, tanda hubung, dan garis bawah</td>
+          <td><code>--warna-utama-2</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Nilai boleh apa saja yang sah untuk CSS</td>
+          <td><code>--ukuran: 24px</code>, <code>--gaya: flex</code>, <code>--isi: 1fr</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Tidak boleh diakhiri dua garis</td>
+          <td><code>--warna-utama</code></td>
+          <td><code>--warna-utama--</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Karena nama variabel itu case-sensitive, ada satu jebakan yang
+      sering terjadi: <code>--WarnaUtama</code> dan
+      <code>--warnautama</code> adalah dua variabel yang berbeda. Yang
+      sering diketik tanpa sengaja adalah <code>--warna-utama</code>
+      ditulis sebagai <code>--warnautama</code> di satu tempat dan
+      <code>--warna-utama</code> di tempat lain. Browser tidak memberi
+      tahu; variandanya hanya diam-diam tidak berisi apa pun.
+    </p>
+
+    <h3>Di mana variabel sebaiknya dideklarasikan</h3>
+
+    <p>
+      Hampir selalu di <code>:root</code>, yaitu elemen
+      <code>&lt;html&gt;</code>. Dari sana variabel tersedia untuk
+      seluruh halaman, dan bisa ditimpa di bagian tertentu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tempat deklarasi yang lazim</div>
+<pre><code>:root {
+  --warna-utama: #4f46e5;
+  --warna-teks: #1b2433;
+  --warna-muted: #5b6478;
+  --garis: #dfe4ee;
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Konvensi nama yang enak dibaca</strong>
+      Pakai satu awalan untuk kelompokmu, misalnya <code>--app-</code>,
+      <code>--tok-</code>, atau <code>--warna-</code>. Dengan begitu
+      ketika proyekmu nanti punya banyak berkas CSS, kamu bisa langsung
+      melihat milikmu mana. Nama yang menjelaskan peran
+      (<code>--warna-teks-lembut</code>) lebih berguna daripada nama
+      yang menyebut warnanya (<code>--AbuAbu</code>), karena yang
+      pertama masih berlaku setelah warnanya ditukar.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Membaca nilai: var() dan nilai cadangan</h2>
+
+    <p>
+      Nilai variabel dibaca lewat fungsi <code>var()</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membaca nilai variabel</div>
+<pre><code>.tombol-utama {
+  background: var(--warna-utama);
+}</code></pre>
+    </div>
+
+    <p>
+      <code>var()</code> bisa dipanggil di mana pun nilai CSS biasa
+      diterima: warna, ukuran, jarak, nama family, hingga nilai untuk
+      <code>grid-template-columns</code>. Yang perlu diingat hanya satu:
+      nama variabel yang dipanggil harus ada, kalau tidak, aturan itu
+      diabaikan seluruhnya.
+    </p>
+
+    <h3>Nilai cadangan</h3>
+
+    <p>
+      Kadang sebuah variabel memang belum ada di semua konteks. Kamu
+      bisa menyiapkan nilai cadangan di dalam <code>var()</code> sebagai
+      argumen kedua. Cadangan dipakai hanya kalau variabel yang
+      dipanggil tidak terdefinisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">nilai cadangan</div>
+<pre><code>.kartu {
+  /* pakai --warna-garis kalau ada, kalau tidak pakai #dfe4ee */
+  border: 1px solid var(--warna-garis, #dfe4ee);
+
+  /* dua nilai cadangan, dipisah spasi */
+  background: var(--warna-latar, var(--warna-kartu, #ffffff));
+}</code></pre>
+    </div>
+
+    <div class="demo demo-14-permukaan">
+      <p class="demo-label">Nilai cadangan bekerja</p>
+      <div class="demo-14-kotak-cadangan">
+        <strong>Kotak ini memakai <code>var(--demo-14-warna-utama)</code>.</strong>
+        <p>
+          Variabel <code>--demo-14-warna-utama</code> dideklarasikan di
+          <code>:root</code>, jadi warnanya ikut berubah saat tema
+          ditukar. Kotak kedua di bawah memakai nama variabel yang tidak
+          pernah dideklarasikan, sehingga nilai cadangannya yang
+          dipakai.
+        </p>
+      </div>
+      <div class="demo-14-kotak-cadangan" style="--demo-14-warna-utama: var(--demo-14-tidak-ada, #b45309); margin-top:.7rem">
+        <strong>Kotak ini memakai nilai cadangan.</strong>
+        <p>
+          Nilainya tetap oranye meskipun variabel dengan nama itu tidak
+          ada.
+        </p>
+      </div>
+    </div>
+
+    <h3>Menyatuan variabel dengan satuan lain</h3>
+
+    <p>
+      Nilai variabel boleh ikut dihitung di dalam <code>calc()</code>,
+      asal kamu menyebut satuan secara utuh, bukan menambah satuan
+      yang tidak kompatibel.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">variabel di dalam calc()</div>
+<pre><code>:root {
+  --jarak-dasar: 12px;
+  --lapis-jarak: 2;
+}
+
+/* 12px * 2 = 24px */
+padding: calc(var(--jarak-dasar) * var(--lapis-jarak));
+
+/*ADD: --jarak-dasar + 8px */
+margin-top: calc(var(--jarak-dasar) + 8px);</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Tidak boleh menjumlahkan dua satuan yang berbeda</strong>
+      <code>calc(10px + 2em)</code> dihitung browser dengan kursi
+      <code>calc(10px + 2em)</code> dihitung browser dengan cara yang
+      dihitung. Praktisnya: pakai <code>px</code> atau <code>rem</code>
+      satu jenis dalam satu perhitungan, atau pakai
+      <code>calc(var(--a) * 2)</code> yang hasilnya tetap satuan yang
+      sama.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Cakupan dan pewarisan</h2>
+
+    <p>
+      Ini bagian yang paling sering terlewat, dan justru bagian yang
+      membuat tema warna jadi mungkin. Nilai custom property <em>mewarisi
+      </em> seperti properti CSS biasa: elemen anak menerima nilai dari
+      induknya, dan bisa menimpanya sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pewarisan variabel</div>
+<pre><code>:root {
+  --warna-aksen: #4f46e5;
+}
+
+.kartu {
+  --warna-aksen: #0f766e;   /* hanya berlaku di dalam .kartu */
+  border-color: var(--warna-aksen);
+}
+
+.anak-kartu {
+  /* mewarisi nilai hijau dari .kartu */
+  color: var(--warna-aksen);
+}</code></pre>
+    </div>
+
+    <div class="demo demo-14-permukaan">
+      <p class="demo-label">Pewarisan nilai variabel ke elemen anak</p>
+      <div class="demo-14-luar">
+        <strong>Elemen luar</strong>
+        <p style="margin:.3rem 0 .6rem">
+          Mendefinisikan <code>--demo-14-warna-diwarisi</code> sebagai
+          hijau tosca.
+        </p>
+        <div class="demo-14-tengah">
+          <strong>Anak tengah</strong>
+          <p style="margin:.25rem 0 0">
+            Warnanya diambil dari variabel yang sama, tanpa
+            menuliskan hex baru.
+          </p>
+        </div>
+        <div class="demo-14-dalam">
+          <strong>Anak terdalam</strong>
+          <p style="margin:.25rem 0 0">
+            Grandchild juga ikut mewarisi nilai yang sama. Kalau kamu
+            menimpa variabel ini di dalam <code>.demo-14-dalam</code>,
+            maka hanya isi kotak ini yang berubah.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Kenapa ini penting untuk tema</h3>
+
+    <p>
+      Karena seluruh halaman mewarisi dari <code>&lt;html&gt;</code>,
+      menimpa satu variabel di elemen akar akan mengubah semua elemen
+      yang memakainya. Itulah mekanisme mode gelap: bukan menyalin ulang
+      aturan, melainkan mengganti isi variabel di satu tempat.
+    </p>
+
+    <aside class="catatan">
+      <strong>Variabel yangKosong tetap dianggap terdefinisi</strong>
+      Kalau kamu menulis <code>--warna: ;</code> (tanpa nilai), variabel
+      itu <em>ada</em>, hanya isinya kosong. Karena itu nilai cadangan
+      <code>var(--warna, #4f46e5)</code> <strong>tidak</strong> dipakai
+      di kasus itu. Kalau kamu memang ingin memaksa memakai cadangan,
+      hapus variabelnya dari <code>style</code> elemen itu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Menyusun sistem warna</h2>
+
+    <p>
+      Sepuluh variabel warna tidak otomatis menghasilkan tema yang rapi.
+      Yang membedakan warna acak dan sistem warna adalah pemisahan
+      antara <em>peran</em> dan <em>nilai warna</em>.
+    </p>
+
+    <table>
+      <caption>Peran warna yang lazim dipakai di satu halaman</caption>
+      <thead>
+        <tr>
+          <th scope="col">Peran</th>
+          <th scope="col">Dipakai untuk</th>
+          <th scope="col">Contoh nilai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--warna-latar</code></td>
+          <td>Latar paling belakang halaman.</td>
+          <td><code>#f4f6fb</code></td>
+        </tr>
+        <tr>
+          <td><code>--warna-kartu</code></td>
+          <td>Latar kotak, panel, dan kolom.</td>
+          <td><code>#ffffff</code></td>
+        </tr>
+        <tr>
+          <td><code>--warna-teks</code></td>
+          <td>Teks utama.</td>
+          <td><code>#1b2433</code></td>
+        </tr>
+        <tr>
+          <td><code>--warna-teks-lembut</code></td>
+          <td>Teks sekunder dan keterangan.</td>
+          <td><code>#5b6478</code></td>
+        </tr>
+        <tr>
+          <td><code>--warna-aksen</code></td>
+          <td>Tautan, tombol utama, penanda.</td>
+          <td><code>#4f46e5</code></td>
+        </tr>
+        <tr>
+          <td><code>--warna-garis</code></td>
+          <td>Garis pembatas dan garis bawah kolom.</td>
+          <td><code>#dfe4ee</code></td>
+        </tr>
+        <tr>
+          <td><code>--warna-kode</code></td>
+          <td>Latar blok kode.</td>
+          <td><code>#111827</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan tidak ada satu pun nama di tabel itu yang menyebut
+      warna seperti "biru" atau "abu". Itu disengaja. Kalau namanya
+      <code>--warna-biru</code>, nanti saat mode gelap kamu akan
+      memiliki <code>--warna-biru</code> yang isinya bukan biru lagi.
+      Nama berbasis peran membuat aturan yang sama tetap berlaku saat
+      warnanya ditukar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">sistem warna lengkap</div>
+<pre><code>:root {
+  --warna-latar: #f4f6fb;
+  --warna-kartu: #ffffff;
+  --warna-teks: #1b2433;
+  --warna-teks-lembut: #5b6478;
+  --warna-aksen: #4f46e5;
+  --warna-aksen-lembut: #eef0ff;
+  --warna-garis: #dfe4ee;
+  --warna-kode: #111827;
+  --warna-teks-kode: #e5e7eb;
+  --sudut: 14px;
+}
+
+body {
+  background: var(--warna-latar);
+  color: var(--warna-teks);
+}
+
+.panel {
+  background: var(--warna-kartu);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--sudut);
+  color: var(--warna-teks);
+}
+
+.panel p {
+  color: var(--warna-teks-lembut);
+}
+
+.kode-blok {
+  background: var(--warna-kode);
+  color: var(--warna-teks-kode);
+}</code></pre>
+    </div>
+
+    <div class="demo demo-14-permukaan">
+      <p class="demo-label">Empat peran warna, satu sumber nilai</p>
+      <div class="demo-14-palet">
+        <div class="demo-14-warna demo-14-warna-utama">
+          Aksen
+          <span class="demo-14-warna-kode">--warna-utama</span>
+        </div>
+        <div class="demo-14-warna demo-14-warna-info">
+          Informasi
+          <span class="demo-14-warna-kode">--warna-sekunder</span>
+        </div>
+        <div class="demo-14-warna demo-14-warna-sentinel">
+          Perhatian
+          <span class="demo-14-warna-kode">--warna-peringatan</span>
+        </div>
+        <div class="demo-14-warna demo-14-warna-netral">
+          Netral
+          <span class="demo-14-warna-kode">--warna-latar</span>
+        </div>
+      </div>
+      <p style="margin:.8rem 0 0">
+        Keempat kotak ini memakai nama variabel yang sama persis
+        seperti yang dipakai bagian 6 dan 7. Saat kamu menekan tombol
+        pengalih tema di bawah, semuanya berubah tanpa satu pun aturan
+        baru.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Mode gelap</h2>
+
+    <p>
+      Mode gelap bukan sekadar mengganti <code>background</code> jadi
+      hitam. Kalau teksnya tetap gelap, hasilnya kontrasnya rendah dan
+      justru lebih sulit dibaca. Mode gelap yang benar berarti seluruh
+      sistem warna, bukan cuma satu properti, ditukar.
+    </p>
+
+    <h3>Cara pertama: atribut data-theme pada elemen akar</h3>
+
+    <p>
+      Atribut <code>data-theme</code> pada <code>&lt;html&gt;</code>
+      menjadi penanda mode yang sedang aktif. Aturan CSS yang mengikuti
+      atribut itu menimpa nilai variabel.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menukar seluruh variabel sekaligus</div>
+<pre><code>:root {
+  --warna-latar: #f4f6fb;
+  --warna-kartu: #ffffff;
+  --warna-teks: #1b2433;
+  --warna-garis: #dfe4ee;
+}
+
+[data-theme="gelap"] {
+  --warna-latar: #0f1420;
+  --warna-kartu: #161d2e;
+  --warna-teks: #e6ebf5;
+  --warna-garis: #2a3348;
+}
+
+/* aturan pemakaian tidak berubah sama sekali */
+body {
+  background: var(--warna-latar);
+  color: var(--warna-teks);
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan bahwa <code>body</code> tidak tahu-menahu soal mode
+      gelap. Atributnya hanya dipasang di elemen
+      <code>&lt;html&gt;</code>, lalu variabel yang berubah
+      otomatis berlaku untuk seluruh halaman.
+    </p>
+
+    <h3>Cara kedua: mengikuti pengaturan sistem</h3>
+
+    <p>
+      Media query <code>prefers-color-scheme</code> membaca preferensi
+      mode gelap dari sistem operasi pembaca. Ini cara palingITING
+      hormat, karena banyak pembaca sudah menyetel sistem operasinya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">mengikuti sistem, dengan pilihan manual sebagai Ordnance</div>
+<pre><code>:root {
+  --warna-latar: #f4f6fb;
+  --warna-teks: #1b2433;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --warna-latar: #0f1420;
+    --warna-teks: #e6ebf5;
+  }
+}
+
+/* pilihan manual pembaca menang atas preferensi sistem */
+[data-theme="terang"] {
+  --warna-latar: #f4f6fb;
+  --warna-teks: #1b2433;
+}
+
+[data-theme="gelap"] {
+  --warna-latar: #0f1420;
+  --warna-teks: #e6ebf5;
+}</code></pre>
+    </div>
+
+    <p>
+      Urutan penulisan di sini penting. Aturan
+      <code>[data-theme="terang"]</code> dan
+      <code>[data-theme="gelap"]</code> ditulis <em>setelah</em> blok
+      media query, sehingga keduanya menang atas preferensi sistem
+      lewat aturan cascade biasa. Hasilnya: pilihan manual pembaca
+      selalu menang, dan kalau pembaca belum pernah memilih apa pun,
+      sistem yang menentukan.
+    </p>
+
+    <h3>Menyimpan pilihan pembaca</h3>
+
+    <p>
+      Mode gelap yang selalu kembali ke terang setiap kali halaman
+      dimuat akan terasa mengganggu. Simpan pilihannya di
+      <code>localStorage</code>, lalu pasang atributnya sebelum
+      halaman digambar agar tidak ada kedipan warna.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menerapkan dan menyimpan pilihan tema</div>
+<pre><code>// dijalankan sedini mungkin, misalnya di dalam &lt;head&gt;
+(function () {
+  const pilihan = localStorage.getItem("tema");
+  if (pilihan === "gelap" || pilihan === "terang") {
+    document.documentElement.setAttribute("data-theme", pilihan);
+  }
+})();
+
+// saat tombol ditekan
+function pasangTema(tema) {
+  document.documentElement.setAttribute("data-theme", tema);
+  localStorage.setItem("tema", tema);
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Periksa kontras setelah menukar warna</strong>
+      Warna yang pas di latar terang belum tentu pas di latar gelap.
+      Teks abu-abu pucat di atas putih bisa menjadi jauh lebih sulit
+      dibaca di atas biru gelap yang sama. Aturan yang baik
+      adalah mengubah semua warna teks terang, bukan hanya latar.
+    </aside>
+
+    <aside class="peringatan">
+      <strong>Jangan menebak mode gelap hanya dari <code>prefers-color-scheme</code></strong>
+      Kalau halaman kamu memakai <code>data-theme</code> untuk pilihan
+      manual, pastikan <code>data-theme</code> selalu ada di elemen
+      akar setelah JavaScript berjalan. Kalau tidak, kamu akan melihat
+      kedipan singkat dengan tema terang sebelum tema gelap dipasang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Demo: tombol pengalih tema</h2>
+
+    <p>
+      Demo di bawah memakai <code>data-theme</code> pada
+      <code>&lt;html&gt;</code> sungguhan. Menekan tombolnya akan
+      mengganti nilai seluruh variabel warna, sehingga halaman ini
+      berubah dari terang ke gelap atau sebaliknya. Bukan hanya kotak
+      demo yang berubah: kepala halaman, kartu, tabel, dan blok kode
+      ikut berubah karena semuanya membaca variabel yang sama.
+    </p>
+
+    <div class="demo demo-14-permukaan">
+      <p class="demo-label">Pengalih tema yang benar-benar bekerja</p>
+      <div class="demo-14-panel">
+        <h3 class="demo-14-panel-judul">Panel contoh</h3>
+        <p>
+          Warna panel, teks, dan tombol di sini semuanya berasal dari
+          variabel. Ganti tema, semuanya berubah bersama.
+        </p>
+        <p>
+          Isi teks di panel ini memakai warna teks sekunder yang
+          berbeda, untuk menunjukkan bahwa satu blok bisa punya
+          beberapa peran warna sekaligus.
+        </p>
+        <button type="button" class="demo-14-tombol" id="demo-14-tombol">
+          Aktifkan mode gelap
+        </button>
+        <span class="demo-14-status" id="demo-14-status">data-theme = terang</span>
+      </div>
+
+      <div class="demo-14-kartu" style="margin-top:.9rem">
+        <h4>Kartu produk</h4>
+        <p>
+          Kartu ini memakai <code>var(--card)</code> dan
+          <code>var(--muted)</code> dari berkas
+          <code>materi.css</code>. Karena variabel itu ikut ditimpa
+          oleh aturan tema di <code>&lt;style&gt;</code> halaman ini,
+          kartu ikut menyesuaikan.
+        </p>
+        <span class="demo-14-lencana">Diskon 20%</span>
+      </div>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">javascript pengalih tema</div>
+<pre><code>const tombol = document.getElementById("demo-14-tombol");
+const status = document.getElementById("demo-14-status");
+const akar = document.documentElement;
+
+tombol.addEventListener("click", function () {
+  const sekarang = akar.getAttribute("data-theme");
+  const berikut = sekarang === "gelap" ? "terang" : "gelap";
+
+  akar.setAttribute("data-theme", berikut);
+  tombol.textContent = berikut === "gelap"
+    ? "Aktifkan mode terang"
+    : "Aktifkan mode gelap";
+  status.textContent = "data-theme = " + berikut;
+});</code></pre>
+    </div>
+
+    <h3>Membaca variabel dari JavaScript</h3>
+
+    <p>
+      Kadang kamu butuh nilai variabel di luar CSS, misalnya untuk
+      membuat <code>canvas</code> dengan warna yang sama. Nilai
+      variabel bisa dibaca lewat
+      <code>getComputedStyle()</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membaca nilai variabel dari JavaScript</div>
+<pre><code>const gaya = getComputedStyle(document.documentElement);
+const warna = gaya.getPropertyValue("--warna-aksen").trim();
+console.log("warna aksen saat ini:", warna);</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Perhatikan detail kecil pada tombol demo</strong>
+      Tombol di atas memakai <code>:focus-visible</code>, bukan
+      <code>:focus</code>. Bedanya: <code>:focus-visible</code> hanya
+      menyala ketika memang diperlukan tombol keyboard, sehingga
+      klik mouse tidak meninggalkan garis fokus yang mengganggu.
+      Perbedaan sekecil ini membuat halaman terasa lebih rapi.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di folder
+      <code>latihan-14/</code>, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga variabel untuk radius sudut, ukuran teks dasar, dan
+        jarak tepi. Pakai ketiganya pada sebuah tombol, lalu ubah
+        hanya nilai variabelnya untuk melihat seluruh tombol berubah.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis aturan <code>.kartu</code> yang memakai nilai cadangan
+        <code>var(--warna-garis, #dfe4ee)</code> untuk garisnya. Coba
+        hapus variabel itu dari <code>:root</code> dan jelaskan apa yang
+        berubah.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Susun enam variabel warna dengan nama berbasis peran, bukan
+        berbasis nama warna. Tuliskan aturan pemakaian untuk latar
+        halaman, kartu, teks utama, dan teks sekunder.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan mode gelap pada halaman latihanmu memakai
+        <code>data-theme</code> di elemen akar, lalu buat tombol
+        pengalih. Pastikan semua warna teks tetap terbaca, bukan hanya
+        latar yang berubah.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Gabungkan <code>prefers-color-scheme</code> dengan pilihan
+        manual memakai <code>data-theme</code>. Jelaskan urutan
+        penulisan aturannya dan mengapa pilihan manual harus menang.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun sistem warna lengkap untuk satu halaman dummy yang punya
+        kartu, tabel, tombol, dan blok kode. Tambahkan pengalih tema
+        yang menyimpan pilihan pembaca di <code>localStorage</code>,
+        dan sekaligus warna nilainya juga dibaca dari
+        JavaScript lewat <code>getComputedStyle()</code>.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="13_responsive.html">&larr; Materi 13: Layout Responsif</a>
+    <a href="15_pseudo.html">Materi 15: Pseudo &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 14 · Variabel CSS &amp; Tema Warna · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    const tombol = document.getElementById("demo-14-tombol");
+    const status = document.getElementById("demo-14-status");
+    const akar = document.documentElement;
+
+    if (!tombol || !status) return;
+
+    function perbarui(tema) {
+      akar.setAttribute("data-theme", tema);
+      tombol.textContent = tema === "gelap"
+        ? "Aktifkan mode terang"
+        : "Aktifkan mode gelap";
+      status.textContent = "data-theme = " + tema;
+    }
+
+    tombol.addEventListener("click", function () {
+      const sekarang = akar.getAttribute("data-theme") === "gelap"
+        ? "gelap"
+        : "terang";
+      perbarui(sekarang === "gelap" ? "terang" : "gelap");
+    });
+  })();
+</script>
+
+</body>
+</html>

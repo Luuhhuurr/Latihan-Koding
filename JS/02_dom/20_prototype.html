@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 20 - PROTOTYPE
+  =============================================================================
+
+  PRASYARAT : materi 08 (objek), materi 18 (class)
+  ESTIMASI  : 50 menit
+  FILE      : 02_dom/20_prototype.html
+
+  PETA BAGIAN:
+    1. Semua objek punya prototype
+    2. Rantai prototype
+    3. Mengakses property lewat rantai
+    4. Menambah property ke prototype
+    5. Object.create
+    6. Property shadowing
+    7. Prototype di balik class
+    8. Yang sebaiknya dan tidak
+    +  Latihan
+
+  CATATAN:
+    Class di JavaScript adalah lapisan di atas prototype.
+    Materi ini menjelaskan mekanismenya supaya class
+    tidak terasa seperti sihir.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 20 — Prototype</title>
+  <meta name="description" content="Materi JavaScript 20: prototype dan rantai prototype, Object.create, property shadowing, prototype di balik class, serta cara Spread operator dan Object.assign bekerja.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 20 --- */
+    .demo-20-panel {
+      border: 1px solid #e2d5e7;
+      border-radius: 10px;
+      padding: .9rem;
+      background: #fff;
+    }
+
+    .demo-20-judul {
+      margin: 0 0 .6rem;
+      font: .78rem/1.4 ui-monospace, monospace;
+      color: #9d174d;
+      letter-spacing: .04em;
+    }
+
+    .demo-20-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin-bottom: .55rem;
+    }
+
+    .demo-20-baris input[type="text"] {
+      flex: 1 1 220px;
+      min-width: 0;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-20-baris input[type="text"]:focus {
+      outline: 3px solid #fbcfe8;
+      outline-offset: 1px;
+      border-color: #be185d;
+    }
+
+    .demo-20-tombol {
+      padding: .42rem .8rem;
+      border: 1px solid #be185d;
+      border-radius: 8px;
+      background: #be185d;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+
+    .demo-20-tombol:hover { background: #9d174d; }
+
+    .demo-20-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-20-tombol-abang {
+      background: #fff;
+      color: #9d174d;
+    }
+
+    .demo-20-tombol-abang:hover { background: #fdf2f8; }
+
+    .demo-20-keluaran {
+      margin: .5rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      font: .82rem/1.6 ui-monospace, monospace;
+      color: #831843;
+      white-space: pre-wrap;
+      min-height: 2.8rem;
+      max-height: 20rem;
+      overflow: auto;
+    }
+
+    .demo-20-pohon {
+      margin: .5rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #faf5f7;
+      border: 1px dashed #e9d5e2;
+      font: .82rem/1.7 ui-monospace, monospace;
+      color: #500724;
+      white-space: pre;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 20</p>
+    <h1>Prototype</h1>
+    <p class="ringkas">
+      Setiap objek JavaScript punya prototype, yaitu objek
+      yang dicari ketika sebuah property tidak ditemukan
+      di objek itu sendiri. Materi ini membuka mekanisme
+      di balik class.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 08 dan 18</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Semua objek punya prototype</a></li>
+      <li><a href="#bagian-2">Rantai prototype</a></li>
+      <li><a href="#bagian-3">Mengakses property lewat rantai</a></li>
+      <li><a href="#bagian-4">Menambah property ke prototype</a></li>
+      <li><a href="#bagian-5">Object.create</a></li>
+      <li><a href="#bagian-6">Property shadowing</a></li>
+      <li><a href="#bagian-7">Prototype di balik class</a></li>
+      <li><a href="#bagian-8">Yang sebaiknya dan tidak</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan konsep prototype dan rantai prototype.</li>
+      <li>Melacak cara JavaScript mencari sebuah property.</li>
+      <li>Membuat objek dengan prototype tertentu.</li>
+      <li>Memahami kenapa property turunan menutupi property induk.</li>
+      <li>Menghubungkan class dengan prototype.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Semua objek punya prototype</h2>
+
+    <p>
+      Setiap objek, kecuali <code>Object.create(null)</code>,
+      punya prototype. Prototype adalah objek induk yang
+      dicari ketika sebuah property tidak ditemukan di
+      objek itu sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">prototype-dasar.js</div>
+<pre><code>const motor = { merek: 'Honda' };
+
+console.log(Object.getPrototypeOf(motor) === Object.prototype);
+// true
+
+console.log(typeof motor.toString);   // "function"
+console.log(motor.toString());        // "[object Object]"
+
+console.log(motor.hasOwnProperty('merek'));    // true
+console.log(motor.hasOwnProperty('toString')); // false</code></pre>
+    </div>
+
+    <p>
+      <code>toString</code> dan <code>hasOwnProperty</code>
+      sebenarnya ada di <code>Object.prototype</code>. Kita
+      bisa memanggilnya dari objek mana pun karena keduanya
+      diturunkan lewat rantai prototype.
+    </p>
+
+    <aside class="catatan">
+      <strong>Objek literal mewarisi dari Object.prototype</strong>
+      <code>Object.prototype</code> adalah ujung rantai
+      prototype. Objeknya sendiri tidak punya property
+      <code>toString</code>, tapi tetap bisa memakainya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Rantai prototype</h2>
+
+    <p>
+      Prototype juga punya prototype sendiri, sehingga
+      terbentuk rantai. Rantai inilah yang membuat pewarisan
+      bekerja.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">rantai.js</div>
+<pre><code>const hewan = {
+  bersuara() {
+    return 'suara hewan';
+  }
+};
+
+const anjing = Object.create(hewan);
+anjing.nama = 'Bingo';
+
+console.log(anjing.nama);          // "Bingo" — punya sendiri
+console.log(anjing.bersuara());     // "suara hewan" — dari prototype
+console.log(Object.getPrototypeOf(anjing) === hewan);  // true</code></pre>
+    </div>
+
+    <p>
+      Untuk melihat seluruh rantai, gunakan
+      <code>Object.getPrototypeOf</code> berulang kali
+      sampai bernilai <code>null</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">lihat-rantai.js</div>
+<pre><code>function lihatRantai(objek) {
+  const rantai = [];
+  let sekarang = objek;
+
+  while (sekarang) {
+    rantai.push(Object.getPrototypeOf(sekarang));
+    sekarang = Object.getPrototypeOf(sekarang);
+  }
+
+  return rantai;
+}
+
+console.log(lihatRantai([1, 2, 3]));</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Rantai prototype sebuah objek</p>
+      <div class="demo-20-panel">
+        <p class="demo-20-judul">hasil penelusuran</p>
+        <div class="demo-20-baris">
+          <input type="text" id="demo-20-objek" value="[1, 2, 3]" aria-label="Contoh objek">
+          <button class="demo-20-tombol" type="button" id="demo-20-jelajah">Jelajahi</button>
+          <button class="demo-20-tombol demo-20-tombol-abang" type="button" id="demo-20-banding">Bandingkan objek biasa</button>
+        </div>
+        <div class="demo-20-pohon" id="demo-20-pohon">Klik Jelajahi untuk melihat rantai.</div>
+        <p class="demo-20-keluaran" id="demo-20-keluaran">Belum ada hasil.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Mengakses property lewat rantai</h2>
+
+    <p>
+      Saat kamu membaca <code>objek.nama</code>, JavaScript
+      mencari <code>nama</code> di objek itu sendiri
+      dahulu. Kalau tidak ada, pencarian naik ke prototype,
+      lalu ke prototype prototype, dan seterusnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pencarian.js</div>
+<pre><code>const induk = { warna: 'merah' };
+const anak = Object.create(induk);
+
+console.log(anak.warna);        // "merah" — ditemukan di prototype
+console.log(anak.hasOwnProperty('warna'));  // false
+
+anak.warna = 'biru';
+console.log(anak.warna);        // "biru" — sekarang punya sendiri
+console.log(induk.warna);       // "merah" — induk tidak berubah</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan ubah prototype dari instance</strong>
+      Mengubah <code>objek.__proto__.properti</code> akan
+      memengaruhi semua objek yang berbagi prototype itu.
+      Selalu salin ke objek sendiri dulu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Menambah property ke prototype</h2>
+
+    <p>
+      Prototype bisa dipakai sebagai tempat bersama untuk
+      sekumpulan objek. Ini pola yang sering muncul di
+      kode lama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">prototype-bersama.js</div>
+<pre><code>function Mobil(merek) {
+  this.merek = merek;
+}
+
+Mobil.prototype.jalan = function () {
+  return this.merek + ' berjalan';
+};
+
+Mobil.prototype.klakson = function () {
+  return 'Bunyi klakson';
+};
+
+const mobil1 = new Mobil('Toyota');
+const mobil2 = new Mobil('Honda');
+
+console.log(mobil1.jalan());       // "Toyota berjalan"
+console.log(mobil2.klakson());     // "Bunyi klakson"
+console.log(mobil1.hasOwnProperty('jalan'));  // false — ada di prototype</code></pre>
+    </div>
+
+    <p>
+      Perhatikan kata kunci <code>new</code> pada pemanggilan
+      <code>new Mobil(...)</code>. Fungsi yang dipanggil
+      dengan <code>new</code> menjadi constructor.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul"> bandingkan.js</div>
+<pre><code>console.log(mobil1.jalan === mobil2.jalan);   // true
+console.log(mobil1.klakson === mobil2.klakson); // true</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Lebih hemat memori</strong>
+      Method yang disimpan di prototype hanya dibuat satu
+      kali, lalu dipakai bersama oleh semua instance.
+      Method yang ditulis di dalam constructor akan dibuat
+      ulang untuk setiap instance.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Object.create</h2>
+
+    <p>
+      <code>Object.create</code> membuat objek baru yang
+      prototype-nya adalah objek yang kamu tentukan.
+      Prototype bisa berupa objek biasa.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">object-create.js</div>
+<pre><code>const hewan = {
+  bersuara() {
+    return this.nama + ' bersuara';
+  }
+};
+
+const kucing = Object.create(hewan);
+kucing.nama = 'Budi';
+
+console.log(kucing.bersuara());   // "Budi bersuara"
+console.log(Object.getPrototypeOf(kucing) === hewan);  // true</code></pre>
+    </div>
+
+    <p>
+      Ada satu perbedaan penting: <code>Object.create</code>
+      dengan satu argumen <code>null</code> membuat objek
+      tanpa prototype sama sekali.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tanpa-prototype.js</div>
+<pre><code>const polos = Object.create(null);
+
+polos.data = 'nilai';
+
+console.log(polos.data);             // "nilai"
+console.log(polos.toString);         // undefined
+console.log(polos.hasOwnProperty);   // undefined</code></pre>
+    </div>
+
+    <p>
+      Objek seperti ini berguna untuk kamus data, karena
+      tidak punya risiko tabrakan nama dengan property
+      bawaan JavaScript.
+    </p>
+
+    <aside class="catatan">
+      <strong>Object.create menerima dua argumen</strong>
+      Argumen kedua adalah deskripsi property, sama seperti
+      pada <code>Object.defineProperties</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Property shadowing</h2>
+
+    <p>
+      Shadowing terjadi ketika objek anak punya property
+      dengan nama yang sama dengan property di prototype.
+      Property anak menutupi property induk.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">shadowing.js</div>
+<pre><code>const induk = {
+  greet() {
+    return 'Halo dari induk';
+  }
+};
+
+const anak = Object.create(induk);
+anak.greet = function () {
+  return 'Halo dari anak';
+};
+
+console.log(anak.greet());    // "Halo dari anak"
+console.log(induk.greet());   // "Halo dari induk"
+console.log(anak.hasOwnProperty('greet'));  // true</code></pre>
+    </div>
+
+    <p>
+      Istilah "shadowing" juga sering dipakai untuk
+      variabel. Di dalam fungsi, variabel lokal dengan
+      nama yang sama seperti variabel global akan
+      menutupi yang global.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">shadowing-variabel.js</div>
+<pre><code>const nama = 'global';
+
+function coba() {
+  const nama = 'lokal';
+  console.log(nama);   // "lokal"
+}
+
+coba();
+console.log(nama);     // "global"</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Kenapa ini penting</strong>
+      Bug yang muncul karena shadowing sering sulit
+      dilacak, karena kode terlihat benar saat dibaca.
+      Namai variabel secara spesifik supaya tidak
+      tidak sengaja menutupi nama yang penting.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Prototype di balik class</h2>
+
+    <p>
+      Class adalah syntactic sugar di atas prototype. Yang
+      terjadi di balik layar:
+    </p>
+
+    <ol>
+      <li>Method didefinisikan pada prototype class.</li>
+      <li>Setiap instance punya prototype class tersebut sebagai induk.</li>
+      <li>Class selalu dijalankan dalam mode ketat.</li>
+    </ol>
+
+    <div class="kode">
+      <div class="kode-judul">class-vs-prototype.js</div>
+<pre><code>class Hewan {
+  bersuara() {
+    return 'suara';
+  }
+}
+
+// Setara dengan:
+function HewanLama() {}
+HewanLama.prototype.bersuara = function () {
+  return 'suara';
+};
+
+const a = new Hewan();
+const b = new HewanLama();
+
+console.log(a.bersuara === b.bersuara);   // false — fungsi berbeda
+console.log(typeof Hewan.prototype.bersuara);  // "function"</code></pre>
+    </div>
+
+    <p>
+      Yang penting dipahami: method milik class di
+      <code>Class.prototype</code>, dan setiap instance
+      menunjuk ke prototype itu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cek-prototype-class.js</div>
+<pre><code>class Kucing {}
+
+const budi = new Kucing();
+
+console.log(Object.getPrototypeOf(budi) === Kucing.prototype);  // true
+console.log(Kucing.prototype.constructor === Kucing);           // true
+console.log(Object.getPrototypeOf(Kucing.prototype) === Object.prototype);  // true</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Class bukan objek biasa</strong>
+      Class selalu punya property <code>prototype</code>,
+      dan instance yang dibuat dari class itu menunjuk ke
+      prototype tersebut. Inilah koneksi antara dua
+      konsep ini.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Yang sebaiknya dan tidak</h2>
+
+    <table>
+      <caption>Praktik prototype</caption>
+      <thead>
+        <tr>
+          <th scope="col">Sebaiknya</th>
+          <th scope="col">Hindari</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Memakai class untuk kode baru</td><td>Mengubah prototype bawaan JavaScript</td></tr>
+        <tr><td>Menghormati property privat</td><td>Menulis ulang <code>__proto__</code> secara manual</td></tr>
+        <tr><td>Memakai <code>Object.create(null)</code> untuk kamus data</td><td>Menambah property langsung ke prototype di kode produksi</td></tr>
+        <tr><td>Memahami rantai untuk menelusuri bug</td><td>Menganggap <code>hasOwnProperty</code> selalu ada</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Mengubah prototype bawaan seperti
+      <code>Array.prototype</code> atau
+      <code>String.prototype</code> bisa merusak kode lain
+      yang berjalan di halaman yang sama. Kalau butuh
+      method tambahan, buat objek dengan
+      <code>Object.create</code> atau pakai composition.
+    </p>
+
+    <aside class="peringatan">
+      <strong>hasOwnProperty bisa ditimpa</strong>
+      Kalau sebuah objek punya property bernama
+      <code>hasOwnProperty</code>, pemanggilan
+      <code>objek.hasOwnProperty(...)</code> bisa gagal.
+      Cara yang lebih aman:
+      <code>Object.prototype.hasOwnProperty.call(objek, 'nama')</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat objek <code>hewan</code> dengan method
+        <code>bersuara</code>, lalu buat objek
+        <code>kucing</code> dengan <code>Object.create</code>
+        sehingga mewarisi method itu.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis fungsi <code>lihatRantai</code> yang menerima
+        objek dan mengembalikan daftar prototype dari yang
+        paling dekat sampai <code>null</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis constructor <code>Per Rectangle</code> yang
+        mana method <code>luas</code> disimpan di prototype.
+        Buat dua instance dan buktikan method-nya sama.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat objek dengan <code>Object.create(null)</code>
+        yang berfungsi seperti kamus data. Tambahkan fungsi
+        untuk menambah, membaca, dan menghapus pasangan
+        kunci dan nilai.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tunjukkan contoh property shadowing pada variabel
+        global dan lokal, lalu jelaskan cara menghindari
+        kebingungan itu.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bandingkan sebuah class dengan fungsi constructor
+        biasa yang setara. Jelaskan apa yang berubah dari
+        sisi memori dan apa yang berubah dari sisi
+        kemampuan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="19_module.html">Materi 19: ES Modules</a>
+    <a href="../03_proyek/21_proyek_todo.html">Materi 21: Proyek Todo &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 20 · Prototype · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var input = document.getElementById('demo-20-objek');
+    var btnJelajah = document.getElementById('demo-20-jelajah');
+    var btnBanding = document.getElementById('demo-20-banding');
+    var pohon = document.getElementById('demo-20-pohon');
+    var keluaran = document.getElementById('demo-20-keluaran');
+
+    if (!input || !btnJelajah || !pohon || !keluaran) { return; }
+
+    function namaPrototype(objek) {
+      if (objek === null) { return 'null (ujung rantai)'; }
+      if (objek === Object.prototype) { return 'Object.prototype'; }
+      if (Array.isArray(objek)) { return 'Array.prototype'; }
+      if (objek instanceof Date) { return 'Date.prototype'; }
+      if (objek.constructor && objek.constructor.name) {
+        return objek.constructor.name + '.prototype';
+      }
+      return 'prototype objek biasa';
+    }
+
+    function buatObjek(teks) {
+      var nilai = (teks || '').trim();
+
+      if (nilai === 'objek' || nilai === 'object') {
+        return { nama: 'Budi', umur: 20 };
+      }
+      if (nilai === 'array' || nilai === 'larik') {
+        return [1, 2, 3];
+      }
+      if (nilai === 'string' || nilai === 'teks') {
+        return 'Halo';
+      }
+      if (nilai === 'angka' || nilai === 'number') {
+        return 42;
+      }
+      return [1, 2, 3];
+    }
+
+    function jelajahi() {
+      var objek = buatObjek(input.value);
+      var baris = [];
+      var sekarang = objek;
+      var tingkat = 0;
+
+      while (sekarang && tingkat < 8) {
+        baris.push('  '.repeat(tingkat) + 'tingkat ' + tingkat + ': ' +
+          namaPrototype(sekarang));
+        sekarang = Object.getPrototypeOf(sekarang);
+        tingkat += 1;
+      }
+
+      pohon.textContent = baris.join('\n');
+      keluaran.textContent =
+        'Jumlah tingkat rantai: ' + tingkat + '\n' +
+        'Object.prototype punya method toString? ' +
+        (typeof Object.prototype.toString === 'function') + '\n' +
+        'Contoh: objek punya toString sendiri? ' +
+        (objek.hasOwnProperty('toString'));
+    }
+
+    btnJelajah.addEventListener('click', jelajahi);
+
+    if (btnBanding) {
+      btnBanding.addEventListener('click', function () {
+        var polos = Object.create(null);
+        polos.data = 'nilai';
+
+        keluaran.textContent =
+          'Objek biasa:\n' +
+          '  punya prototype? ' + (Object.getPrototypeOf({}) !== null) + '\n' +
+          '  punya toString? ' + (typeof {}.toString === 'function') + '\n' +
+          'Objek tanpa prototype:\n' +
+          '  punya prototype? ' + (Object.getPrototypeOf(polos) !== null) + '\n' +
+          '  punya toString? ' + (typeof polos.toString === 'function');
+        pohon.textContent = 'Objek biasa vs Object.create(null)';
+      });
+    }
+
+    jelajahi();
+  })();
+</script>
+
+</body>
+</html>

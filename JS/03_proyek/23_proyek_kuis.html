@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 23 - PROYEK 3: APLIKASI KUIS
+  =============================================================================
+
+  PRASYARAT : materi 05 (perulangan), 07 (array), 08 (objek),
+              11-14 (DOM, event, manipulasi DOM, form)
+  ESTIMASI  : 90 menit
+  FILE      : 03_proyek/23_proyek_kuis.html
+
+  PETA BAGIAN:
+    1. Brief & requirement
+    2. Struktur data soal & wireframe
+    3. Solusi lengkap (aplikasi hidup)
+    4. Penjelasan logika: state, render, progress, skor, review
+    5. Detail yang sering terlewat
+    +  Latihan
+
+  CATATAN:
+    Proyek ini adalah "materi + demo hidup" dalam satu file. Semua
+    kode ada di halaman ini supaya bisa langsung diklik dan dicoba.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 23 — Proyek 3: Aplikasi Kuis</title>
+  <meta name="description" content="Materi JS 23: membangun aplikasi kuis pilihan ganda dengan progress bar, skor otomatis, review jawaban, dan tombol ulangi, lengkap dengan penjelasan logika.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- proyek 23: aplikasi kuis (kelas kustom, tidak menabrak kelas materi.css) --- */
+    .demo-23 {
+      --kuis-ink: #1b2433;
+      --kuis-muted: #5b6478;
+      --kuis-line: #dfe4ee;
+      --kuis-accent: #4f46e5;
+      --kuis-ok: #15803d;
+      --kuis-ok-bg: #dcfce7;
+      --kuis-salah: #b91c1c;
+      --kuis-salah-bg: #fee2e2;
+    }
+
+    .demo-23 .demo-23-kepala {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem;
+      margin-bottom: .9rem;
+    }
+
+    .demo-23 .demo-23-bar {
+      flex: 1 1 12rem;
+      height: .6rem;
+      background: #e6e9f2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .demo-23 .demo-23-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #4f46e5);
+      transition: width .25s ease;
+    }
+
+    .demo-23 .demo-23-info {
+      margin: 0;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--kuis-muted);
+      display: flex;
+      gap: .9rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-23 .demo-23-pertanyaan {
+      margin: 0 0 .8rem;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    .demo-23 .demo-23-pilihan {
+      display: grid;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+
+    .demo-23 .demo-23-pil {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      width: 100%;
+      text-align: left;
+      padding: .6rem .75rem;
+      border: 1px solid var(--kuis-line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--kuis-ink);
+      font-weight: 500;
+    }
+
+    .demo-23 .demo-23-pil:hover {
+      background: #f2f4ff;
+      color: var(--kuis-ink);
+      border-color: var(--kuis-accent);
+    }
+
+    .demo-23 .demo-23-pil.terpilih {
+      background: #eef0ff;
+      border-color: var(--kuis-accent);
+      color: var(--kuis-ink);
+    }
+
+    .demo-23 .demo-23-pil-huruf {
+      flex: 0 0 1.5rem;
+      height: 1.5rem;
+      border-radius: 6px;
+      background: #eef1f8;
+      color: var(--kuis-muted);
+      font-weight: 700;
+      font-size: .8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-23 .demo-23-pil.terpilih .demo-23-pil-huruf {
+      background: var(--kuis-accent);
+      color: #fff;
+    }
+
+    .demo-23 .demo-23-kontrol {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-23 .demo-23-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e5e7eb;
+      color: var(--kuis-ink);
+    }
+
+    .demo-23 .demo-23-btn:hover { background: #d6dbe5; color: var(--kuis-ink); }
+
+    .demo-23 .demo-23-btn.utama {
+      background: var(--kuis-accent);
+      color: #fff;
+    }
+
+    .demo-23 .demo-23-btn.utama:hover { background: #3730a3; color: #fff; }
+
+    .demo-23 .demo-23-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .demo-23 .demo-23-hasil {
+      text-align: center;
+      padding: .3rem 0 .6rem;
+    }
+
+    .demo-23 .demo-23-skor {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--kuis-accent);
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .demo-23 .demo-23-skor-label {
+      margin: .2rem 0 .6rem;
+      color: var(--kuis-muted);
+      font-size: .92rem;
+    }
+
+    .demo-23 .demo-23-pesan {
+      margin: 0 0 1rem;
+      font-weight: 600;
+    }
+
+    .demo-23 .demo-23-review {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      border-top: 1px solid var(--kuis-line);
+      text-align: left;
+    }
+
+    .demo-23 .demo-23-review li {
+      padding: .7rem .1rem;
+      border-bottom: 1px dashed var(--kuis-line);
+    }
+
+    .demo-23 .demo-23-review-q {
+      margin: 0 0 .35rem;
+      font-weight: 600;
+      font-size: .95rem;
+    }
+
+    .demo-23 .demo-23-review-baris {
+      margin: .1rem 0;
+      font-size: .9rem;
+      color: var(--kuis-muted);
+    }
+
+    .demo-23 .demo-23-lencana {
+      display: inline-block;
+      padding: .1rem .5rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .demo-23 .demo-23-lencana.benar {
+      background: var(--kuis-ok-bg);
+      color: var(--kuis-ok);
+    }
+
+    .demo-23 .demo-23-lencana.salah {
+      background: var(--kuis-salah-bg);
+      color: var(--kuis-salah);
+    }
+
+    /* kanvas ascii untuk wireframe */
+    .kanvas-23 {
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: .82rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 03_proyek · Materi 23</p>
+    <h1>Proyek 3: Aplikasi Kuis</h1>
+    <p class="ringkas">
+      Aplikasi pilihan ganda yang memaksa kitabq bekerja dengan tiga hal
+      sekaligus: menyimpan soal sebagai data, menghitung skor dari state,
+      dan menggambar ulang tampilan setiap kali jawaban berubah.
+      Hasilnya: kuis yang bisa langsung dipakai, lengkap dengan progress bar,
+      review jawaban, dan tombol ulangi.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 90 menit</li>
+      <li>Prasyarat: materi 05, 07, 08, 11–14</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Brief &amp; requirement</a></li>
+      <li><a href="#bagian-2">Struktur data &amp; wireframe</a></li>
+      <li><a href="#bagian-3">Solusi lengkap</a></li>
+      <li><a href="#bagian-4">Penjelasan logika</a></li>
+      <li><a href="#bagian-5">Detail yang sering terlewat</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menyusun bank soal sebagai data (array of object) yang mudah dibaca dan diganti.</li>
+      <li>Memisahkan state kuis dari DOM, lalu me-render ulang setiap kali state berubah.</li>
+      <li>Menghitung skor dan persentase secara otomatis dari jawaban yang tersimpan.</li>
+      <li>Membangun tampilan review jawaban yang menunjukkan jawaban pilihan dan jawaban benar.</li>
+      <li>Menangani tombol ulangi dengan cara mengembalikan state ke kondisi awal.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Brief &amp; requirement</h2>
+
+    <p>
+      Kuis adalah contoh bagus untuk belajar state: nilainya jelas (soal ke
+      berapa, jawaban apa, skor berapa), perubahannya jelas (user memilih
+      jawaban, lalu pindah soal), dan tampilannya harus selalu mengikuti
+      data itu.
+    </p>
+
+    <h3>Brief</h3>
+    <p>
+      Buat aplikasi <strong>kuiz pilihan ganda</strong> satu halaman berisi
+      enam soal tentang JavaScript. Pengguna menjawab soal satu per satu,
+      melihat posisi soal lewat progress bar, dan di akhir melihat skor
+      serta review jawaban. Semua soal dan kunci jawaban ada di dalam
+      kode, jadi aplikasi bisa dipakai tanpa internet.
+    </p>
+
+    <h3>Requirement fungsional</h3>
+    <table>
+      <caption>Daftar requirement fungsional dan cara mengujinya</caption>
+      <thead>
+        <tr>
+          <th scope="col">No</th>
+          <th scope="col">Kebutuhan</th>
+          <th scope="col">Cara diuji</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Menampilkan satu soal beserta empat pilihan jawaban</td>
+          <td>Buka aplikasi, soal pertama langsung tampil</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Menandai pilihan yang diklik sebagai terpilih</td>
+          <td>Klik salah satu pilihan, pilihan itu berubah warna</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Progress bar menunjukkan posisi soal yang sedang dibuka</td>
+          <td>Klik "Berikutnya", batang bar lebih terisi</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Bisa mundur ke soal sebelumnya tanpa kehilangan jawaban</td>
+          <td>Jawab soal 2, mundur, jawaban masih ditandai</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Menghitung skor otomatis dari jumlah jawaban benar</td>
+          <td>Jawab semua soal, skor sesuai jawaban benar</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Menampilkan review: jawaban pilihan dan jawaban benar per soal</td>
+          <td>Setelah selesai, tiap soal tampil status benar/salah</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Tombol "Ulangi" mengembalikan kuis ke kondisi awal</td>
+          <td>Klik Ulangi, soal pertama tampil lagi dan skor 0</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Batasan (constraint)</h3>
+    <ul>
+      <li>Tanpa framework, tanpa library, tanpa koneksi internet.</li>
+      <li>Bank soal ditulis langsung di JavaScript sebagai array of object.</li>
+      <li>Tidak ada timer dan tidak ada penyimpanan ke localStorage — itu
+       diserahkan untuk latihan tingkat lanjut.</li>
+      <li>Satu file HTML: markup, CSS proyek, dan JS ada di file yang sama.</li>
+    </ul>
+
+    <div class="catatan">
+      <strong>Requirement harus bisa diuji.</strong>
+      "Tampilan menarik" bukan requirement yang bisa diuji. "Mundur ke soal
+      sebelumnya, jawaban yang sudah dipilih tetap ditandai" bisa diuji —
+      dan itu yang menentukan baris kode mana yang harus kamu tulis.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Struktur data soal &amp; wireframe</h2>
+
+    <p>
+      Sebelum menulis antarmuka, tentukan dulu bentuk datanya. Bank soal
+      adalah array, dan tiap elemennya adalah object dengan tiga kunci:
+      teks pertanyaan, daftar opsi, dan indeks jawaban benar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk satu soal</div>
+<pre><code>{
+  pertanyaan: 'Kata kunci apa yang dipakai untuk variabel konstan?',
+  opsi: ['var', 'let', 'const', 'def'],
+  benar: 2          // indeks mulai dari 0, jadi ini berarti "const"
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Peran tiap kunci pada object soal</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kunci</th>
+          <th scope="col">Tipe</th>
+          <th scope="col">Dipakai untuk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>pertanyaan</code></td>
+          <td>String</td>
+          <td>Ditampilkan sebagai judul soal</td>
+        </tr>
+        <tr>
+          <td><code>opsi</code></td>
+          <td>Array of string</td>
+          <td>Dipetakan menjadi empat tombol pilihan</td>
+        </tr>
+        <tr>
+          <td><code>benar</code></td>
+          <td>Number</td>
+          <td>Menjadi acuan saat menghitung skor</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="peringatan">
+      <strong>Menyimpan indeks, bukan teks jawaban.</strong>
+      Kalau kuncinya disimpan sebagai teks (<code>benar: "const"</code>),
+      kamu harus membandingkan string dan rawan salah karena beda spasi
+      atau huruf besar. Menyimpan indeks membuat perbandingan selalu
+     fair: <code>jawaban === soal.benar</code>.
+    </div>
+
+    <h3>Wireframe</h3>
+
+    <p>
+      Wireframe adalah gambar kasar tata letak, digambar sebelum menulis
+      kode. Gunanya memisahkan keputusan tampilan dari keputusan perilaku.
+    </p>
+
+    <div class="kanvas-23">+-------------------------------------------------------+
+|  KUIS JAVASCRIPT                            [ Soal 3 dari 6 ]  |
+|  [================------------------]                       |
++-------------------------------------------------------+
+|  Kata kunci apa yang dipakai untuk membuat variabel yang      |
+|  nilainya tidak bisa diubah setelah dibuat?                  |
+|                                                           |
+|  (A) var                                                   |
+|  (B) let                                                   |
+|  (C) const                                                 |
+|  (D) def                                                   |
++-------------------------------------------------------+
+|  [ Sebelumnya ]                        [ Berikutnya ]      |
++-------------------------------------------------------+</div>
+
+    <p>Dari wireframe itu kamu bisa langsung menebak struktur DOM-nya:</p>
+
+    <table>
+      <caption>Pemetaan bagian wireframe ke elemen HTML</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian wireframe</th>
+          <th scope="col">Elemen HTML</th>
+          <th scope="col">Peran</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Judul soal</td>
+          <td><code>&lt;h3 id="kuis-pertanyaan"&gt;</code></td>
+          <td>Tempat teks pertanyaan</td>
+        </tr>
+        <tr>
+          <td>Daftar pilihan</td>
+          <td><code>&lt;div id="kuis-pilihan"&gt;</code> + tombol per opsi</td>
+          <td>Hasil render</td>
+        </tr>
+        <tr>
+          <td>Progress bar</td>
+          <td><code>&lt;div class="demo-23-bar"&gt;&lt;div id="kuis-bar"&gt;</code></td>
+          <td>Lebar diisi dari state</td>
+        </tr>
+        <tr>
+          <td>Tombol navigasi</td>
+          <td><code>&lt;button id="kuis-sebelum"&gt;</code>, <code>&lt;button id="kuis-berikutnya"&gt;</code></td>
+          <td>Pengatur indeks soal</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tips">
+      <strong>Perhatikan apa yang tidak ada di wireframe.</strong>
+      Tidak ada tombol "Tambah soal", tidak ada upload gambar, tidak ada
+      daftar soal di samping. Menariknya: aplikasi ini menampilkan satu
+      soal pada satu waktu, bukan semua soal sekaligus. Kalau semua soal
+      ditampilkan, yang perlu kamu bangun adalah daftar panjang dengan
+      penanda jawaban — bukan navigasi soal.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Solusi lengkap</h2>
+
+    <p>
+      Aplikasi di bawah ini benar-benar jalan: tanpa internet, tanpa aset
+      tambahan, tanpa framework. Silakan jawab soalnya, pakai tombol
+      mundur, lalu tekan "Ulangi" untuk mengulang dari awal.
+    </p>
+
+    <div class="demo demo-23">
+      <p class="demo-label">Aplikasi hidup — Aplikasi Kuis</p>
+
+      <div class="demo-23-kepala">
+        <div class="demo-23-bar">
+          <div class="demo-23-bar-fill" id="kuis-bar"></div>
+        </div>
+        <p class="demo-23-info">
+          <span id="kuis-posisi">Soal 1 dari 6</span>
+          <span id="kuis-terjawab">Terjawab 0 dari 6</span>
+          <span id="kuis-skor">Skor 0</span>
+        </p>
+      </div>
+
+      <div id="kuis-isi">
+        <h3 class="demo-23-pertanyaan" id="kuis-pertanyaan"></h3>
+        <div class="demo-23-pilihan" id="kuis-pilihan" role="group" aria-label="Pilihan jawaban"></div>
+      </div>
+
+      <div class="demo-23-kontrol" id="kuis-kontrol">
+        <button type="button" class="demo-23-btn" id="kuis-sebelum">Sebelumnya</button>
+        <button type="button" class="demo-23-btn utama" id="kuis-berikutnya">Berikutnya</button>
+      </div>
+
+      <div id="kuis-hasil" hidden></div>
+    </div>
+
+    <h3>3.1 Markup</h3>
+
+    <p>
+      Perhatikan bahwa bagian soal (<code>&lt;h3&gt;</code> dan daftar
+      pilihan) sengaja <strong>kosong</strong> di HTML. Isinya dibuat oleh
+      JavaScript. Mengapa? Karena isinya berbeda tiap soal — menulis
+      "&lt;button&gt;" secara manual untuk tiap pilihan akan jadi sumber
+      bug yang sulit dilacak.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html (potongan)</div>
+<pre><code>&lt;div class="demo demo-23"&gt;
+  &lt;p class="demo-label"&gt;Aplikasi hidup — Aplikasi Kuis&lt;/p&gt;
+
+  &lt;div class="demo-23-kepala"&gt;
+    &lt;div class="demo-23-bar"&gt;
+      &lt;div class="demo-23-bar-fill" id="kuis-bar"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;p class="demo-23-info"&gt;
+      &lt;span id="kuis-posisi"&gt;&lt;/span&gt;
+      &lt;span id="kuis-terjawab"&gt;&lt;/span&gt;
+      &lt;span id="kuis-skor"&gt;&lt;/span&gt;
+    &lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;div id="kuis-isi"&gt;
+    &lt;h3 class="demo-23-pertanyaan" id="kuis-pertanyaan"&gt;&lt;/h3&gt;
+    &lt;div class="demo-23-pilihan" id="kuis-pilihan"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="demo-23-kontrol" id="kuis-kontrol"&gt;
+    &lt;button type="button" class="demo-23-btn" id="kuis-sebelum"&gt;Sebelumnya&lt;/button&gt;
+    &lt;button type="button" class="demo-23-btn utama" id="kuis-berikutnya"&gt;Berikutnya&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;div id="kuis-hasil" hidden&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <h3>3.2 CSS proyek</h3>
+
+    <p>
+      CSS proyek memakai kelas kustom bergawalan <code>demo-23-</code>
+      supaya tidak menabrak kelas milik <code>materi.css</code>. Semua
+      selektor diawali <code>.demo-23</code> supaya styling proyek
+      mengalahkan style bawaan kotak demo.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">style.css (potongan)</div>
+<pre><code>.demo-23 .demo-23-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  transition: width .25s ease;
+}
+
+.demo-23 .demo-23-pil.terpilih {
+  background: #eef0ff;
+  border-color: var(--kuis-accent);
+}
+
+.demo-23 .demo-23-pil.terpilih .demo-23-pil-huruf {
+  background: var(--kuis-accent);
+  color: #fff;
+}</code></pre>
+    </div>
+
+    <h3>3.3 JavaScript</h3>
+
+    <p>Seluruh logika aplikasi ada di satu <code>&lt;script&gt;</code> di akhir body.</p>
+
+    <div class="kode">
+      <div class="kode-judul">script.js</div>
+<pre><code>/* ===== 1. BANK SOAL ===== */
+const SOAL = [
+  {
+    pertanyaan: 'Kata kunci apa yang dipakai untuk membuat variabel yang nilainya tidak bisa diubah?',
+    opsi: ['var', 'let', 'const', 'def'],
+    benar: 2
+  },
+  {
+    pertanyaan: 'Berapa hasil dari 7 / 2 di JavaScript?',
+    opsi: ['3', '3.5', '4', 'Error'],
+    benar: 1
+  },
+  {
+    pertanyaan: 'Operator mana yang memastikan nilai DAN tipenya sama?',
+    opsi: ['==', '===', '=', '!='],
+    benar: 1
+  },
+  {
+    pertanyaan: 'Metode array mana yang menyaring elemen berdasarkan syarat?',
+    opsi: ['map()', 'filter()', 'find()', 'forEach()'],
+    benar: 1
+  },
+  {
+    pertanyaan: 'Metode DOM mana yang mencari elemen pertama yang cocok dengan selector?',
+    opsi: ['querySelector()', 'getElement()', 'queryAll()', 'getNode()'],
+    benar: 0
+  },
+  {
+    pertanyaan: 'Perintah apa yang dipakai untuk menambahkan elemen baru ke dalam DOM?',
+    opsi: ['appendChild()', 'addChild()', 'insertNode()', 'pushElement()'],
+    benar: 0
+  }
+];
+
+/* ===== 2. STATE ===== */
+const state = {
+  index: 0,                              // soal yang sedang dibuka
+  jawaban: new Array(SOAL.length).fill(null), // indeks opsi per soal
+  selesai: false                         // sudah menampilkan layar hasil
+};
+
+/* ===== 3. ELEMEN DOM ===== */
+const barEl        = document.getElementById('kuis-bar');
+const posisiEl     = document.getElementById('kuis-posisi');
+const terjawabEl   = document.getElementById('kuis-terjawab');
+const skorEl       = document.getElementById('kuis-skor');
+const isiEl        = document.getElementById('kuis-isi');
+const pertanyaanEl = document.getElementById('kuis-pertanyaan');
+const pilihanEl    = document.getElementById('kuis-pilihan');
+const kontrolEl    = document.getElementById('kuis-kontrol');
+const sebelumEl    = document.getElementById('kuis-sebelum');
+const berikutnyaEl = document.getElementById('kuis-berikutnya');
+const hasilEl      = document.getElementById('kuis-hasil');
+
+/* ===== 4. FUNGSI BANTUAN ===== */
+function hitungSkor() {
+  let benar = 0;
+  for (let i = 0; i &lt; SOAL.length; i++) {
+    if (state.jawaban[i] === SOAL[i].benar) benar++;
+  }
+  return benar;
+}
+
+function jumlahTerjawab() {
+  return state.jawaban.filter(function (n) { return n !== null; }).length;
+}
+
+/* ===== 5. RENDER ===== */
+function render() {
+  if (state.selesai) {
+    renderHasil();
+    return;
+  }
+  renderSoal();
+}
+
+function renderSoal() {
+  const soal = SOAL[state.index];
+
+  // progress bar:Lebar mengikuti posisi soal
+  const persen = Math.round(((state.index + 1) / SOAL.length) * 100);
+  barEl.style.width = persen + '%';
+
+  posisiEl.textContent = 'Soal ' + (state.index + 1) + ' dari ' + SOAL.length;
+  terjawabEl.textContent = 'Terjawab ' + jumlahTerjawab() + ' dari ' + SOAL.length;
+  skorEl.textContent = 'Skor ' + hitungSkor();
+
+  pertanyaanEl.textContent = soal.pertanyaan;
+  pilihanEl.textContent = '';
+
+  soal.opsi.forEach(function (teks, i) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'demo-23-pil';
+    btn.dataset.opsi = String(i);
+
+    const huruf = document.createElement('span');
+    huruf.className = 'demo-23-pil-huruf';
+    huruf.textContent = String.fromCharCode(65 + i);   // A, B, C, D
+
+    const label = document.createElement('span');
+    label.textContent = teks;
+
+    btn.append(huruf, label);
+
+    if (state.jawaban[state.index] === i) {
+      btn.classList.add('terpilih');
+    }
+    pilihanEl.append(btn);
+  });
+
+  // status tombol navigasi
+  sebelumEl.disabled = state.index === 0;
+  berikutnyaEl.textContent = state.index === SOAL.length - 1 ? 'Selesai' : 'Berikutnya';
+}
+
+function renderHasil() {
+  isiEl.hidden = true;
+  kontrolEl.hidden = true;
+
+  const benar = hitungSkor();
+  const persen = Math.round((benar / SOAL.length) * 100);
+  let pesan = 'Perlu latihan lagi, coba ulangi kuis ini.';
+  if (persen >= 80) pesan = 'Luar biasa, kamu menguasai materinya.';
+  else if (persen >= 60) pesan = 'Bagus, hampir selesai.';
+  else if (persen >= 40) pesan = 'Sudah setengah jalan, teruskan lagi.';
+
+  hasilEl.textContent = '';
+  hasilEl.hidden = false;
+
+  const judul = document.createElement('p');
+  judul.className = 'demo-23-skor';
+  judul.textContent = benar + ' / ' + SOAL.length;
+
+  const label = document.createElement('p');
+  label.className = 'demo-23-skor-label';
+  label.textContent = 'Skor akhir (' + persen + '%)';
+
+  const pesanEl = document.createElement('p');
+  pesanEl.className = 'demo-23-pesan';
+  pesanEl.textContent = pesan;
+
+  const tombolUlang = document.createElement('button');
+  tombolUlang.type = 'button';
+  tombolUlang.className = 'demo-23-btn utama';
+  tombolUlang.id = 'kuis-ulang';
+  tombolUlang.textContent = 'Ulangi Kuis';
+
+  const list = document.createElement('ul');
+  list.className = 'demo-23-review';
+
+  SOAL.forEach(function (soal, i) {
+    const jawabanUser = state.jawaban[i];
+    const benar = jawabanUser === soal.benar;
+
+    const li = document.createElement('li');
+
+    const q = document.createElement('p');
+    q.className = 'demo-23-review-q';
+    q.textContent = (i + 1) + '. ' + soal.pertanyaan;
+
+    const lencana = document.createElement('span');
+    lencana.className = 'demo-23-lencana ' + (benar ? 'benar' : 'salah');
+    lencana.textContent = benar ? 'Benar' : 'Salah';
+
+    const baris1 = document.createElement('p');
+    baris1.className = 'demo-23-review-baris';
+    baris1.textContent = 'Jawaban kamu: ' +
+      (jawabanUser === null ? 'tidak dijawab' : soal.opsi[jawabanUser]);
+
+    const baris2 = document.createElement('p');
+    baris2.className = 'demo-23-review-baris';
+    baris2.textContent = 'Jawaban benar: ' + soal.opsi[soal.benar];
+
+    li.append(q, lencana, baris1, baris2);
+    list.append(li);
+  });
+
+  hasilEl.append(judul, label, pesanEl, tombolUlang, list);
+  barEl.style.width = '100%';
+}
+
+/* ===== 6. EVENT ===== */
+pilihanEl.addEventListener('click', function (e) {
+  const btn = e.target.closest('[data-opsi]');
+  if (!btn) return;
+  state.jawaban[state.index] = Number(btn.dataset.opsi);
+  render();
+});
+
+sebelumEl.addEventListener('click', function () {
+  if (state.index === 0) return;
+  state.index -= 1;
+  render();
+});
+
+berikutnyaEl.addEventListener('click', function () {
+  if (state.index === SOAL.length - 1) {
+    state.selesai = true;
+  } else {
+    state.index += 1;
+  }
+  render();
+});
+
+hasilEl.addEventListener('click', function (e) {
+  if (!e.target.closest('#kuis-ulang')) return;
+  state.index = 0;
+  state.jawaban = new Array(SOAL.length).fill(null);
+  state.selesai = false;
+  hasilEl.hidden = true;
+  isiEl.hidden = false;
+  kontrolEl.hidden = false;
+  render();
+});
+
+/* ===== 7. MULAI ===== */
+render();</code></pre>
+    </div>
+
+    <div class="peringatan">
+      <strong>Perhatikan ejaan properti.</strong>
+      Baris cek jawaban menulis <code>state.jawaban[i] === SOAL[i].benar</code>.
+      Kalau ejaannya keliru (<code>soal.bener</code>), <code>render()</code>
+      melempar <code>TypeError</code> dan seluruh kuis berhenti di layar
+      pertama. Kalau muncul "Tidak bisa membaca properti dari undefined", cari
+      dulu ejaan properti.
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Penjelasan logika</h2>
+
+    <p>
+      Ada lima bagian penting di aplikasi ini. Kalau kamu paham kelima
+     (pola), kamu bisa membangun aplikasi serupa mana pun yang berbasis
+      serangkaian langkah.
+    </p>
+
+    <h3>4.1 State: tiga nilai yang kita gunakan</h3>
+
+    <p>
+      Seluruh kuis direpresentasikan oleh tiga nilai di dalam
+      <code>state</code>: soal yang sedang dibuka, jawaban untuk tiap soal,
+      dan apakah kuis sudah selesai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">isi state</div>
+<pre><code>const state = {
+  index: 0,
+  jawaban: new Array(SOAL.length).fill(null),
+  selesai: false
+};</code></pre>
+    </div>
+
+    <p>
+      Perhatikan <code>new Array(SOAL.length).fill(null)</code>. Array
+      baru diisi <code>null</code> sepanjang jumlah soal. <code>null</code>
+      berarti "belum dijawab" — berbeda dari indeks <code>0</code> yang
+      berarti "user memilih opsi pertama". Kalau array dibiarkan kosong
+      saja, kamu tidak bisa membedakan "belum menjawab" dari "sudah
+      menjawab opsi A". Bug kecil, tapi ia merusak fitur review.
+    </p>
+
+    <div class="catatan">
+      <strong>Jawabannya disimpan per soal, bukan satu nilai terakhir.</strong>
+      Banyak orang tergoda menyimpan <code>jawaban</code> sebagai satu
+      angka. Itu hanya bisa berlaku untuk satu soal. Karena user bisa
+      mundur, jawaban tiap soal harus punya tempatnya sendiri — yaitu
+      indeks array.
+    </div>
+
+    <h3>4.2 Render: gambar ulang dari state</h3>
+
+    <p>
+      <code>render()</code> selalu menggambar ulang tampilan dari state.
+      Tidak ada satu pun bagian DOM yang diubah manual. Aturan mainnya:
+      <strong>ubah state &rarr; render ulang</strong>.
+    </p>
+
+    <p>Tiga keputusan penting di dalam <code>renderSoal()</code>:</p>
+    <ul>
+      <li><code>pilihanEl.textContent = ''</code> — cara paling aman
+        mengosongkan elemen. Setara dengan <code>innerHTML = ''</code>,
+        tapi tidak memicu parsing HTML.</li>
+      <li><code>pertanyaanEl.textContent = soal.pertanyaan</code> —
+        <code>textContent</code> memperlakukan teks sebagai teks, bukan
+        markup. Kalau memakai <code>innerHTML</code> dengan teks yang
+        bisa diketik pengguna, seseorang bisa menyisipkan tag berbahaya
+        (XSS).</li>
+      <li>Kelas <code>terpilih</code> ditentukan dari
+        <code>state.jawaban[state.index]</code>, sehingga tampilan
+        selalu sinkron dengan data — bahkan setelah user mundur lalu
+        maju lagi.</li>
+    </ul>
+
+    <h3>4.3 Progress bar: data yang dihitung, bukan digambar manual</h3>
+
+    <p>
+      Progress barANGES di sini dibuat dari perhitungan, bukan di
+      <code>style</code> yang ditulis manual. Rumusnya sederhana:
+      posisi soal dibagi jumlah soal.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">mengisi progress bar</div>
+<pre><code>const persen = Math.round(((state.index + 1) / SOAL.length) * 100);
+barEl.style.width = persen + '%';</code></pre>
+    </div>
+
+    <p>
+      Kenapa ditulis begini, bukan <code>width: 50%</code> di CSS? Karena
+      kamu tidak tahu ada berapa soal yang akan ditambahkan nanti. Kalau
+      soalnya jadi delapan, angka 50% tidak lagi berarti apa pun. Dengan
+      dihitung, tampilan selalu benar tanpa menyentuh CSS.
+    </p>
+
+    <h3>4.4 Menghitung skor</h3>
+
+    <p>
+      Perhitungan skor dijalankan ulang setiap kali render, bukan disimpan
+      terpisah. Kenapa? Karena jawaban bisa berubah kapan saja, dan
+     Declaration nilai turunan (skor) yang dihitung ulang selalu konsisten
+      dengan nilai aslinya (jawaban).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hitung skor</div>
+<pre><code>function hitungSkor() {
+  let benar = 0;
+  for (let i = 0; i &lt; SOAL.length; i++) {
+    if (state.jawaban[i] === SOAL[i].benar) benar++;
+  }
+  return benar;
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan: soal yang <strong>tidak dijawab</strong> (<code>null</code>)
+      otomatis dihitung salah, karena <code>null</code> tidak sama dengan
+      indeks mana pun. Tidak perlu logika tambahan untuk kasus itu.
+    </p>
+
+    <div class="tips">
+      <strong>Latihan: ubah skor jadi nilai turunan.</strong>
+      Coba simpan <code>state.skor</code> dan perbarui di satu tempat saja
+      setiap kali jawaban berubah. Perhatikan bagaimana mudahnilainya
+      menjadi tidak sinkron begitu ada satu jalur kode yang lupa
+      memperbarui skor. Bandingkan dengan menghitung ulang.
+    </div>
+
+    <h3>4.5 Review jawaban dan tombol ulangi</h3>
+
+    <p>
+      Layar hasil dibangun dari loop atas array <code>SOAL</code>. Untuk
+      tiap soal, aplikasi membandingkan jawaban user dengan kunci, lalu
+      membuat satu baris review: nomor, pertanyaan, lencana status,
+      jawaban yang dipilih, dan jawaban benar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">satu baris review</div>
+<pre><code>const benar = jawabanUser === soal.benar;
+
+lencana.className = 'demo-23-lencana ' + (benar ? 'benar' : 'salah');
+lencana.textContent = benar ? 'Benar' : 'Salah';
+
+baris1.textContent = 'Jawaban kamu: ' +
+  (jawabanUser === null ? 'tidak dijawab' : soal.opsi[jawabanUser]);
+
+baris2.textContent = 'Jawaban benar: ' + soal.opsi[soal.benar];</code></pre>
+    </div>
+
+    <p>
+      Tombol "Ulangi Kuis" dibuat secara dinamis di dalam
+      <code>renderHasil()</code>, lalu Alejandro event-nya dipasang di
+      <code>hasilEl</code> (elemen induknya) memakai
+      <code>closest('#kuis-ulang')</code>. Ini pola <em>event delegation</em>
+      yang sama seperti di materi 12: satu listener untuk elemen yang
+      dibuat dan dibuang berkali-kali.
+    </p>
+
+    <table>
+      <caption>Alur satu peristiwa pada aplikasi ini</caption>
+      <thead>
+        <tr>
+          <th scope="col">Langkah</th>
+          <th scope="col">Kode</th>
+          <th scope="col">Perubahan apa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. User klik pilihan</td>
+          <td>listener <code>click</code> pada <code>#kuis-pilihan</code></td>
+          <td>Tidak ada perubahan state dulu</td>
+        </tr>
+        <tr>
+          <td>2. Jawaban dicatat</td>
+          <td><code>state.jawaban[state.index] = ...</code></td>
+          <td>Array jawaban berubah satu elemen</td>
+        </tr>
+        <tr>
+          <td>3. Tampilan digambar ulang</td>
+          <td><code>render()</code></td>
+          <td>Soal, bar, skor, dan status tombol ikut diperbarui</td>
+        </tr>
+        <tr>
+          <td>4. User tekan Selesai</td>
+          <td><code>state.selesai = true</code></td>
+          <td>Mode tampilan berubah ke layar hasil</td>
+        </tr>
+        <tr>
+          <td>5. User tekan Ulangi</td>
+          <td>reset tiga nilai state</td>
+          <td>Kuis kembali seperti baru dibuka</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Detail yang sering terlewat</h2>
+
+    <h3>5.1 <code>const</code> vs <code>let</code></h3>
+
+    <ul>
+      <li><code>const</code> untuk referensi yang tidak pernah diganti:
+        <code>SOAL</code>, <code>state</code>, dan seluruh elemen DOM.</li>
+      <li><code>let</code> untuk nilai yang memang berubah:
+        <code>state.index</code>, <code>persen</code>, <code>benar</code>.</li>
+    </ul>
+    <p>
+      Properti di dalam objek boleh diubah meski objeknya <code>const</code>
+      — yang tidak bisa diganti adalah <em>referensinya</em> ke objek
+      lain. Karena itu <code>state.jawaban[i] = 3</code> diperbolehkan,
+      tetapi <code>state.jawaban = [...]</code> baru boleh kalau
+      <code>state.jawaban</code> dideklarasikan dengan <code>let</code>.
+    </p>
+
+    <h3>5.2 <code>===</code> bukan <code>==</code></h3>
+
+    <p>
+      Perbandingan jawaban memakai <code>===</code>. Alasannya: indeks dari
+      <code>dataset</code> selalu berupa string
+      (<code>"0"</code>, <code>"1"</code>), sedangkan kunci jawaban berupa
+      number. Dengan <code>Number(btn.dataset.opsi)</code> keduanya jadi
+      number, dan <code>===</code> aman. Dengan <code>==</code>,
+      JavaScript melakukan konversi otomatis yang bisa membuat
+      <code>"0" == 0</code> dianggap benar — kadang memang diinginkan,
+      tapi di sini kita ingin ketepatan.
+    </p>
+
+    <h3>5.3 Urutan operator: <code>===</code> diperiksa sebelum <code>=</code></h3>
+
+    <p>
+      Penulisan <code>state.jawaban[state.index] = Number(...)</code>
+      memakai satu tanda <code>=</code> (assignment). Penulisan
+      <code>===</code> (perbandingan) ditulis dengan tiga tanda. Salah
+      ketik <code>==</code> atau <code>=</code> di tempat yang salah
+      biasanya langsung ketahuan karena kode jadi tidak bisa di-run.
+    </p>
+
+    <h3>5.4 Kenapa bank soal ditulis sebagai data, bukan logika</h3>
+
+    <p>
+      Menambah soal cukup dengan menambah satu object ke array
+      <code>SOAL</code> — tidak ada kode lain yang perlu disentuh. Ini
+     TDAGolicies utama memisahkan data dari perilaku, dan langsung terasa
+     _ylabel nilainya saat dipakai.
+    </p>
+
+    <h3>5.5 Aksesibilitas kecil</h3>
+
+    <ul>
+      <li>Jawaban memakai tombol, bukan <code>&lt;div&gt;</code>, sehingga
+        bisa dipakai keyboard dan terbaca sebagai tombol oleh pembaca
+        layar.</li>
+      <li>Empat pilihan diberi huruf A–D lewat
+        <code>String.fromCharCode(65 + i)</code> sehingga tampilan
+        konsisten dan mudah disebut.</li>
+      <li>Tombol "Sebelumnya" diberi <code>disabled</code> di soal
+        pertama, sehingga pengguna tahu tidak ada soal sebelum itu.</li>
+      <li>Wadah pilihan memakai <code>role="group"</code> dengan label
+        agar bantuan ini terbaca sebagai satu kelompok.</li>
+    </ul>
+
+    <h3>5.6 Kalau mau menambah pengocakan soal</h3>
+
+    <p>
+      Bank soal bisa diacak sebelum dipakai dengan
+      <code>SOAL.sort(() =&gt; Math.random() - 0.5)</code>. Tapi hati-hati:
+      <code>sort()</code> dengan comparator acak bisa menghasilkan urutan
+      berbeda antara dua browser, dan jawaban referensi ikut berubah urutan
+      (indeks <code>benar</code> masih aman karena menyatu dengan
+      <code>opsi</code>-nya, tapi nomor soal berubah). Cara yang lebih
+      rapi: acak <em>urutan tampilan</em> dengan array indeks terpisah,
+      dan biarkan <code>SOAL</code> tetap terurut.
+    </p>
+
+    <div class="tips">
+      <strong>Coba ulangi kuis dua kali.</strong> Perhatikan bahwa skor
+      awal selalu 0 dan bar progress kembali ke awal, padahal jawabannya
+      sudah pernah dipilih. Itu karena tombol "Ulangi" mengembalikan
+      <em>tiga</em> nilai state ke kondisi awal, bukan cuma
+      menggambar ulang tampilan.
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+
+    <p>
+      Kerjakan dari nol: buat folder baru, satu file <code>index.html</code>,
+      dan tulis ulang semuanya tanpa menyalin kode di atas. Kerjakan
+      berurutan.
+    </p>
+
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat kuis dengan tiga soal pilihan ganda. Tampilkan satu soal
+        pada satu waktu, dengan tombol "Berikutnya" untuk maju. Gunakan
+        array of object sebagai bank soal.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan penanda pada pilihan yang sudah diklik, dan tombol
+        "Sebelumnya" untuk mundur. Pastikan jawaban yang sudah dipilih
+        tetap ditandai setelah mundur lalu maju lagi.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan progress bar yang lebar dan tinggi batang mengikuti
+        posisi soal yang sedang dibuka. Tampilkan juga jumlah soal yang
+        sudah dijawab.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Hitung skor otomatis: jumlah jawaban benar dari seluruh jawaban
+        yang tersimpan. Tampilkan di baris informasi, dan jangan
+        perhitungkan ulang dari DOM.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat layar hasil setelah soal terakhir dijawab: tampilkan skor
+        dan persentase, pesan peny.Push, lalu review per soal yang
+        memuat jawaban user, jawaban benar, dan status benar/salah.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan tombol "Ulangi Kuis" yang mengembalikan seluruh state
+        ke kondisi awal. Pastikan bank soal tidak ikut berubah.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan pengocakan urutan soal: acak urutan tampilan tanpa
+        mengubah bank soal, dan pastikan kunci jawaban tetap cocok dengan
+        teks opsinya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tambahkan batas waktu per soal (misalnya 30 detik) memakai
+        <code>setInterval</code>. Bila waktu habis, soal dianggap belum
+        dijawab dan aplikasi otomatis pindah ke soal berikutnya.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="../02_dom/20_prototype.html">Materi 20: Prototype &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 23 · Proyek 3: Aplikasi Kuis · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+/* =============================================================================
+   PROYEK 23 - APLIKASI KUIS
+   Struktur file:
+     1. Bank soal
+     2. State
+     3. Elemen DOM
+     4. Fungsi bantu
+     5. Render
+     6. Event
+     7. Mulai
+   ============================================================================= */
+
+/* ===== 1. BANK SOAL ===== */
+const SOAL = [
+  {
+    pertanyaan: 'Kata kunci apa yang dipakai untuk membuat variabel yang nilainya tidak bisa diubah?',
+    opsi: ['var', 'let', 'const', 'def'],
+    benar: 2
+  },
+  {
+    pertanyaan: 'Berapa hasil dari 7 / 2 di JavaScript?',
+    opsi: ['3', '3.5', '4', 'Error'],
+    benar: 1
+  },
+  {
+    pertanyaan: 'Operator mana yang memastikan nilai DAN tipenya sama?',
+    opsi: ['==', '===', '=', '!='],
+    benar: 1
+  },
+  {
+    pertanyaan: 'Metode array mana yang menyaring elemen berdasarkan syarat?',
+    opsi: ['map()', 'filter()', 'find()', 'forEach()'],
+    benar: 1
+  },
+  {
+    pertanyaan: 'Metode DOM mana yang mencari elemen pertama yang cocok dengan selector?',
+    opsi: ['querySelector()', 'getElement()', 'queryAll()', 'getNode()'],
+    benar: 0
+  },
+  {
+    pertanyaan: 'Perintah apa yang dipakai untuk menambahkan elemen baru ke dalam DOM?',
+    opsi: ['appendChild()', 'addChild()', 'insertNode()', 'pushElement()'],
+    benar: 0
+  }
+];
+
+/* ===== 2. STATE ===== */
+const state = {
+  index: 0,                                 // soal yang sedang dibuka
+  jawaban: new Array(SOAL.length).fill(null), // indeks opsi per soal
+  selesai: false                            // sudah di layar hasil
+};
+
+/* ===== 3. ELEMEN DOM ===== */
+const barEl         = document.getElementById('kuis-bar');
+const posisiEl      = document.getElementById('kuis-posisi');
+const terjawabEl    = document.getElementById('kuis-terjawab');
+const skorEl        = document.getElementById('kuis-skor');
+const isiEl         = document.getElementById('kuis-isi');
+const pertanyaanEl = document.getElementById('kuis-pertanyaan');
+const pilihanEl     = document.getElementById('kuis-pilihan');
+const kontrolEl     = document.getElementById('kuis-kontrol');
+const sebelumEl     = document.getElementById('kuis-sebelum');
+const berikutnyaEl  = document.getElementById('kuis-berikutnya');
+const hasilEl       = document.getElementById('kuis-hasil');
+
+/* ===== 4. FUNGSI BANTUAN ===== */
+function hitungSkor() {
+  let benar = 0;
+  for (let i = 0; i < SOAL.length; i++) {
+    if (state.jawaban[i] === SOAL[i].benar) benar++;
+  }
+  return benar;
+}
+
+function jumlahTerjawab() {
+  let n = 0;
+  for (let i = 0; i < state.jawaban.length; i++) {
+    if (state.jawaban[i] !== null) n++;
+  }
+  return n;
+}
+
+/* ===== 5. RENDER ===== */
+function render() {
+  if (state.selesai) {
+    renderHasil();
+    return;
+  }
+  renderSoal();
+}
+
+function renderSoal() {
+  const soal = SOAL[state.index];
+
+  const persen = Math.round(((state.index + 1) / SOAL.length) * 100);
+  barEl.style.width = persen + '%';
+
+  posisiEl.textContent = 'Soal ' + (state.index + 1) + ' dari ' + SOAL.length;
+  terjawabEl.textContent = 'Terjawab ' + jumlahTerjawab() + ' dari ' + SOAL.length;
+  skorEl.textContent = 'Skor ' + hitungSkor();
+
+  pertanyaanEl.textContent = soal.pertanyaan;
+  pilihanEl.textContent = '';
+
+  soal.opsi.forEach(function (teks, i) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'demo-23-pil';
+    btn.dataset.opsi = String(i);
+
+    const huruf = document.createElement('span');
+    huruf.className = 'demo-23-pil-huruf';
+    huruf.textContent = String.fromCharCode(65 + i);
+
+    const label = document.createElement('span');
+    label.textContent = teks;
+
+    btn.append(huruf, label);
+
+    if (state.jawaban[state.index] === i) {
+      btn.classList.add('terpilih');
+    }
+    pilihanEl.append(btn);
+  });
+
+  sebelumEl.disabled = state.index === 0;
+  berikutnyaEl.textContent = state.index === SOAL.length - 1 ? 'Selesai' : 'Berikutnya';
+}
+
+function renderHasil() {
+  isiEl.hidden = true;
+  kontrolEl.hidden = true;
+  hasilEl.hidden = false;
+  hasilEl.textContent = '';
+
+  const benar = hitungSkor();
+  const persen = Math.round((benar / SOAL.length) * 100);
+
+  let pesan = 'Perlu latihan lagi, coba ulangi kuis ini.';
+  if (persen >= 80) pesan = 'Luar biasa, kamu menguasai materinya.';
+  else if (persen >= 60) pesan = 'Bagus, hampir selesai.';
+  else if (persen >= 40) pesan = 'Sudah setengah jalan, teruskan lagi.';
+
+  const judul = document.createElement('p');
+  judul.className = 'demo-23-skor';
+  judul.textContent = benar + ' / ' + SOAL.length;
+
+  const label = document.createElement('p');
+  label.className = 'demo-23-skor-label';
+  label.textContent = 'Skor akhir (' + persen + '%)';
+
+  const pesanEl = document.createElement('p');
+  pesanEl.className = 'demo-23-pesan';
+  pesanEl.textContent = pesan;
+
+  const tombolUlang = document.createElement('button');
+  tombolUlang.type = 'button';
+  tombolUlang.className = 'demo-23-btn utama';
+  tombolUlang.id = 'kuis-ulang';
+  tombolUlang.textContent = 'Ulangi Kuis';
+
+  const list = document.createElement('ul');
+  list.className = 'demo-23-review';
+
+  SOAL.forEach(function (soal, i) {
+    const jawabanUser = state.jawaban[i];
+    const benar = jawabanUser === soal.benar;
+
+    const li = document.createElement('li');
+
+    const q = document.createElement('p');
+    q.className = 'demo-23-review-q';
+    q.textContent = (i + 1) + '. ' + soal.pertanyaan;
+
+    const lencana = document.createElement('span');
+    lencana.className = 'demo-23-lencana ' + (benar ? 'benar' : 'salah');
+    lencana.textContent = benar ? 'Benar' : 'Salah';
+
+    const baris1 = document.createElement('p');
+    baris1.className = 'demo-23-review-baris';
+    baris1.textContent = 'Jawaban kamu: ' +
+      (jawabanUser === null ? 'tidak dijawab' : soal.opsi[jawabanUser]);
+
+    const baris2 = document.createElement('p');
+    baris2.className = 'demo-23-review-baris';
+    baris2.textContent = 'Jawaban benar: ' + soal.opsi[soal.benar];
+
+    li.append(q, lencana, baris1, baris2);
+    list.append(li);
+  });
+
+  hasilEl.append(judul, label, pesanEl, tombolUlang, list);
+  barEl.style.width = '100%';
+}
+
+/* ===== 6. EVENT ===== */
+pilihanEl.addEventListener('click', function (e) {
+  const btn = e.target.closest('[data-opsi]');
+  if (!btn) return;
+  state.jawaban[state.index] = Number(btn.dataset.opsi);
+  render();
+});
+
+sebelumEl.addEventListener('click', function () {
+  if (state.index === 0) return;
+  state.index -= 1;
+  render();
+});
+
+berikutnyaEl.addEventListener('click', function () {
+  if (state.index === SOAL.length - 1) {
+    state.selesai = true;
+  } else {
+    state.index += 1;
+  }
+  render();
+});
+
+hasilEl.addEventListener('click', function (e) {
+  if (!e.target.closest('#kuis-ulang')) return;
+  state.index = 0;
+  state.jawaban = new Array(SOAL.length).fill(null);
+  state.selesai = false;
+  hasilEl.hidden = true;
+  isiEl.hidden = false;
+  kontrolEl.hidden = false;
+  render();
+});
+
+/* ===== 7. MULAI ===== */
+render();
+</script>
+
+</body>
+</html>

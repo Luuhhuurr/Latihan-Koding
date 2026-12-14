@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar CSS dari Nol</title>
+  <meta name="description" content="Kurikulum belajar CSS dari nol sampai bisa membuat landing page, dashboard, dan katalog: 23 materi dengan demo CSS yang langsung jalan di browser.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .18), transparent 32%),
+        linear-gradient(135deg, #1e1b4b, #4f46e5 55%, #0e7490);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #e0e7ff; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #c7d2fe; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid var(--accent); }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, .12);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: var(--accent); font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar CSS dari Nol</h1>
+    <p>
+      Dari “apa itu selector?” sampai landing page, dashboard, dan katalog.
+      Setiap materi adalah halaman utuh dengan demo CSS yang langsung berubah
+      saat kamu menyalin kodenya.
+    </p>
+    <ul class="statistik">
+      <li><strong>20</strong> materi inti</li>
+      <li><strong>3</strong> proyek</li>
+      <li><strong>0</strong> instalasi wajib</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Buka materi 01</h3>
+      <p>Belum paham cascade dan selector? Mulai dari sini.</p>
+      <p><a class="tombol" href="01_dasar/01_cara_kerja_css.html">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Selesaikan latihan sebelum lanjut.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Tiga proyek menggabungkan semua yang sudah dipelajari.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar CSS
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: dari cara kerja CSS sampai position. Wajib untuk semua orang.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_cara_kerja_css.html">
+        <span class="materi-nomor">01</span>
+        <span><strong>Cara Kerja CSS</strong><small>Style sheet, cascade, hubungan HTML–CSS–browser</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_memasang_css.html">
+        <span class="materi-nomor">02</span>
+        <span><strong>Memasang CSS</strong><small>Inline, internal, eksternal, <code>&lt;link&gt;</code>, <code>&lt;style&gt;</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_selector.html">
+        <span class="materi-nomor">03</span>
+        <span><strong>Selector</strong><small>Tipe, class, id, grup, attribute, hierarchical</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_cascade_spesifisitas.html">
+        <span class="materi-nomor">04</span>
+        <span><strong>Cascade &amp; Spesifisitas</strong><small>Urutan override, hitungan specificity, <code>!important</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_warna.html">
+        <span class="materi-nomor">05</span>
+        <span><strong>Warna</strong><small>Hex, rgb, hsl, opacity, <code>currentColor</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_tipografi.html">
+        <span class="materi-nomor">06</span>
+        <span><strong>Tipografi</strong><small>Font, ukuran, line-height, spacing, text-align</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_box_model.html">
+        <span class="materi-nomor">07</span>
+        <span><strong>Box Model</strong><small>Content, padding, border, margin, box-sizing</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_margin_padding_border.html">
+        <span class="materi-nomor">08</span>
+        <span><strong>Margin, Padding &amp; Border</strong><small>Shorthand, margin collapse, outline, border-radius</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_display.html">
+        <span class="materi-nomor">09</span>
+        <span><strong>Display</strong><small>Inline vs block, inline-block, block, none</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_position.html">
+        <span class="materi-nomor">10</span>
+        <span><strong>Position</strong><small>Static, relative, absolute, fixed, sticky, z-index</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="layout" aria-labelledby="judul-layout">
+    <h2 class="section-judul" id="judul-layout">
+      <span class="nomor">02</span> Layout &amp; Polish
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: tata letak modern, responsif, animasi, dan cara menulis CSS
+      yang rapi.
+    </p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_layout/11_flexbox.html">
+        <span class="materi-nomor">11</span>
+        <span><strong>Flexbox</strong><small>Sumbu utama/lintas, alignment, grow/shrink/basis</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/12_grid.html">
+        <span class="materi-nomor">12</span>
+        <span><strong>CSS Grid</strong><small>Track, template, area, auto-fit, auto-fill</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/13_responsive.html">
+        <span class="materi-nomor">13</span>
+        <span><strong>Responsif</strong><small>Media query, mobile-first, clamp(), container query</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/14_variabel_tema.html">
+        <span class="materi-nomor">14</span>
+        <span><strong>Variabel &amp; Tema</strong><small>Custom property, dark mode, token warna</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/15_pseudo.html">
+        <span class="materi-nomor">15</span>
+        <span><strong>Pseudo Class &amp; Element</strong><small><code>:hover</code>, <code>:nth-child</code>, <code>::before</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/16_stacking_zindex.html">
+        <span class="materi-nomor">16</span>
+        <span><strong>Stacking &amp; Z-Index</strong><small>Stacking context, overflow, posisi lapisan</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/17_transisi_animasi.html">
+        <span class="materi-nomor">17</span>
+        <span><strong>Transisi &amp; Animasi</strong><small>Transition, keyframes, transform, reduced-motion</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/18_float_clearfix.html">
+        <span class="materi-nomor">18</span>
+        <span><strong>Float &amp; Clearfix</strong><small>Cara lama, masalahnya, kenapa flex/grid lebih baik</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/19_styling_form.html">
+        <span class="materi-nomor">19</span>
+        <span><strong>Styling Form</strong><small>Input, tombol, focus ring, state validasi</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_layout/20_css_rapi.html">
+        <span class="materi-nomor">20</span>
+        <span><strong>CSS yang Rapi</strong><small>BEM, penamaan, cascade layers, biaya selector</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">03</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      Tiga proyek bertingkat. Kerjakan dulu, baru bandingkan dengan contoh.
+    </p>
+    <ol class="daftar-materi proyek" start="21">
+      <li><a class="materi-link" href="03_proyek/21_proyek_landing_page.html">
+        <span class="materi-nomor">21</span>
+        <span><strong>Proyek 1 — Landing Page</strong><small>Halaman produk: hero, fitur, harga, CTA</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/22_proyek_dashboard.html">
+        <span class="materi-nomor">22</span>
+        <span><strong>Proyek 2 — Dashboard Admin</strong><small>Grid area, sidebar sticky, responsif</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/23_proyek_katalog.html">
+        <span class="materi-nomor">23</span>
+        <span><strong>Proyek 3 — Katalog Produk</strong><small>Grid kartu, filter CSS, lightbox</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <div class="catatan-bawah">
+    <h2>Sebelum mulai</h2>
+    <ul>
+      <li>Baca <a href="README.md">README</a> untuk konvensi dan jalur belajar.</li>
+      <li>Gunakan browser modern (Chrome, Edge, Firefox) dan buka DevTools dengan <kbd>F12</kbd>.</li>
+      <li>Jangan menimpa file materi; simpan jawaban latihan di file baru.</li>
+      <li>Semua demo bisa dibuka langsung dari disk tanpa server.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Kurikulum CSS · 20 materi + 3 proyek · Dibuat untuk latihan mandiri.
+  </div>
+</footer>
+
+</body>
+</html>

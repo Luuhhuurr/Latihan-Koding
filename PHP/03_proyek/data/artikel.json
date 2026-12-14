@@ -1,0 +1,68 @@
+[
+    {
+        "id": 1,
+        "judul": "Mengenal PHP untuk Pemula",
+        "slug": "mengenal-php-untuk-pemula",
+        "penulis": "Tim Latihan Koding",
+        "kategori": "dasar",
+        "ringkasan": "Apa itu PHP, apa bedanya dengan JavaScript, dan cara menjalankan kode PHP di komputer sendiri.",
+        "isi": "PHP adalah bahasa pemrograman yang dijalankan di sisi server. Berbeda dengan JavaScript yang berjalan di browser, kode PHP dieksekusi oleh server lalu hasilnya dikirim ke pengguna sebagai HTML. Untuk mencoba, simpan sebuah file bernama percobaan.php, isi dengan satu baris kode, lalu jalankan perintah php -S localhost:8000 dari terminal.",
+        "tanggal": "2026-10-01",
+        "tag": ["php", "dasar", "server"]
+    },
+    {
+        "id": 2,
+        "judul": "Menyimpan Data Tanpa Database",
+        "slug": "menyimpan-data-tanpa-database",
+        "penulis": "Tim Latihan Koding",
+        "kategori": "proyek",
+        "ringkasan": "Cara memakai file JSON sebagai tempat penyimpanan sederhana saat belajar, lengkap dengan batasan dan cara mengatasinya.",
+        "isi": "Tidak semua proyek butuh MySQL. Untuk belajar, sebuah file JSON sudah cukup. Kita baca isinya memakai file_get_contents lalu ubah ke array memakai json_decode. Saat menyimpan, kebalikannya: json_encode lalu file_put_contents. Cara ini sederhana dan mudah di-debug, tapi tidak cocok untuk banyak pengguna sekaligus.",
+        "tanggal": "2026-10-14",
+        "tag": ["json", "proyek", "penyimpanan"]
+    },
+    {
+        "id": 3,
+        "judul": "Validasi Input yang Aman",
+        "slug": "validasi-input-yang-aman",
+        "penulis": "Tim Latihan Koding",
+        "kategori": "keamanan",
+        "ringkasan": "Validasi di sisi server tetap wajib meski formulir sudah dibatasi di browser. Berikut aturan minimumnya.",
+        "isi": "Validasi di browser hanya untuk kenyamanan, bukan untuk keamanan. Semua data yang masuk lewat $_POST harus dicek ulang di server: apakah wajib diisi, formatnya benar, nilainya masuk akal, dan panjangnya wajar. Setelah itu, nilai yang aman untuk ditampilkan dibungkus htmlspecialchars supaya tidak ditafsirkan sebagai HTML.",
+        "tanggal": "2026-10-28",
+        "tag": ["validasi", "keamanan", "form"]
+    },
+    {
+        "id": 4,
+        "judul": "Session dan Login Pengguna",
+        "slug": "session-dan-login-pengguna",
+        "penulis": "Tim Latihan Koding",
+        "kategori": "keamanan",
+        "ringkasan": "Membangun login yang benar: password_verify, session_regenerate_id, dan proteksi halaman.",
+        "isi": "Password tidak boleh disimpan apa adanya. Kita menyimpan hash-nya dengan password_hash dan mencocokkannya memakai password_verify. Setelah login berhasil, session_regenerate_id(true) wajib dipanggil untuk mengganti id session sebagai perlindungan dari session fixation. Halaman yang privat kemudian memeriksa session itu sebelum menampilkan isinya.",
+        "tanggal": "2026-11-08",
+        "tag": ["session", "login", "keamanan"]
+    },
+    {
+        "id": 5,
+        "judul": "Membangun CRUD Lengkap",
+        "slug": "membangun-crud-lengkap",
+        "penulis": "Tim Latihan Koding",
+        "kategori": "proyek",
+        "ringkasan": "Empat operasi dasar pada data: tambah, baca, ubah, dan hapus, beserta validasi dan konfirmasinya.",
+        "isi": "CRUD merangkum hampir semua kebutuhan aplikasi sederhana. Create menambahkan baris baru, Read menampilkannya, Update mengubahnya, Delete menghapusnya. Yang sering terlupakan adalah validasi di setiap operasi dan konfirmasi sebelum menghapus, karena menghapus sulit dibatalkan.",
+        "tanggal": "2026-11-20",
+        "tag": ["crud", "proyek", "php"]
+    },
+    {
+        "id": 6,
+        "judul": "Merapikan Kode PHP",
+        "slug": "merapikan-kode-php",
+        "penulis": "Tim Latihan Koding",
+        "kategori": "dasar",
+        "ringkasan": "Tips praktis agar file PHP tidak cepat berantakan: pisahkan logika, gunakan function, dan beri nama yang jelas.",
+        "isi": "Kode PHP yang rapi tidak harus panjang. Yang penting: logika bisnis diletakkan di dalam function, output HTML terpisah dari pemrosesan data, dan setiap file punya satu tanggung jawab. Function kecil yang namanya jelas membuat bug lebih mudah dilacak daripada satu file panjang yang isinya semua.",
+        "tanggal": "2026-12-02",
+        "tag": ["kode", "gaya", "tips"]
+    }
+]

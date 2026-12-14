@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 19 - STYLING FORM
+  =============================================================================
+
+  PRASYARAT : materi 18 (float dan clearfix)
+  ESTIMASI  : 40 menit
+  FILE      : 02_layout/19_styling_form.html
+
+  PETA BAGIAN:
+    1. Kenapa form bawaan perlu distyle
+    2. Menata input dan label
+    3. Tombol
+    4. Fokus yang terlihat
+    5. State validasi
+    6. Form yang rapi dan responsif
+    +  Latihan
+
+  CATATAN:
+    Form adalah tempat pengguna bekerja paling lama
+    di aplikasi kita. Menata form bukan sekadar soal
+    Cantik: ia juga soal kejelasan, urutan fokus, dan
+    pesan error yang bisa dibaca.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 19 — Styling Form</title>
+  <meta name="description" content="Materi CSS 19: menata form, label dan input, tombol, cincin fokus yang terlihat, state validasi, serta membuat form responsif dengan grid.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 19 --- */
+    .demo-19-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-19-panel {
+      flex: 1 1 250px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-19-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-19-form {
+      display: grid;
+      gap: .75rem;
+      font-size: .9rem;
+    }
+
+    .demo-19-baris {
+      display: grid;
+      gap: .25rem;
+    }
+
+    .demo-19-baris label {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .demo-19-baris small {
+      color: #64748b;
+      font-size: .78rem;
+    }
+
+    .demo-19-input,
+    .demo-19-pilih,
+    .demo-19-teks {
+      width: 100%;
+      padding: .5rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font: inherit;
+      color: #1e293b;
+    }
+
+    .demo-19-input:focus,
+    .demo-19-pilih:focus,
+    .demo-19-teks:focus {
+      outline: 3px solid #bfdbfe;
+      outline-offset: 1px;
+      border-color: #3b82f6;
+    }
+
+    .demo-19-input::placeholder,
+    .demo-19-teks::placeholder {
+      color: #94a3b8;
+    }
+
+    .demo-19-input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .demo-19-pesan {
+      margin: .2rem 0 0;
+      font-size: .78rem;
+      color: #b91c1c;
+      min-height: 1rem;
+    }
+
+    .demo-19-tombol {
+      padding: .55rem 1rem;
+      border: 1px solid #4f46e5;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background-color .2s ease;
+    }
+
+    .demo-19-tombol:hover { background: #4338ca; }
+
+    .demo-19-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-19-tombol[disabled] {
+      background: #cbd5e1;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .demo-19-tombol-sekunder {
+      background: #fff;
+      color: #4f46e5;
+    }
+
+    .demo-19-tombol-sekunder:hover { background: #eef2ff; }
+
+    .demo-19-aksi {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-19-grup {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .88rem;
+    }
+
+    .demo-19-grup input[type="checkbox"],
+    .demo-19-grup input[type="radio"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: #4f46e5;
+    }
+
+    .demo-19-grup input[type="checkbox"]:focus-visible,
+    .demo-19-grup input[type="radio"]:focus-visible {
+      outline: 3px solid #bfdbfe;
+      outline-offset: 2px;
+    }
+
+    .demo-19-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-19-kolom {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .75rem;
+    }
+
+    @media (min-width: 520px) {
+      .demo-19-kolom {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .demo-19-status {
+      margin: 0;
+      padding: .5rem .65rem;
+      border-radius: 6px;
+      font-size: .82rem;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .demo-19-status[data-state="ok"] { background: #dcfce7; color: #166534; }
+    .demo-19-status[data-state="gagal"] { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 19</p>
+    <h1>Styling Form</h1>
+    <p class="ringkas">
+      Form bawaan browser terlihat berbeda di setiap sistem
+      operasi. Materi ini mengajarkan cara menata ulang form
+      supaya konsisten, tetap mudah dibaca, dan punya fokus
+      yang jelas saat navigasi keyboard.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 18</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kenapa form bawaan perlu distyle</a></li>
+      <li><a href="#bagian-2">Menata input dan label</a></li>
+      <li><a href="#bagian-3">Tombol</a></li>
+      <li><a href="#bagian-4">Fokus yang terlihat</a></li>
+      <li><a href="#bagian-5">State validasi</a></li>
+      <li><a href="#bagian-6">Form yang rapi dan responsif</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menyatukan tampilan input di berbagai browser.</li>
+      <li>Menghubungkan label dengan input secara benar.</li>
+      <li>Menyediakan cincin fokus yang jelas dan konsisten.</li>
+      <li>Menampilkan pesan validasi di bawah field yang tepat.</li>
+      <li>Menata layout form dua kolom yang rapi dan responsif.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kenapa form bawaan perlu distyle</h2>
+
+    <p>
+      Tampilan bawaan form paling berbeda-beda di antara
+      semua komponen HTML. Chrome, Firefox, Safari, dan
+      Windows punya bentuk input, tombol, dan checkbox yang
+      berbeda. Yang lebih merepotkan, bentuk default itu
+      sering terasa sempit dan tidak proporsional untuk
+      teks yang panjang.
+    </p>
+
+    <table>
+      <caption>Yang bisa diubah dengan CSS</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Bisa distyle?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Warna, font, border, padding</td><td>Bisa</td></tr>
+        <tr><td>Lebar dan tinggi</td><td>Bisa</td></tr>
+        <tr><td>Placeholder</td><td>Bisa</td></tr>
+        <tr><td>Sudut membulat</td><td>Bisa</td></tr>
+        <tr><td>Warna tanda centang</td><td>Bisa, lewat <code>accent-color</code></td></tr>
+        <tr><td>Bentuk dropdown panah</td><td>Sulit, butuh trik khusus</td></tr>
+        <tr><td>Dialog pilih file bawaan</td><td>Hampir mustahil</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Prinsipnya</strong>
+      Distyle form supaya terlihat sama di semua browser dan
+      sesuai desainmu, tapi jangan sampai-you kehilangan
+      perilaku bawaan yang sudah bagus — seperti panah
+      dropdown yang bisa dibuka dengan keyboard.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Menata input dan label</h2>
+
+    <p>
+      Setiap input wajib punya label. Label dikaitkan ke input
+      lewat atribut <code>for</code> yang berisi
+      <code>id</code> dari input tersebut. Dengan begitu
+      klik pada label langsung memfokuskan input, dan pembaca
+      layar bisa tahu nama field apa yang sedang diisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">label-terhubung.html</div>
+<pre><code>&lt;label for="nama"&gt;Nama lengkap&lt;/label&gt;
+&lt;input type="text" id="nama" name="nama"&gt;</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">input.css</div>
+<pre><code>.input {
+  width: 100%;
+  padding: .5rem .6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: #1e293b;
+}
+
+.input::placeholder {
+  color: #94a3b8;
+}
+
+.input:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Form dengan label terhubung</p>
+      <div class="demo-19-form">
+        <div class="demo-19-baris">
+          <label for="demo-19-nama">Nama lengkap</label>
+          <input class="demo-19-input" type="text" id="demo-19-nama" placeholder="Contoh: Siti Rahma">
+          <p class="demo-19-pesan" id="demo-19-pesan-nama"></p>
+        </div>
+        <div class="demo-19-baris">
+          <label for="demo-19-email">Email</label>
+          <input class="demo-19-input" type="email" id="demo-19-email" placeholder="nama@contoh.id">
+          <p class="demo-19-pesan" id="demo-19-pesan-email"></p>
+        </div>
+        <div class="demo-19-baris">
+          <label for="demo-19-catatan">Catatan</label>
+          <textarea class="demo-19-teks" id="demo-19-catatan" rows="3" placeholder="Opsional"></textarea>
+        </div>
+      </div>
+      <p class="demo-19-keterangan">
+        Klik label "Nama lengkap" dan lihat sendiri bagaimana
+        kursor langsung masuk ke kotak isiannya.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Placeholder bukan label</strong>
+      Placeholder menghilang begitu ada teks, jadi pengguna
+      lupa apa yang harus diisi. Placeholder cocok untuk
+      contoh format seperti "nama@contoh.id", bukan untuk
+      menggantikan label.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Tombol</h2>
+
+    <p>
+      Ada tiga jenis tombol yang perlu dibedakan: tombol
+      aksi utama, tombol sekunder, dan tombol yang
+      dinonaktifkan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tombol.css</div>
+<pre><code>.tombol {
+  padding: .55rem 1rem;
+  border: 1px solid #4f46e5;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+
+.tombol:hover { background: #4338ca; }
+
+.tombol-sekunder {
+  background: #fff;
+  color: #4f46e5;
+}
+
+.tombol[disabled] {
+  background: #cbd5e1;
+  border-color: #cbd5e1;
+  cursor: not-allowed;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Tiga jenis tombol</p>
+      <div class="demo-19-aksi">
+        <button class="demo-19-tombol" type="button">Simpan</button>
+        <button class="demo-19-tombol demo-19-tombol-sekunder" type="button">Batal</button>
+        <button class="demo-19-tombol" type="button" disabled>Simpan (belum valid)</button>
+      </div>
+      <p class="demo-19-keterangan">
+        Tombol paling kiri adalah aksi utama. Yang tengah
+        sekunder. Yang kanan dinonaktifkan karena isian
+        belum lengkap.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong><code>type="button"</code> itu penting</strong>
+      Di dalam form, tombol tanpa <code>type</code> secara bawaan
+      menjadi <code>submit</code>. Kalau kamu menulis tombol
+      dengan JavaScript handler di dalam form, tambahkan
+      <code>type="button"</code> supaya tidak mengirim form
+      tanpa sengaja.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Fokus yang terlihat</h2>
+
+    <p>
+      Kalau kamu menghapus <code>outline</code> bawaan browser,
+      pastikan kamu menggantinya dengan yang jelas. Tanpa
+      cincin fokus, pengguna keyboard tidak tahu sedang di
+      field mana.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fokus.css</div>
+<pre><code>.input:focus {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 1px;
+  border-color: #3b82f6;
+}
+
+.tombol:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Memilih pseudo fokus yang tepat</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pseudo-class</th>
+          <th scope="col">Kapan muncul</th>
+          <th scope="col">Cocok untuk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>:focus</code></td><td>Setiap kali elemen difokus</td><td>Input, textarea</td></tr>
+        <tr><td><code>:focus-visible</code></td><td>Hanya dari navigasi keyboard</td><td>Tombol, tautan, checkbox</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Tekan tab untuk mencoba</p>
+      <div class="demo-19-form">
+        <div class="demo-19-baris">
+          <label for="demo-19-fokus">Tekan tab beberapa kali</label>
+          <input class="demo-19-input" type="text" id="demo-19-fokus">
+        </div>
+        <div class="demo-19-grup">
+          <input type="checkbox" id="demo-19-cek">
+          <label for="demo-19-cek">Centang ini</label>
+        </div>
+        <div class="demo-19-aksi">
+          <button class="demo-19-tombol" type="button">Tombol</button>
+        </div>
+      </div>
+      <p class="demo-19-keterangan">
+        Input dapat cincin fokus biru, tombol dapat cincin
+        fokus kuning. Keduanya terlihat jelas.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Jangan pernah menghapus outline tanpa pengganti</strong>
+      Kalimat "biarkan saja browser yang atur" terdengar
+      masuk akal, tapi banyak panduan aksesibilitas
+      melarang menghapus indikator fokus. Ganti saja
+      gayanya, jangan hilangkan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> State validasi</h2>
+
+    <p>
+      CSS punya pseudo-class khusus untuk memvalidasi form
+      secara bawaan. <code>:invalid</code> menyala ketika
+      isian tidak memenuhi aturan, <code>:valid</code> ketika
+      sudah benar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">validasi.css</div>
+<pre><code>.input:invalid:not(:placeholder-shown) {
+  border-color: #dc2626;
+}
+
+.input:valid:not(:placeholder-shown) {
+  border-color: #16a34a;
+}</code></pre>
+    </div>
+
+    <p>
+      Bagian <code>:not(:placeholder-shown)</code> itu penting.
+      Tanpa itu, input akan langsung merah saat halaman
+      dimuat, padahal pengguna belum sempat mengetik apa pun.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Validasi langsung</p>
+      <div class="demo-19-form">
+        <div class="demo-19-baris">
+          <label for="demo-19-umur">Umur (17 sampai 60)</label>
+          <input class="demo-19-input" type="number" id="demo-19-umur" min="17" max="60" placeholder="17 - 60">
+          <p class="demo-19-pesan" id="demo-19-pesan-umur"></p>
+        </div>
+        <div class="demo-19-baris">
+          <label for="demo-19-surel">Email (wajib berakhiran @)</label>
+          <input class="demo-19-input" type="email" id="demo-19-surel" placeholder="nama@contoh.id">
+          <p class="demo-19-pesan" id="demo-19-pesan-surel"></p>
+        </div>
+        <div class="demo-19-aksi">
+          <button class="demo-19-tombol" type="button" id="demo-19-periksa">Periksa isian</button>
+        </div>
+        <p class="demo-19-status" id="demo-19-status">Belum diperiksa.</p>
+      </div>
+      <p class="demo-19-keterangan">
+        Ketik angka di luar rentang atau email tanpa tanda
+        <code>@</code>, lalu tekan tombol periksa. Pesan
+        errornya muncul tepat di bawah field yang salah.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Validasi bawaan bukan pengganti validasi server</strong>
+      Aturan <code>required</code> dan <code>type</code> hanya
+      dibaca browser. Form tetap bisa dikirim dengan data
+      yang salah lewat skrip. Validasi sejati harus dilakukan
+      di server.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Form yang rapi dan responsif</h2>
+
+    <p>
+      Layout form dua kolom dipakai untuk field yang berpasangan,
+      misalnya nama depan dan nama belakang. CSS Grid dengan
+      <code>minmax</code> membuatnya otomatis berubah jadi satu
+      kolom saat layar sempit.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">grid-form.css</div>
+<pre><code>.form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .75rem;
+}
+
+@media (min-width: 520px) {
+  .form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.lebar { grid-column: 1 / -1; }</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Perkecil jendela untuk melihat efeknya</p>
+      <div class="demo-19-kolom">
+        <div class="demo-19-baris">
+          <label for="demo-19-depan">Nama depan</label>
+          <input class="demo-19-input" type="text" id="demo-19-depan">
+        </div>
+        <div class="demo-19-baris">
+          <label for="demo-19-belakang">Nama belakang</label>
+          <input class="demo-19-input" type="text" id="demo-19-belakang">
+        </div>
+      </div>
+      <p class="demo-19-keterangan">
+        Di layar lebar keduanya berdampingan. Di layar sempit
+        keduanya turun ke bawah, tanpa perlu menulis media
+        query terpisah untuk tiap field.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Perhatikan panjang kolom</strong>
+      Dua kolom yang terlalu lebar membuat input terasa
+      kosong dan sulit dipindai. Batas lebar yang nyaman
+      ada di sekitar 30 sampai 40 karakter per baris.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat form dengan dua field: nama dan email. Keduanya
+        punya label yang terhubung lewat atribut
+        <code>for</code>. Jelaskan apa yang terjadi saat
+        label diklik.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Beri semua input gaya yang sama: padding, border
+        membulat, dan font yang mengikuti <code>font:
+        inherit</code>. Jelaskan kenapa
+        <code>font: inherit</code> penting.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tombol aksi utama dan tombol sekunder dengan
+        warna berbeda, lalu tambahkan cincin fokus pada
+        keduanya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan validasi bawaan pada field umur dengan
+        rentang 17 sampai 60. Pastikan error baru muncul
+        setelah pengguna mengetik, bukan saat halaman
+        dibuka.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat form dua kolom untuk nama depan dan nama
+        belakang yang otomatis menjadi satu kolom di layar
+        sempit. Jelaskan peran
+        <code>grid-template-columns</code> dan
+        <code>minmax</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun komponen notifikasi_error yang menampilkan
+        pesan di bawah field yang salah, lengkap dengan
+        penanda warna, dan yang bisa dihapus dengan tombol
+        tutup. Pastikan komponen itu bekerja untuk field apa
+        pun, bukan hanya satu form.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="18_float_clearfix.html">Materi 18: Float &amp; Clearfix</a>
+    <a href="20_css_rapi.html">Materi 20: CSS yang Rapi &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 19 · Styling Form · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var periksa = document.getElementById('demo-19-periksa');
+    var status = document.getElementById('demo-19-status');
+    if (!periksa || !status) { return; }
+
+    function pesan(id, teks, warna) {
+      var el = document.getElementById(id);
+      if (!el) { return; }
+      el.textContent = teks || '';
+      el.style.color = warna || '#b91c1c';
+    }
+
+    periksa.addEventListener('click', function () {
+      var umur = document.getElementById('demo-19-umur');
+      var surel = document.getElementById('demo-19-surel');
+      var jumlah = 0;
+
+      if (!umur.value) {
+        pesan('demo-19-pesan-umur', 'Umur wajib diisi.');
+        jumlah++;
+      } else if (Number(umur.value) < 17 || Number(umur.value) > 60) {
+        pesan('demo-19-pesan-umur', 'Umur harus antara 17 dan 60.');
+        jumlah++;
+      } else {
+        pesan('demo-19-pesan-umur', 'Umur sudah benar.', '#15803d');
+      }
+
+      if (!surel.value) {
+        pesan('demo-19-pesan-surel', 'Email wajib diisi.');
+        jumlah++;
+      } else if (surel.value.indexOf('@') === -1) {
+        pesan('demo-19-pesan-surel', 'Email harus memuat tanda @.');
+        jumlah++;
+      } else {
+        pesan('demo-19-pesan-surel', 'Email sudah benar.', '#15803d');
+      }
+
+      if (jumlah === 0) {
+        status.setAttribute('data-state', 'ok');
+        status.textContent = 'Semua isian sudah benar.';
+      } else {
+        status.setAttribute('data-state', 'gagal');
+        status.textContent = 'Ada ' + jumlah + ' isian yang perlu diperbaiki.';
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

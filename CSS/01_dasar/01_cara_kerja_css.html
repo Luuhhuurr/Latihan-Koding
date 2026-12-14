@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 01 - CARA KERJA CSS
+  =============================================================================
+
+  PRASYARAT : materi HTML 01_dasar (kasih tahu apa itu browser & style sheet)
+  ESTIMASI  : 30 menit
+  FILE      : 01_dasar/01_cara_kerja_css.html
+
+  PETA BAGIAN:
+    1. CSS itu apa (dan bukan apa)
+    2. Cara kerja CSS di dalam browser
+    3. Anatomi satu aturan CSS
+    4. Style sheet: kumpulan aturan
+    5. Alur render: dari HTML ke layar
+    6. Menjalankan & menguji CSS
+    +  Latihan
+
+  CATATAN:
+    "Cascade" bukan istilah rumah tangga yang sia-sia: itu nama resmi
+    mekanisme yang menentukan aturan mana yang menang saat beberapa aturan
+    menunjuk elemen yang sama.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 01 — Cara Kerja CSS</title>
+  <meta name="description" content="Materi CSS 01: apa itu CSS, cara browser membaca style sheet, anatomi aturan CSS, alur render, dan cara menguji CSS di browser.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 01 --- */
+    .demo-awal {
+      padding: .9rem 1rem;
+      border-radius: 8px;
+      background: #eef6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a5f;
+      font-size: .95rem;
+    }
+
+    .demo-akhir {
+      padding: .9rem 1rem;
+      border-radius: 8px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: .95rem;
+    }
+
+    .demo-kotak-1 {
+      width: 120px;
+      height: 60px;
+      background: #4f46e5;
+      border-radius: 6px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+    }
+
+    .demo-kotak-2 {
+      width: 120px;
+      height: 60px;
+      background: #0e7490;
+      border-radius: 6px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+    }
+
+    .demo-urutan {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      font-size: .85rem;
+      color: #334155;
+    }
+
+    .demo-urutan span {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: .3rem .8rem;
+    }
+
+    .demo-urutan b { color: #4f46e5; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 01</p>
+    <h1>Cara Kerja CSS</h1>
+    <p class="ringkas">
+      CSS adalah bahasa yang memberi tahu browser cara menampilkan isi dokumen.
+      Materi ini membongkar prosesnya: dari HTML dikirim, style sheet dibaca,
+      aturan mana yang menang, sampai layar terisi.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 30 menit</li>
+      <li>Prasyarat: HTML 01_dasar</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">CSS itu apa</a></li>
+      <li><a href="#bagian-2">Cara kerja CSS di browser</a></li>
+      <li><a href="#bagian-3">Anatomi aturan CSS</a></li>
+      <li><a href="#bagian-4">Style sheet</a></li>
+      <li><a href="#bagian-5">Alur render</a></li>
+      <li><a href="#bagian-6">Menguji CSS</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan CSS sebagai bahasa presentasi, bukan bahasa markup maupun pemrograman.</li>
+      <li>Mengurutkan 4 langkah yang dilakukan browser saat membaca CSS.</li>
+      <li>Menulis aturan CSS lengkap dengan selector, properti, dan nilai yang benar.</li>
+      <li>Menjelaskan peran cascade ketika beberapa aturan menunjuk elemen yang sama.</li>
+      <li>Memeriksa aturan CSS yang berlaku pada sebuah elemen memakai DevTools.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> CSS itu apa (dan bukan apa)</h2>
+
+    <p>
+      <strong>CSS</strong> (<em>Cascading Style Sheets</em>) adalah bahasa yang
+      dipakai browser untuk menentukan <em>tampilan</em> dari sebuah dokumen.
+      Dokumen itu biasanya HTML, tapi bisa juga XML, SVG, atau apa pun yang
+      bisa dirender browser.
+    </p>
+
+    <p>
+      Perhatikan perbandingan berikut. Keduanya menghasilkan teks yang sama
+      sekali, tapi sumbernya berbeda:
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu">
+        <h3>Tanpa CSS</h3>
+        <p>Browser memakai <em>default style sheet</em> bawaan: paragraf
+          punya margin, judul besar, link biru. Semuanya seragam dan
+          membosankan.</p>
+      </div>
+      <div class="kartu">
+        <h3>Dengan CSS</h3>
+        <p>Kamu menulis aturan: judul ini berwarna ungu, paragraf ini punya
+          jarak baris longgar, link ini tidak bergaris bawah.</p>
+      </div>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Perbandingan langsung</p>
+      <p class="demo-akhir" style="margin-bottom:.6rem">
+        Teks ini memakai CSS khusus (<code>font-weight:bold</code>,
+        <code>letter-spacing:.03em</code>, <code>background:#ecfdf5</code>).
+      </p>
+      <p style="margin:0">
+        Teks ini memakai gaya bawaan browser saja.
+      </p>
+    </div>
+
+    <h3>Yang CSS lakukan dan yang tidak</h3>
+    <table>
+      <caption>Batas tanggung jawab CSS</caption>
+      <thead>
+        <tr><th scope="col">CSS bisa</th><th scope="col">CSS tidak bisa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mengubah warna, ukuran, spasi, posisi elemen</td><td>Menambah elemen baru ke halaman</td></tr>
+        <tr><td>Membuat layout baris, kolom, atau grid</td><td>Menyimpan data ke server</td></tr>
+        <tr><td>Menyembunyikan atau menampilkan elemen</td><td>Menentukan isi halaman</td></tr>
+        <tr><td>Menganimasikan perubahan gaya</td><td>Mengganti logika atau perilaku (itu JavaScript)</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Analogi</strong>
+      HTML seperti denah rumah: mana dinding, mana pintu. CSS seperti
+      cat, lampu, dan furnitur: menentukan bentuk akhirnya. Kalau denah yang
+      salah, cat secantik apa pun tidak akan membuat denahnya benar.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Cara kerja CSS di dalam browser</h2>
+
+    <p>
+      Browser tidak "menjalankan" CSS. CSS tidak punya baris kode yang
+      dieksekusi. Browser membacanya sebagai <strong>daftar instruksi
+      tampilan</strong> lalu menerapkannya saat menggambar halaman.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Empat langkah yang selalu terjadi</p>
+      <ol style="margin-bottom:0">
+        <li><strong>Parse</strong>: browser membaca file HTML dan membangun
+          pohon dokumen (DOM).</li>
+        <li><strong>Load</strong>: browser mencari setiap style sheet yang
+          dirujuk, lalu membacanya sebagai daftar aturan.</li>
+        <li><strong>Cascade</strong>: untuk setiap elemen, browser
+          menyaring aturan yang berlaku dan memilih nilai akhirnya.</li>
+        <li><strong>Render</strong>: browser menghitung posisi dan ukuran
+          elemen, lalu menggambarnya ke layar.</li>
+      </ol>
+    </div>
+
+    <p>
+      Yang penting dipahami: langkah 3 selalu terjadi. Setiap elemen punya
+      banyak aturan yang <em>mungkin</em> berlaku, dan browser harus memilih
+      satu nilai untuk setiap properti. Cara belajar dari sini: jangan
+      menyimpan aturan yang bisa saling bertabrakan, karena browser tidak
+      menebak maksudmu.
+    </p>
+
+    <aside class="tips">
+      <strong>Cek cepat</strong>
+      Kalau sebuah aturan “tidak berlaku”, buka DevTools tab
+      <strong>Elements</strong>, pilih elemennya, lalu lihat panel
+      <strong>Styles</strong> di kanan. Ada coretan garis pada aturan yang
+      ditimpa. Coretan itu artinya ada aturan lain yang lebih menang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Anatomi satu aturan CSS</h2>
+
+    <p>
+      Setiap aturan CSS punya tiga bagian wajib, dipisah tanda titik dua
+      (<code>:</code>) dan diakhiri titik koma (<code>;</code>):
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur-deklarasi.css</div>
+<pre><code>p         {
+  w: v;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Tiga bagian aturan CSS</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian</th>
+          <th scope="col">Nama</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>p</code></td><td>Selector</td><td><code>.kartu</code></td><td>Menunjuk elemen yang dikenai aturan</td></tr>
+        <tr><td><code>color</code></td><td>Properti</td><td><code>font-size</code></td><td>Aspek apa yang diubah</td></tr>
+        <tr><td><code>red</code></td><td>Nilai</td><td><code>1rem</code></td><td>Nilai baru untuk aspek itu</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Contoh lengkap, ditulis dengan benar:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh.css</div>
+<pre><code>.kartu-judul {
+  color: #4f46e5;
+  font-size: 1.25rem;
+  font-weight: 700;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil dari aturan di atas</p>
+      <div class="demo-akhir" style="display:inline-block">
+        <strong style="color:#4f46e5;font-size:1.25rem;font-weight:700">
+          Kartu judul
+        </strong>
+      </div>
+    </div>
+
+    <h3>Aturan yang bisa dilupakan</h3>
+    <p>
+      Dua hal boleh dikosongkan: titik koma di akhir blok <em>boleh</em>
+      dilewati, dan spasi di sekitar titik dua <em>boleh</em>. Tapi
+      memisahkannya dengan spasi tetap severely disarankan supaya mudah
+      dibaca orang lain.
+    </p>
+
+    <div class="peringatan">
+      <strong>Kesalahan yang sering terjadi</strong>
+      <ul style="margin:.35rem 0 0">
+        <li>Lupa titik dua setelah nama properti.</li>
+        <li>Lupa kurung kurawal <code>{ }</code>.</li>
+        <li>Nilai tidak valid, misalnya <code>font-size: besar</code>. Nilai
+          yang tidak dikenal otomatis diabaikan oleh browser.</li>
+        <li>Salah menulis nama properti: <code>font_size</code> bukan
+          <code>font-size</code>. Tanda hubung itu wajib, bukan garis bawah.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Style sheet: kumpulan aturan</h2>
+
+    <p>
+      <strong>Style sheet</strong> adalah kumpulan aturan CSS. Browser tidak
+      peduli nama file atau strukturnya; yang penting daftar aturannya. Karena
+      itu CSS punya sifat yang menentukan segalanya:
+    </p>
+
+    <ul>
+      <li><strong>Bebas dari konteks</strong>: aturan berlaku ke semua
+        elemen yang cocok, di halaman mana pun file itu dipakai.</li>
+      <li><strong>Berlapis</strong>: boleh ada beberapa style sheet untuk
+        satu halaman, dan semuanya digabung.</li>
+      <li><strong>Berurutan</strong>: kalau dua aturan berlaku pada elemen
+        yang sama, aturan yang dibaca belakangan menang — dengan syarat
+        spesifisitasnya sama (lihat materi 04).</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">gaya.css — siap disalin ke file terpisah</div>
+<pre><code>/* gaya.css — salin file ini ke folder latihan kamu */
+body {
+  background: #f4f6fb;
+  color: #1b2433;
+  font-family: system-ui, sans-serif;
+}
+
+.kartu-judul {
+  color: #4f46e5;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 .4rem;
+}
+
+.kartu-isi {
+  color: #5b6478;
+  font-size: .95rem;
+  line-height: 1.6;
+  margin: 0;
+}</code></pre>
+    </div>
+
+    <p>
+      Coba salin isi blok di atas ke file bernama <code>gaya.css</code> di
+      folder latihanmu, lalu sambungkan ke halaman HTML:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;head&gt;
+  &lt;link rel="stylesheet" href="gaya.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h2 class="kartu-judul"&gt;Judul kartu&lt;/h2&gt;
+  &lt;p class="kartu-isi"&gt;Isi kartu.&lt;/p&gt;
+&lt;/body&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Penerapan gaya.css di halaman ini</p>
+      <h2 class="demo-kotak-judul" style="font-size:1.25rem;font-weight:700;color:#4f46e5;margin:0 0 .4rem">
+        Judul kartu
+      </h2>
+      <p style="color:#5b6478;font-size:.95rem;line-height:1.6;margin:0">
+        Isi kartu. Perhatikan warnanya lebih redup dari teks biasa, dan
+        jaraknya lebih rapat — persis seperti isi file <code>gaya.css</code>.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa file terpisah lebih baik</strong>
+      Satu style sheet bisa dipakai banyak halaman tanpa diulang. Perubahannya
+      cukup di satu tempat. Untuk halaman besar, browser pun lebih cepat
+      karena mengunduh file yang sama sekali, bukan menyalin isi yang sama
+      berkali-kali.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Alur render: dari HTML ke layar</h2>
+
+    <p>
+      Untuk melihat CSS bekerja, tidak perlu paham detailnya. Lihat saja
+      hasilnya. Tapi memahami alurnya membantu menebak penyebab masalah.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Urutan yang dilalui browser</p>
+      <div class="demo-urutan">
+        <span><b>1.</b> HTML di-parse</span>
+        <b>&rarr;</b>
+        <span><b>2.</b> CSS di-load</span>
+        <b>&rarr;</b>
+        <span><b>3.</b> Cascade</span>
+        <b>&rarr;</b>
+        <span><b>4.</b> Layout (posisi &amp; ukuran)</span>
+        <b>&rarr;</b>
+        <span><b>5.</b> Paint (gambar)</span>
+        <b>&rarr;</b>
+        <span><b>6.</b> Composite (layer)</span>
+      </div>
+    </div>
+
+    <p>
+      Perhatikan bahwa <strong>layout</strong> dan <strong>paint</strong>
+      adalah tahap terpisah. Setiap properti masuk ke tahap yang berbeda
+      dependinghow.html bahwasanya:
+    </p>
+
+    <table>
+      <caption>Properti masuk ke tahap mana</caption>
+      <thead>
+        <tr><th scope="col">Tahap</th><th scope="col">Contoh properti</th><th scope="col">Efek</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Layout</td><td><code>width</code>, <code>margin</code>, <code>display</code>, <code>position</code></td><td>Browser menghitung posisi dan ukuran</td></tr>
+        <tr><td>Paint</td><td><code>color</code>, <code>background</code>, <code>border</code>, <code>box-shadow</code></td><td>Browser menggambar isi dan garis</td></tr>
+        <tr><td>Composite</td><td><code>transform</code>, <code>opacity</code>, <code>filter</code></td><td>Hasil lapisan digabung, bisa dianimasikan murah</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Kenapa ini penting</strong>
+      Mengubah <code>width</code> memaksa browser menghitung ulang layout
+      seluruh halaman: lambat. Mengubah <code>transform</code> hanya
+      memroses ulang lapisan: cepat. Kalau kamu akan membuat animasi,
+      pilih properti di baris terakhir tabel.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menjalankan &amp; menguji CSS</h2>
+
+    <p>
+      Materi ini memuat CSS di dalam <code>&lt;style&gt;</code> di
+      <code>&lt;head&gt;</code>. Itu cara tercepat melihat contoh hidup.
+      Untuk latihan serius, pakai file terpisah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tiga cara menjalankan CSS</div>
+<pre><code>&lt;!-- 1. Internal: di dalam head, cocok untuk demo/percobaan --&gt;
+&lt;style&gt;
+  .demo-kotak { background: #4f46e5; }
+&lt;/style&gt;
+
+&lt;!-- 2. Eksternal: file .css terpisah, paling aman untuk proyek nyata --&gt;
+&lt;link rel="stylesheet" href="gaya.css"&gt;
+
+&lt;!-- 3. Inline: langsung di tag, kalah oleh cascade --&gt;
+&lt;p style="color: #4f46e5"&gt;Teks ungu&lt;/p&gt;</code></pre>
+    </div>
+
+    <p>
+      Cara menguji:
+    </p>
+    <ol>
+      <li>Buka file ini di browser.</li>
+      <li>Tekan <kbd>F12</kbd>, pilih tab <strong>Elements</strong>.</li>
+      <li>Klik elemen <code>.demo-kotak-1</code> di bawah; lihat panel
+        <strong>Styles</strong> di kanan — itu aturan yang benar-benar
+        dipakai browser.</li>
+      <li>Ubah nilainya di sana. Efeknya langsung terlihat, tanpa reload.</li>
+    </ol>
+
+    <div class="demo">
+      <p class="demo-label">Dua kotak, dua aturan berbeda</p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <div class="demo-kotak-1">Aturan A</div>
+        <div class="demo-kotak-2">Aturan B</div>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Perubahan di DevTools hilang setelah refresh</strong>
+      Panel Styles mengubah tampilan hanya di memori browser. Untuk mengubah
+      tampilan secara permanen, edit file CSS-nya lalu simpan.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu sendiri,
+      bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan/01-latihan.css</code>. Isi dengan tiga aturan:
+        satu untuk <code>body</code>, satu untuk <code>h1</code>, satu untuk
+        <code>p</code>. Sambungkan ke <code>latihan/index.html</code>
+        memakai <code>&lt;link&gt;</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah aturan terakhir di file CSS tadi menjadi aturan
+        <code>h1</code> lagi dengan warna berbeda. Amati: yang mana yang
+        menang, dan kenapa? Jawab dengan kalimat “urutan” atau “spesifisitas”.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis aturan CSS yang membuat semua paragraf di halaman punya
+        <code>line-height: 1.8</code> dan <code>text-align: justify</code>.
+        Jelaskan perbedaan kedua properti itu dalam 2 kalimat.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat file <code>latihan/02-tema.css</code> yang berisi variabel
+        sederhana (warna latar, warna teks, warna aksen) memakai
+        <code>:root</code>. Terapkan ke elemen <code>body</code>. Jelaskan
+        kenapa menaruh warna di satu tempat lebih mudah dirawat daripada
+        menyalinnya ke tiap aturan.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Di DevTools, pilih elemen apa pun di halaman ini. Di panel Styles,
+        tandai aturan mana yang ditimpa (yang ada coretannya). Jelaskan
+        apa yang terjadi pada aturan itu.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Susun ringkasan 6 baris: urutan proses yang dilakukan browser
+        terhadap CSS, dari file dibaca sampai piksel digambar. Sertakan satu
+        kalimat tentang di tahap mana <code>transform</code> diproses dan
+        mengapa itu lebih murah daripada <code>width</code>.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="02_memasang_css.html">Materi 02: Memasang CSS &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 01 · Cara Kerja CSS · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

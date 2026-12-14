@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-labelledby="judul">
+  <title id="judul">Ilustrasi cangkir kopi di atas meja</title>
+  <rect width="400" height="300" fill="#fef3c7"/>
+  <circle cx="320" cy="60" r="90" fill="#fde68a" opacity=".6"/>
+  <ellipse cx="200" cy="246" rx="120" ry="18" fill="#d97706" opacity=".18"/>
+  <path d="M130 120 h130 v70 a60 60 0 0 1 -60 60 h-10 a60 60 0 0 1 -60 -60 Z" fill="#92400e"/>
+  <path d="M130 120 h130 v18 h-130 Z" fill="#78350f"/>
+  <path d="M260 132 h22 a34 34 0 0 1 0 68 h-22 v-16 h22 a18 18 0 0 0 0 -36 h-22 Z" fill="#92400e"/>
+  <path d="M150 100 q10 -22 0 -40 M185 100 q10 -22 0 -40 M220 100 q10 -22 0 -40" stroke="#a16207" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>
+  <rect x="150" y="160" width="88" height="12" rx="6" fill="#fbbf24" opacity=".55"/>
+</svg>

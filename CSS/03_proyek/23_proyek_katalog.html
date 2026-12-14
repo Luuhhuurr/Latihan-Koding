@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 23 - PROYEK KATALOG PRODUK
+  =============================================================================
+
+  PRASYARAT : materi 20 (CSS yang rapi), 19 (styling form)
+  ESTIMASI  : 90 menit
+  FILE      : 03_proyek/23_proyek_katalog.html
+
+  PETA BAGIAN:
+    1. Ikhtisar proyek dan hasil akhir
+    2. Menyiapkan struktur data katalog
+    3. Grid kartu produk
+    4. Filter kategori
+    5. Pencarian
+    6. Lightbox
+    7. Tema terang dan gelap
+    8. Responsif
+    9. Checklist dan latihan
+
+  CATATAN:
+    Proyek ini menggabungkan hampir semua yang sudah
+    dipelajari: grid, custom property, pseudo-class,
+    filter, dan state. Yang diuji bukan hafalan
+    sintaks, tapi keputusan-keputusan tentang
+    struktur.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 23 — Proyek Katalog Produk</title>
+  <meta name="description" content="Proyek CSS: membangun katalog produk lengkap dengan grid kartu, filter kategori, pencarian, lightbox, tema gelap, dan tampilan responsif.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 23 --- */
+    :root {
+      --kat-latar: #f8fafc;
+      --kat-kartu: #ffffff;
+      --kat-teks: #1e293b;
+      --kat-teks-lembut: #64748b;
+      --kat-garis: #e2e8f0;
+      --kat-aksen: #4f46e5;
+      --kat-aksen-lembut: #eef2ff;
+      --kat-radius: 12px;
+      --kat-gap: 1rem;
+    }
+
+    html[data-tema="gelap"] {
+      --kat-latar: #0f172a;
+      --kat-kartu: #1e293b;
+      --kat-teks: #e2e8f0;
+      --kat-teks-lembut: #94a3b8;
+      --kat-garis: #334155;
+      --kat-aksen: #818cf8;
+      --kat-aksen-lembut: #312e81;
+    }
+
+    .kat-bungkus {
+      background: var(--kat-latar);
+      border: 1px solid var(--kat-garis);
+      border-radius: var(--kat-radius);
+      padding: 1rem;
+      color: var(--kat-teks);
+      transition: background-color .3s ease, color .3s ease;
+    }
+
+    .kat-bungkus * { box-sizing: border-box; }
+
+    .kat-kepala {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-bottom: .9rem;
+    }
+
+    .kat-judul {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--kat-teks);
+    }
+
+    .kat-alat {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .kat-cari {
+      flex: 1 1 180px;
+      min-width: 0;
+      padding: .45rem .65rem;
+      border: 1px solid var(--kat-garis);
+      border-radius: 8px;
+      background: var(--kat-kartu);
+      color: var(--kat-teks);
+      font: inherit;
+      font-size: .88rem;
+    }
+
+    .kat-cari:focus {
+      outline: 3px solid var(--kat-aksen-lembut);
+      outline-offset: 1px;
+      border-color: var(--kat-aksen);
+    }
+
+    .kat-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-bottom: 1rem;
+    }
+
+    .kat-filter button {
+      padding: .35rem .75rem;
+      border: 1px solid var(--kat-garis);
+      border-radius: 999px;
+      background: var(--kat-kartu);
+      color: var(--kat-teks-lembut);
+      font: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .kat-filter button:hover {
+      border-color: var(--kat-aksen);
+      color: var(--kat-aksen);
+    }
+
+    .kat-filter button[aria-pressed="true"] {
+      background: var(--kat-aksen);
+      border-color: var(--kat-aksen);
+      color: #fff;
+    }
+
+    .kat-filter button:focus-visible {
+      outline: 3px solid var(--kat-aksen-lembut);
+      outline-offset: 2px;
+    }
+
+    .kat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: var(--kat-gap);
+    }
+
+    .kat-item {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--kat-garis);
+      border-radius: var(--kat-radius);
+      background: var(--kat-kartu);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .kat-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, .16);
+    }
+
+    .kat-item:focus-visible {
+      outline: 3px solid var(--kat-aksen);
+      outline-offset: 2px;
+    }
+
+    .kat-item[hidden] { display: none; }
+
+    .kat-gambar {
+      display: block;
+      width: 100%;
+      height: 110px;
+      background: linear-gradient(135deg, var(--kat-aksen-lembut), var(--kat-garis));
+      color: var(--kat-aksen);
+      font-size: 2rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .kat-isi {
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      padding: .7rem .8rem .9rem;
+      flex: 1;
+    }
+
+    .kat-nama {
+      margin: 0;
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--kat-teks);
+    }
+
+    .kat-kategori {
+      margin: 0;
+      font-size: .75rem;
+      color: var(--kat-teks-lembut);
+    }
+
+    .kat-harga {
+      margin: auto 0 0;
+      padding-top: .4rem;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--kat-aksen);
+    }
+
+    .kat-kosong {
+      grid-column: 1 / -1;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--kat-teks-lembut);
+      font-size: .9rem;
+    }
+
+    .kat-lampu {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      place-items: center;
+      padding: 1.5rem;
+      background: rgba(15, 23, 42, .78);
+    }
+
+    .kat-lampu.kat-terbuka { display: grid; }
+
+    .kat-lampu-panel {
+      position: relative;
+      width: min(520px, 100%);
+      max-height: 86vh;
+      overflow: auto;
+      border-radius: var(--kat-radius);
+      background: var(--kat-kartu);
+      color: var(--kat-teks);
+      padding: 1.2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+    }
+
+    .kat-lampu-gambar {
+      display: grid;
+      place-items: center;
+      height: 160px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--kat-aksen-lembut), var(--kat-garis));
+      color: var(--kat-aksen);
+      font-size: 3rem;
+      margin-bottom: .8rem;
+    }
+
+    .kat-lampu-judul {
+      margin: 0 0 .3rem;
+      font-size: 1.1rem;
+    }
+
+    .kat-lampu-deskripsi {
+      margin: 0 0 .8rem;
+      font-size: .88rem;
+      color: var(--kat-teks-lembut);
+    }
+
+    .kat-tutup {
+      position: absolute;
+      top: .6rem;
+      right: .6rem;
+      width: 2rem;
+      height: 2rem;
+      border: none;
+      border-radius: 50%;
+      background: var(--kat-garis);
+      color: var(--kat-teks);
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .kat-tutup:focus-visible {
+      outline: 3px solid var(--kat-aksen);
+      outline-offset: 2px;
+    }
+
+    .kat-tema {
+      padding: .4rem .8rem;
+      border: 1px solid var(--kat-garis);
+      border-radius: 999px;
+      background: var(--kat-kartu);
+      color: var(--kat-teks);
+      font: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+    }
+
+    .kat-tema:hover { border-color: var(--kat-aksen); color: var(--kat-aksen); }
+
+    .kat-tema:focus-visible {
+      outline: 3px solid var(--kat-aksen-lembut);
+      outline-offset: 2px;
+    }
+
+    .kat-ada {
+      font-size: .8rem;
+      color: var(--kat-teks-lembut);
+      margin: 0;
+    }
+
+    .kat-catatan {
+      margin: .9rem 0 0;
+      padding: .7rem .9rem;
+      border-radius: 8px;
+      background: var(--kat-aksen-lembut);
+      color: var(--kat-teks);
+      font-size: .84rem;
+    }
+
+    .kat-punya {
+      display: grid;
+      gap: .4rem;
+      margin: .7rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: .86rem;
+      color: var(--kat-teks-lembut);
+    }
+
+    .kat-punya li {
+      display: flex;
+      gap: .45rem;
+      align-items: flex-start;
+    }
+
+    .kat-punya li::before {
+      content: "\2713";
+      color: var(--kat-aksen);
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 03_proyek · Materi 23</p>
+    <h1>Proyek Katalog Produk</h1>
+    <p class="ringkas">
+      Proyek capstone kurikulum CSS. Kita membangun katalog
+      produk yang benar-benar bisa dipakai: grid kartu yang
+      rapi, filter kategori, pencarian, lightbox, tema
+      gelap, dan tampilan yang tetap nyaman di layar
+      sempit.
+    </p>
+    <ul class="meta">
+      <li>Level: tantangan</li>
+      <li>Estimasi: 90 menit</li>
+      <li>Prasyarat: materi 20</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Ikhtisar proyek dan hasil akhir</a></li>
+      <li><a href="#bagian-2">Menyiapkan struktur data katalog</a></li>
+      <li><a href="#bagian-3">Grid kartu produk</a></li>
+      <li><a href="#bagian-4">Filter kategori</a></li>
+      <li><a href="#bagian-5">Pencarian</a></li>
+      <li><a href="#bagian-6">Lightbox</a></li>
+      <li><a href="#bagian-7">Tema terang dan gelap</a></li>
+      <li><a href="#bagian-8">Responsif</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Merancang struktur data katalog sebelum menulis gaya.</li>
+      <li>Membangun grid kartu yang menyesuaikan jumlah kolom otomatis.</li>
+      <li>Menyaring katalog berdasarkan kategori dan pencarian teks.</li>
+      <li>Membuat lightbox yang bisa dibuka dan ditutup dengan keyboard.</li>
+      <li>Menerapkan tema gelap memakai custom property.</li>
+      <li>Menguji katalog di beberapa lebar layar.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Ikhtisar proyek dan hasil akhir</h2>
+
+    <p>
+      Katalog produk adalah komponen yang muncul di setiap
+      toko online. Tantangannya bukan membuat kartu terlihat
+      bagus, tapi membuat katalog tetap cepat dan rapi
+      ketika jumlahnya bertambah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur-proyek</div>
+<pre><code>katalog/
+├── index.html      <!-- markup katalog -->
+├── data.js         <!-- data produk (dipisah dari tampilan) -->
+├── katalog.css     /* semua gaya katalog */
+├── katalog.js      /* filter, cari, lightbox */
+└── gambar/         /* placeholder SVG */</code></pre>
+    </div>
+
+    <p>
+      Pemisahan data dari tampilan penting: kalau datanya
+      diubah, gayanya tidak perlu disentuh, dan sebaliknya.
+    </p>
+
+    <aside class="catatan">
+      <strong>Urutan pengerjaan</strong>
+      Kerjakan dari bawah ke atas: data dulu, lalu markup,
+      lalu grid, baru interaksi. Kalau interaksi dikerjakan
+      lebih dulu, kamu akan debugging layout sekaligus
+      logika.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Menyiapkan struktur data katalog</h2>
+
+    <p>
+      Setiap produk butuh beberapa informasi: nama, kategori,
+      harga, dan deskripsi. Menyimpan data di satu tempat
+      membuat penambahan produk berikutnya jauh lebih mudah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">data.js</div>
+<pre><code>const PRODUK = [
+  {
+    id: 1,
+    nama: 'Keyboard Mekanik',
+    kategori: 'Aksesoris',
+    harga: 450000,
+    deskripsi: 'Switch linear dengan casing aluminium.'
+  },
+  {
+    id: 2,
+    nama: 'Mouse Nirkabel',
+    kategori: 'Aksesoris',
+    harga: 175000,
+    deskripsi: 'Sensor presisi 2600 dpi dan baterai tahan lama.'
+  },
+  {
+    id: 3,
+    nama: 'Monitor 24 inci',
+    kategori: 'Layar',
+    harga: 2100000,
+    deskripsi: 'Panel IPS dengan resolutions 1920 x 1080.'
+  }
+];</code></pre>
+    </div>
+
+    <table>
+      <caption>Data minimum per produk</caption>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Isi</th>
+          <th scope="col">Dipakai untuk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>Angka unik</td><td>Identitas saat filter</td></tr>
+        <tr><td><code>nama</code></td><td>Teks</td><td>Judul kartu dan pencarian</td></tr>
+        <tr><td><code>kategori</code></td><td>Teks</td><td>Filter kategori</td></tr>
+        <tr><td><code>harga</code></td><td>Angka</td><td>Format harga</td></tr>
+        <tr><td><code>deskripsi</code></td><td>Teks</td><td>Isi lightbox</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Format harga dengan <code>Intl.NumberFormat</code></strong>
+      Simpan harga sebagai angka, lalu format saat
+      ditampilkan. Menyimpan "Rp 450.000" sebagai teks
+      membuat perhitungannyatrlalu merepotkan nanti.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Grid kartu produk</h2>
+
+    <p>
+      Grid dengan
+      <code>repeat(auto-fill, minmax(180px, 1fr))</code>
+      menghasilkan jumlah kolom yang menyesuaikan sendiri.
+      Ini satu aturan, berlaku dari 320px sampai 2000px.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">grid.css</div>
+<pre><code>.kat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.kat-item {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.kat-harga {
+  margin: auto 0 0;   /* dorong ke bawah kartu */
+}</code></pre>
+    </div>
+
+    <p>
+      Trik <code>margin: auto 0 0</code> pada harga membuat
+      semua harga berderet di bawah,walaupun produk dengan
+      deskripsi panjang dan pendek,
+      produk dengan deskripsi panjang dan pendek.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Katalog sungguhan di bawah</p>
+      <div class="kat-bungkus">
+        <div class="kat-kepala">
+          <h3 class="kat-judul">Katalog Produk</h3>
+          <div class="kat-alat">
+            <input class="kat-cari" type="search" id="kat-cari" placeholder="Cari produk…">
+            <button class="kat-tema" id="kat-tema" type="button">Tema gelap</button>
+          </div>
+        </div>
+
+        <div class="kat-filter" id="kat-filter" role="group" aria-label="Filter kategori"></div>
+
+        <div class="kat-grid" id="kat-grid"></div>
+
+        <p class="kat-catatan">
+          Klik salah satu kartu untuk melihat detailnya di
+          overlay. Tekan tombol Escape untuk menutupnya.
+        </p>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa <code>auto-fill</code> dan bukan <code>auto-fit</code></strong>
+      Dengan <code>auto-fill</code>, kolom kosong tetap
+     /booked sehingga kartu tidak melebar sendirian saat
+      jumlahnya sedikit. Untuk katalog, itu yang kamu mau.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Filter kategori</h2>
+
+    <p>
+      Tombol filter bekerja dengan menyembunyikan kartu yang
+      kategorinya tidak cocok, bukan dengan menghapus
+      elemennya. Cara ini membuat filter bisa digabung
+      dengan pencarian tanpa perlu logika yang rumit.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">filter.js</div>
+<pre><code>function terapkanFilter() {
+  const cari = document.getElementById('kat-cari').value.toLowerCase();
+
+  for (const kartu of semuaKartu) {
+    const cocokKategori = kategoriAktif === 'semua'
+      || kartu.dataset.kategori === kategoriAktif;
+    const cocokCari = kartu.dataset.nama.includes(cari);
+
+    kartu.hidden = !(cocokKategori && cocokCari);
+  }
+}</code></pre>
+    </div>
+
+    <p>
+      Atribut <code>hidden</code> adalah cara yang tepat karena
+      elemen yang disembunyikan otomatis keluar dari urutan
+      tab dan dari pembaca layar. CSS <code>[hidden]</code>
+      sudah punya gaya bawaannya, tapi tetap perlu ditulis
+      ulang kalau ada aturan <code>display</code> lain yang
+      menimpanya.
+    </p>
+
+    <aside class="tips">
+      <strong>Perhatikan <code>aria-pressed</code></strong>
+      Tombol filter perlu atribut ini supaya pembaca layar
+      tahu tombol mana yang sedang aktif. Perbarui nilainya
+      setiap kali filter berubah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Pencarian</h2>
+
+    <p>
+      Pencarian cukup membandingkan teks yang diketik dengan
+      nama dan deskripsi produk, tanpa diisi ulang.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cari.js</div>
+<pre><code>const cari = document.getElementById('kat-cari');
+
+// lowercase supaya pencarian tidak membedakan huruf besar-kecil
+cari.addEventListener('input', terapkanFilter);
+
+// Escape untuk mengosongkan
+cari.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    cari.value = '';
+    terapkanFilter();
+  }
+});</code></pre>
+    </div>
+
+    <p>
+      Pakai event <code>input</code>, bukan <code>keyup</code>.
+      <code>input</code> terpicu juga saat teks dihapus dengan
+      tombol backspace atau dipotong, yang tidak selalu
+      menghasilkan <code>keyup</code> yang berguna.
+    </p>
+
+    <aside class="catatan">
+      <strong>Tampilkan keadaan kosong</strong>
+      Kalau tidak ada produk yang cocok, tampilkan pesan
+      "Produk tidak ditemukan". Tanpa itu, pengguna bisa
+      mengira katalognya rusak.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Lightbox</h2>
+
+    <p>
+      Lightbox adalah lapisan yang menutupi halaman untuk
+      menampilkan detail. Kode yang perlu diperhatikan bukan
+      tampilannya, tapi cara menutupnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">lightbox.js</div>
+<pre><code>function buka(kartu) {
+  isiLightbox(kartu);
+  lightbox.classList.add('kat-terbuka');
+  tutup.focus();          // pindahkan fokus ke tombol tutup
+}
+
+function tutupLightbox() {
+  lightbox.classList.remove('kat-terbuka');
+  kartuTerakhir.focus(); // kembalikan fokus ke kartu
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && lightbox.classList.contains('kat-terbuka')) {
+    tutupLightbox();
+  }
+});</code></pre>
+    </div>
+
+    <table>
+      <caption>Perilaku lightbox yang harus ada</caption>
+      <thead>
+        <tr>
+          <th scope="col">Perilaku</th>
+          <th scope="col">Cara</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Bisa dibuka</td><td>Klik kartu atau tekan Enter</td></tr>
+        <tr><td>Bisa ditutup</td><td>Tombol tutup, klik area gelap, atau Escape</td></tr>
+        <tr><td>Fokus pindah ke dalam</td><td>Saat dibuka, fokus ke tombol tutup</td></tr>
+        <tr><td>Fokus kembali</td><td>Saat ditutup, fokus ke kartu asal</td></tr>
+        <tr><td>Latar tidak bisa digulir</td><td>Kunci scroll body saat terbuka</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Perhatikan <code>tabindex="-1"</code></strong>
+      Overlay yang tersembunyi masih bisadifokus keyboard
+      kalau tidak disembunyikan dengan benar. Beri
+      <code>hidden</code> atau Atur <code>display: none</code>
+      supaya benar-benar keluar dari urutan tab.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Tema terang dan gelap</h2>
+
+    <p>
+      Custom property membuat tema gelap jadi pekerjaan yang
+      singkat. Semua warna yang bisa diganti disimpan sebagai
+      variabel, lalu diganti seluruhnya sekaligus.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tema.css</div>
+<pre><code>:root {
+  --kat-latar: #f8fafc;
+  --kat-kartu: #ffffff;
+  --kat-teks: #1e293b;
+  --kat-aksen: #4f46e5;
+}
+
+html[data-tema="gelap"] {
+  --kat-latar: #0f172a;
+  --kat-kartu: #1e293b;
+  --kat-teks: #e2e8f0;
+  --kat-aksen: #818cf8;
+}
+
+/* semua pemakaian */
+.kat-item {
+  background: var(--kat-kartu);
+  color: var(--kat-teks);
+}</code></pre>
+    </div>
+
+    <p>
+      Simpan pilihan pengguna di <code>localStorage</code>
+      supaya tema yang dipilih bertahan setelah halaman
+      dimuat ulang. Kunci itu juga akan dipakai di materi
+      JavaScript.
+    </p>
+
+    <aside class="tips">
+      <strong>Perhatikan kontras</strong>
+      Warna teks dan latar harus punya kontras yang
+      cukup. Warna aksen yang bagus di tema terang bisa
+      menjadi tidak terbaca di tema gelap.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Responsif</h2>
+
+    <p>
+      Katalog yang rapi di dua lebar layar saja belum cukup.
+      Yang penting adalahfindingwhere komponen ini mulai
+      terasa sempit atau terlalu lebar.
+    </p>
+
+    <table>
+      <caption>Lebar layar dan perilaku yang diharapkan</caption>
+      <thead>
+        <tr>
+          <th scope="col">Lebar</th>
+          <th scope="col">Perilaku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>320 sampai 480px</td><td>Satu kolom, filter melompat baris</td></tr>
+        <tr><td>480 sampai 900px</td><td>Dua sampai tiga kolom</td></tr>
+        <tr><td>900px ke atas</td><td>Empat kolom atau lebih, ruang pencarian melebar</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">responsif.css</div>
+<pre><code>.kat-alat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.kat-cari {
+  flex: 1 1 180px;   /* minimal 180px, selebarnya mungkin */
+  min-width: 0;
+}</code></pre>
+    </div>
+
+    <p>
+      <code>flex: 1 1 180px</code> membuat input pencarian
+      tumbuh mengikuti ruang yang tersedia, tapi tidak pernah
+      lebih sempit dari 180px. <code>min-width: 0</code>
+      mencegah input dari menolak menyusut di dalam flex
+      container.
+    </p>
+
+    <aside class="catatan">
+      <strong>Uji dengan DevTools, bukan Tebak</strong>
+      Buka DevTools, pakai mode perangkat, dan geser
+      lebarnya pelan-pelan. Lihat kapan kartu mulai
+      terpotong atau ruang pencarian jadi sempit.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Bangun ulang proyek ini di folder latihanmu sendiri.
+      Kerjakan berurutan, dan jangan melihat ke kode di
+      halaman ini sebelum kau selesai satu tahap.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Siapkan file <code>data.js</code> dengan enam produk
+        dari empat kategori berbeda. Pastikan setiap produk
+        punya id, nama, kategori, harga, dan deskripsi.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Bangun grid kartu dengan
+        <code>auto-fill</code> dan
+        <code>minmax</code>. Pastikan harga semua kartu
+        berderet rapi di bawah.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan tombol filter kategori yang benar-benar
+        menyaring kartu, dan perbarui
+        <code>aria-pressed</code>-nya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan pencarian teks yang bekerja bersamaan
+        dengan filter kategori, plus pesan keadaan kosong
+        saat tidak ada yang cocok.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bangun lightbox: bisa dibuka dengan klik, ditutup
+        dengan Escape atau tombol tutup, memindahkan fokus
+        ke dalam lalu mengembalikannya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Terapkan tema gelap dengan custom property dan
+        simpan pilihannya di <code>localStorage</code>.
+        Pastikan tema tersimpan setelah halaman dimuat ulang.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Rapikan seluruh katalog: pastikan responsif dari
+        320px sampai lebar, semua fokus terlihat, semua
+        tombol punya label yang jelas, dan tidak ada satu
+        pun warna yang ditulis langsung di luar blok
+        variabel. Tulis di bagian ini catatan apa yang
+        masih perlu diperbaiki.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="22_proyek_dashboard.html">Materi 22: Proyek Dashboard</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 23 · Proyek Katalog Produk · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var PRODUK = [
+      { id: 1, nama: 'Keyboard Mekanik', kategori: 'Aksesoris', harga: 450000, deskripsi: 'Switch linear dengan casing aluminium dan kaki karet yang bisa dilepas.', ikon: '⌨' },
+      { id: 2, nama: 'Mouse Nirkabel', kategori: 'Aksesoris', harga: 175000, deskripsi: 'Sensor presisi 2600 dpi, baterai tahan enam minggu, dan sambungan USB-C.', ikon: '🖱' },
+      { id: 3, nama: 'Monitor 24 inci', kategori: 'Layar', harga: 2100000, deskripsi: 'Panel IPS dengan resolusi 1920 x 1080 dantinggi penyegaran 75 Hz.', ikon: '🖥' },
+      { id: 4, nama: 'Monitor Ultrawide 34 inci', kategori: 'Layar', harga: 4850000, deskripsi: 'Layar melengkung 3440 x 1440 yang nyaman untuk mengedit video.', ikon: '📺' },
+      { id: 5, nama: 'Lampu Meja LED', kategori: 'Pencahayaan', harga: 320000, deskripsi: 'Temperatur warna bisa diatur dari hangat sampai dingin lewat tombol sentuh.', ikon: '💡' },
+      { id: 6, nama: 'Kursi Kerja Ergonomis', kategori: 'Furnitur', harga: 3250000, deskripsi: 'Sandaran lumbar yang bisa diatur dan lengan angkat yang yang bisa diatur.', ikon: '🪑' },
+      { id: 7, nama: 'Rak Buku Minimalis', kategori: 'Furnitur', harga: 890000, deskripsi: 'Tiga rak dari panel kayu solid dengan dudukan anti miring.', ikon: '🗄' },
+      { id: 8, nama: 'Speaker Desktop', kategori: 'Audio', harga: 1350000, deskripsi: 'Dua driver 5 inci dengan amplifier bawaan dan koneksi Bluetooth.', ikon: '🔊' }
+    ];
+
+    var grid = document.getElementById('kat-grid');
+    var filter = document.getElementById('kat-filter');
+    var cari = document.getElementById('kat-cari');
+    var tema = document.getElementById('kat-tema');
+    var lampu = document.getElementById('kat-lampu');
+    var isiLampu = document.getElementById('kat-lampu-isi');
+    var tutup = document.getElementById('kat-tutup');
+    if (!grid || !filter || !cari || !lampu) { return; }
+
+    var formatRupiah = new Intl.NumberFormat('id-ID', {
+      style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+    });
+
+    var kategoriAktif = 'semua';
+    var kartuTerakhir = null;
+
+    function buatKartu(produk) {
+      var item = document.createElement('article');
+      item.className = 'kat-item';
+      item.dataset.kategori = produk.kategori;
+      item.dataset.nama = produk.nama.toLowerCase() + ' ' + produk.deskripsi.toLowerCase();
+      item.setAttribute('tabindex', '0');
+      item.setAttribute('role', 'button');
+      item.setAttribute('aria-label', 'Lihat detail ' + produk.nama);
+
+      var gambar = document.createElement('div');
+      gambar.className = 'kat-gambar';
+      gambar.setAttribute('aria-hidden', 'true');
+      gambar.textContent = produk.ikon;
+
+      var isi = document.createElement('div');
+      isi.className = 'kat-isi';
+
+      var nama = document.createElement('h3');
+      nama.className = 'kat-nama';
+      nama.textContent = produk.nama;
+
+      var kategori = document.createElement('p');
+      kategori.className = 'kat-kategori';
+      kategori.textContent = produk.kategori;
+
+      var harga = document.createElement('p');
+      harga.className = 'kat-harga';
+      harga.textContent = formatRupiah.format(produk.harga);
+
+      isi.appendChild(nama);
+      isi.appendChild(kategori);
+      isi.appendChild(harga);
+      item.appendChild(gambar);
+      item.appendChild(isi);
+
+      item.addEventListener('click', function () { buka(item, produk); });
+      item.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          buka(item, produk);
+        }
+      });
+
+      return item;
+    }
+
+    function buatFilter() {
+      var daftar = ['semua'];
+      PRODUK.forEach(function (p) {
+        if (daftar.indexOf(p.kategori) === -1) { daftar.push(p.kategori); }
+      });
+
+      daftar.forEach(function (kategori) {
+        var tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.textContent = kategori === 'semua' ? 'Semua' : kategori;
+        tombol.setAttribute('aria-pressed', kategori === 'semua' ? 'true' : 'false');
+        tombol.addEventListener('click', function () {
+          kategoriAktif = kategori;
+          var tombol2 = filter.querySelectorAll('button');
+          for (var i = 0; i < tombol2.length; i++) {
+            tombol2[i].setAttribute('aria-pressed',
+              tombol2[i] === tombol ? 'true' : 'false');
+          }
+          terapkanFilter();
+        });
+        filter.appendChild(tombol);
+      });
+    }
+
+    function terapkanFilter() {
+      var teks = cari.value.trim().toLowerCase();
+      var tampil = 0;
+
+      for (var i = 0; i < grid.children.length; i++) {
+        var kartu = grid.children[i];
+        var cocokKategori = kategoriAktif === 'semua'
+          || kartu.dataset.kategori === kategoriAktif;
+        var cocokTeks = kartu.dataset.nama.indexOf(teks) !== -1;
+        var terlihat = cocokKategori && cocokTeks;
+        kartu.hidden = !terlihat;
+        if (terlihat) { tampil++; }
+      }
+
+      var kosong = document.getElementById('kat-kosong');
+      if (!kosong) {
+        kosong = document.createElement('p');
+        kosong.id = 'kat-kosong';
+        kosong.className = 'kat-kosong';
+        grid.appendChild(kosong);
+      }
+      kosong.textContent = 'Produk tidak ditemukan untuk pencarian "' + cari.value + '".';
+      kosong.hidden = tampil !== 0;
+    }
+
+    function buka(kartu, produk) {
+      kartuTerakhir = kartu;
+      isiLampu.innerHTML = '';
+
+      var gambar = document.createElement('div');
+      gambar.className = 'kat-lampu-gambar';
+      gambar.setAttribute('aria-hidden', 'true');
+      gambar.textContent = produk.ikon;
+
+      var judul = document.createElement('h3');
+      judul.className = 'kat-lampu-judul';
+      judul.textContent = produk.nama;
+
+      var kategori = document.createElement('p');
+      kategori.className = 'kat-kategori';
+      kategori.textContent = produk.kategori + ' · ' + formatRupiah.format(produk.harga);
+
+      var deskripsi = document.createElement('p');
+      deskripsi.className = 'kat-lampu-deskripsi';
+      deskripsi.textContent = produk.deskripsi;
+
+      isiLampu.appendChild(gambar);
+      isiLampu.appendChild(judul);
+      isiLampu.appendChild(kategori);
+      isiLampu.appendChild(deskripsi);
+
+      lampu.classList.add('kat-terbuka');
+      tutup.focus();
+    }
+
+    function tutupLampu() {
+      lampu.classList.remove('kat-terbuka');
+      if (kartuTerakhir) { kartuTerakhir.focus(); }
+    }
+
+    /* tema */
+    function terapkanTema(nilai) {
+      document.documentElement.setAttribute('data-tema', nilai);
+      tema.textContent = nilai === 'gelap' ? 'Tema terang' : 'Tema gelap';
+      try { localStorage.setItem('kat-tema', nilai); } catch (e) { /* abaikan */ }
+    }
+
+    /* bangun */
+    PRODUK.forEach(function (p) { grid.appendChild(buatKartu(p)); });
+    buatFilter();
+
+    var tersimpan = 'terang';
+    try { tersimpan = localStorage.getItem('kat-tema') || 'terang'; } catch (e) { /* abaikan */ }
+    terapkanTema(tersimpan);
+
+    tema.addEventListener('click', function () {
+      var sekarang = document.documentElement.getAttribute('data-tema');
+      terapkanTema(sekarang === 'gelap' ? 'terang' : 'gelap');
+    });
+
+    cari.addEventListener('input', terapkanFilter);
+    cari.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        cari.value = '';
+        terapkanFilter();
+      }
+    });
+
+    tutup.addEventListener('click', tutupLampu);
+    lampu.addEventListener('click', function (e) {
+      if (e.target === lampu) { tutupLampu(); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lampu.classList.contains('kat-terbuka')) {
+        tutupLampu();
+      }
+    });
+
+    terapkanFilter();
+  })();
+</script>
+
+</body>
+</html>

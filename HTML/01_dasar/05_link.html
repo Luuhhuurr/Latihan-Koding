@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 05 - LINK & NAVIGASI
+  =============================================================================
+
+  PRASYARAT : Materi 04
+  ESTIMASI  : 35 menit
+  FILE      : 01_dasar/05_link.html
+
+  PETA BAGIAN:
+    1. Anatomi link dan atribut href
+    2. Path relatif dan absolut
+    3. Anchor: menuju bagian halaman
+    4. Link eksternal dan target
+    5. mailto, tel, dan download
+    6. Teks link yang baik
+    7. Kesalahan umum
+    +  Latihan
+
+  INTI:
+    Link adalah jantung web. Satu atribut href yang salah bisa membuat
+    navigasi mati total, jadi biasakan memeriksa path.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 05 — Link &amp; Navigasi</title>
+  <meta name="description" content="Materi HTML 05: elemen a, href, path relatif dan absolut, anchor, target, rel, mailto, tel, dan download.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 05</p>
+    <h1>Link &amp; Navigasi</h1>
+    <p class="ringkas">
+      HyperText berarti teks yang bisa menunjuk ke teks lain. Di balik
+      kesederhanaan <code>&lt;a href="..."&gt;</code>, ada aturan path,
+      keamanan, dan aksesibilitas yang perlu dipahami.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: Materi 04</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Anatomi link</a></li>
+      <li><a href="#bagian-2">Path relatif &amp; absolut</a></li>
+      <li><a href="#bagian-3">Anchor</a></li>
+      <li><a href="#bagian-4">Link eksternal</a></li>
+      <li><a href="#bagian-5">mailto, tel, download</a></li>
+      <li><a href="#bagian-6">Teks link</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis link internal, eksternal, dan anchor dengan benar.</li>
+      <li>Memilih path relatif atau absolut sesuai kebutuhan.</li>
+      <li>Mengamankan link yang membuka tab baru.</li>
+      <li>Membuat teks link yang jelas bagi semua pengguna.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Anatomi link dan atribut href</h2>
+
+    <p>
+      Link dibuat dengan elemen <code>&lt;a&gt;</code> (<em>anchor</em>).
+      Atribut wajibnya <code>href</code> (<em>hypertext reference</em>) berisi
+      tujuan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk dasar</div>
+<pre><code>&lt;a href="tujuan.html"&gt;Teks yang bisa diklik&lt;/a&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Contoh link internal</p>
+      <p style="margin:0">
+        <a href="04_format_teks.html">Buka kembali materi 04 (Format Teks)</a>
+      </p>
+    </div>
+
+    <p>
+      Beberapa atribut pendamping yang sering dipakai:
+    </p>
+
+    <table>
+      <caption>Atribut pada elemen a</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>href</code></td><td>Alamat tujuan. Tanpa ini, <code>a</code> bukan link.</td></tr>
+        <tr><td><code>target="_blank"</code></td><td>Buka di tab/jendela baru.</td></tr>
+        <tr><td><code>rel</code></td><td>Hubungan dengan tujuan, misalnya <code>noopener</code>.</td></tr>
+        <tr><td><code>title</code></td><td>Keterangan tambahan saat kursor diarahkan.</td></tr>
+        <tr><td><code>download</code></td><td>Minta browser mengunduh, bukan membuka.</td></tr>
+        <tr><td><code>hreflang</code></td><td>Bahasa halaman tujuan.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Tanpa href?</strong>
+      <code>&lt;a&gt;teks&lt;/a&gt;</code> hanya placeholder, bukan link yang
+      bisa diklik. Untuk tombol aksi yang tidak berpindah halaman, gunakan
+      <code>&lt;button&gt;</code>, bukan link.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Path relatif dan absolut</h2>
+
+    <p>
+      Path adalah alamat file. Ada dua gaya, dan keduanya punya tempat.
+    </p>
+
+    <table>
+      <caption>Perbandingan path</caption>
+      <thead>
+        <tr><th scope="col">Gaya</th><th scope="col">Contoh</th><th scope="col">Arti</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Relatif</td><td><code>kontak.html</code></td><td>File di folder yang sama.</td></tr>
+        <tr><td>Relatif</td><td><code>gambar/logo.svg</code></td><td>Masuk ke subfolder <code>gambar</code>.</td></tr>
+        <tr><td>Relatif</td><td><code>../index.html</code></td><td>Naik satu folder, lalu cari <code>index.html</code>.</td></tr>
+        <tr><td>Absolut (root)</td><td><code>/produk/kopi.html</code></td><td>Dari akar domain.</td></tr>
+        <tr><td>Absolut (penuh)</td><td><code>https://contoh.com/produk</code></td><td>Domain lengkap.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">ilustrasi folder</div>
+<pre><code>proyek/
+├── index.html
+├── halaman/
+│   ├── kontak.html        &lt;- kita di sini
+│   └── detail.html
+└── assets/
+    └── logo.svg
+
+Dari halaman/kontak.html:
+  detail.html          -&gt; halaman/detail.html
+  ../index.html        -&gt; proyek/index.html
+  ../assets/logo.svg   -&gt; proyek/assets/logo.svg
+  /assets/logo.svg     -&gt; dari akar domain (bukan dari folder proyek)</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo path dari folder 01_dasar</p>
+      <ul style="margin:0">
+        <li><a href="03_heading_paragraf.html">File di folder yang sama: materi 03</a></li>
+        <li><a href="../index.html">Naik satu folder: daftar materi</a></li>
+        <li><a href="../assets/pemandangan.svg">Masuk ke assets: gambar pemandangan</a></li>
+      </ul>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Spasi dan huruf besar</strong>
+      Server Linux membedakan huruf besar/kecil. <code>Foto.JPG</code> dan
+      <code>foto.jpg</code> adalah dua file berbeda. Hindari spasi pada nama
+      file; jika terpaksa, spasi menjadi <code>%20</code> di URL. Biasakan
+      huruf kecil dan tanda hubung.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Anchor: menuju bagian halaman</h2>
+
+    <p>
+      Anchor memakai tanda <code>#</code> diikuti <code>id</code> elemen
+      tujuan. Ini dipakai untuk daftar isi, “kembali ke atas”, dan tautan ke
+      sub-bagian tertentu dari halaman lain.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">anchor</div>
+<pre><code>&lt;!-- Tujuan --&gt;
+&lt;h2 id="harga"&gt;Daftar Harga&lt;/h2&gt;
+
+&lt;!-- Dari halaman yang sama --&gt;
+&lt;a href="#harga"&gt;Lihat harga&lt;/a&gt;
+
+&lt;!-- Dari halaman lain --&gt;
+&lt;a href="produk.html#harga"&gt;Lihat harga produk&lt;/a&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo anchor</p>
+      <p>
+        <a href="#bagian-3">Tautan ini menuju bagian 3 (tempat kamu berada).</a>
+      </p>
+      <p style="margin-bottom:0">
+        <a href="#latihan">Lompat langsung ke latihan &darr;</a>
+      </p>
+    </div>
+
+    <ul>
+      <li><code>id</code> harus unik dalam satu halaman.</li>
+      <li>Nama <code>id</code> sebaiknya deskriptif dan tanpa spasi:
+        <code>id="daftar-harga"</code>.</li>
+      <li>Anchor tidak mengirim apa pun ke server; ia hanya mengubah posisi
+        gulir dan riwayat browser.</li>
+      <li>Untuk “kembali ke atas”, <code>href="#"</code> bekerja, tetapi lebih
+        baik menunjuk <code>id</code> elemen header secara eksplisit.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Link eksternal dan target</h2>
+
+    <p>
+      Link ke domain lain ditulis dengan URL lengkap. Secara default, browser
+      membuka di tab yang sama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">link eksternal aman</div>
+<pre><code>&lt;a href="https://example.com"
+   target="_blank"
+   rel="noopener noreferrer"&gt;
+  Buka example.com di tab baru
+&lt;/a&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        <a href="https://example.com" target="_blank" rel="noopener noreferrer">
+          Buka example.com di tab baru
+        </a>
+      </p>
+    </div>
+
+    <h3>Mengapa perlu <code>rel="noopener"</code>?</h3>
+    <p>
+      Tanpa <code>noopener</code>, halaman tujuan bisa mengakses
+      <code>window.opener</code> dan mengubah halaman asal (tabnabbing).
+      Browser modern sudah menerapkan perlindungan ini untuk
+      <code>target="_blank"</code>, tetapi menuliskannya tetap praktik baik.
+      <code>noreferrer</code> juga menyembunyikan alamat halaman asal dari
+      tujuan.
+    </p>
+
+    <aside class="catatan">
+      <strong>Jangan buka tab baru tanpa alasan</strong>
+      Pengguna bisa bingung dengan tab bertambah. Gunakan
+      <code>target="_blank"</code> untuk sumber eksternal yang memang dibuka
+      sambil membaca halamanmu, bukan untuk semua link.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> mailto, tel, dan download</h2>
+
+    <h3>Email dan telepon</h3>
+    <div class="kode">
+      <div class="kode-judul">mailto dan tel</div>
+<pre><code>&lt;a href="mailto:halo@contoh.id"&gt;Kirim email&lt;/a&gt;
+&lt;a href="mailto:halo@contoh.id?subject=Tanya%20produk"&gt;Tanya produk&lt;/a&gt;
+&lt;a href="tel:+6281234567890"&gt;+62 812-3456-7890&lt;/a&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo</p>
+      <ul style="margin:0">
+        <li><a href="mailto:halo@contoh.id?subject=Tanya%20materi%20HTML">Kirim email dengan subjek otomatis</a></li>
+        <li><a href="tel:+6281234567890">Telepon +62 812-3456-7890</a></li>
+      </ul>
+    </div>
+
+    <p>
+      <code>mailto</code> membuka aplikasi email pengguna; <code>tel</code>
+      membuka aplikasi telepon (di ponsel). Pada komputer tanpa aplikasi
+      terkait, browser bisa menampilkan pesan atau tidak melakukan apa-apa.
+      Karena itu, selalu tulis kontaknya juga sebagai teks biasa.
+    </p>
+
+    <h3>Mengunduh file</h3>
+    <div class="kode">
+      <div class="kode-judul">atribut download</div>
+<pre><code>&lt;a href="../assets/unduhan-contoh.txt" download&gt;Unduh lembar latihan&lt;/a&gt;
+&lt;a href="laporan.pdf" download="laporan-2026.pdf"&gt;Unduh laporan&lt;/a&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo unduhan</p>
+      <p style="margin:0">
+        <a href="../assets/unduhan-contoh.txt" download>Unduh lembar latihan (.txt)</a>
+      </p>
+    </div>
+
+    <p>
+      Nilai <code>download</code> boleh berisi nama file baru, tetapi browser
+      tetap bisa mengabaikannya (misalnya untuk file lintas domain). File
+      seperti PDF dan gambar bisa dibuka langsung di tab, tergantung
+      pengaturan browser.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Teks link yang baik</h2>
+
+    <p>
+      Teks link harus bisa dipahami <strong>tanpa konteks kalimat di
+      sekitarnya</strong>, karena pembaca layar sering menampilkan daftar
+      semua link.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu baik">
+        <h3>Baik</h3>
+        <ul style="margin:.4rem 0 0">
+          <li><a href="#bagian-6">Panduan menyeduh kopi</a></li>
+          <li><a href="#bagian-6">Formulir pendaftaran kelas</a></li>
+          <li><a href="#bagian-6">Kebijakan pengembalian barang</a></li>
+        </ul>
+      </div>
+      <div class="kartu buruk">
+        <h3>Kurang</h3>
+        <ul style="margin:.4rem 0 0">
+          <li><a href="#bagian-6">Klik di sini</a></li>
+          <li><a href="#bagian-6">Baca selengkapnya</a></li>
+          <li><a href="#bagian-6">Link</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p>
+      Jika desain menuntut teks pendek seperti “Selengkapnya”, lengkapi dengan
+      <code>aria-label</code> yang menjelaskan tujuan:
+      <code>&lt;a href="..." aria-label="Baca panduan menyeduh kopi"&gt;
+      Selengkapnya&lt;/a&gt;</code>.
+    </p>
+
+    <aside class="tips">
+      <strong>Uji link</strong>
+      Klik setiap link, termasuk link lama. Periksa juga dengan
+      <kbd>Tab</kbd>: link harus bisa difokuskan dan punya indikator fokus
+      yang terlihat.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <table>
+      <caption>Masalah link dan solusinya</caption>
+      <thead>
+        <tr><th scope="col">Masalah</th><th scope="col">Penyebab</th><th scope="col">Solusi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Link tidak bisa diklik</td>
+          <td>Lupa <code>href</code> atau salah tulis <code>hrf</code></td>
+          <td>Periksa atribut; gunakan <code>href</code></td>
+        </tr>
+        <tr>
+          <td>Halaman tidak ditemukan</td>
+          <td>Path salah, beda huruf besar/kecil, atau salah jumlah <code>../</code></td>
+          <td>Cocokkan dengan struktur folder; cek Network</td>
+        </tr>
+        <tr>
+          <td>Halaman pindah padahal maksudnya tombol</td>
+          <td>Memakai <code>a href="#"</code> untuk aksi</td>
+          <td>Gunakan <code>button</code></td>
+        </tr>
+        <tr>
+          <td>Tab baru bisa mengubah halaman asal</td>
+          <td><code>target="_blank"</code> tanpa <code>rel="noopener"</code></td>
+          <td>Tambahkan <code>rel="noopener noreferrer"</code></td>
+        </tr>
+        <tr>
+          <td>Anchor tidak melompat</td>
+          <td><code>id</code> tidak ada atau salah</td>
+          <td>Pastikan <code>id</code> sama persis dengan setelah <code>#</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga link: ke materi 01, ke daftar materi, dan ke gambar
+        <code>assets/pemandangan.svg</code>. Ketiganya harus memakai path
+        relatif dari folder <code>01_dasar</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat daftar isi dengan tiga anchor ke tiga <code>id</code> berbeda di
+        halamanmu sendiri.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat link email dengan subjek “Pendaftaran Kelas HTML” dan link telepon
+        dengan nomor fiktif. Jelaskan apa yang terjadi saat diklik di ponsel
+        dan di komputer.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat link eksternal ke <code>https://example.com</code> yang terbuka
+        di tab baru dan aman. Jelaskan fungsi <code>rel</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Sediakan file <code>catatan.txt</code> di folder latihanmu, lalu buat
+        link unduhan dengan nama file hasil unduhan
+        <code>catatan-html.txt</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman dengan navigasi ke lima bagian. Tambahkan link “kembali
+        ke atas” di setiap akhir bagian. Semua link harus bisa difokuskan
+        dengan <kbd>Tab</kbd> dan tidak ada yang 404.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="04_format_teks.html">&larr; Materi 04: Format Teks</a>
+    <a href="06_gambar.html">Materi 06: Gambar &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 05 · Link &amp; Navigasi · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 16 - ASYNC, PROMISE, DAN FETCH
+  =============================================================================
+
+  PRASYARAT : materi 15 (error handling) dan materi 14 (form & validasi)
+  ESTIMASI  : 45 menit
+  FILE      : 02_dom/16_async_fetch.html
+
+  PETA BAGIAN:
+    1. Kenapa operasi asynchronous diperlukan
+    2. Callback: cara pertama, dan masalahnya
+    3. Promise: objek untuk nilai yang belum siap
+    4. async dan await
+    5. fetch dan cara membaca respons
+    6. Tiga state di antarmuka: memuat, berhasil, gagal
+    7. Pola yang rapi: satu sumber data, fallback, dan coba lagi
+    +  Latihan
+
+  CATATAN:
+    Async bukan berarti "lebih cepat". Async berarti "tidak memblokir".
+    Fungsi yang menunggu respons server melepas kendali ke browser supaya
+    halaman tetap bisa digerakkan, lalu dilanjutkan lagi saat jawabannya
+    tiba.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 16 — Async, Promise &amp; Fetch</title>
+  <meta name="description" content="Materi JS 16: promises, async/await, fetch, serta cara menampilkan state memuat, berhasil, dan gagal di antarmuka.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 16 --- */
+    .demo-16-keluaran {
+      margin: .9rem 0 0;
+      padding: .85rem 1rem;
+      min-height: 5.5rem;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: .84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .demo-16-status {
+      display: inline-block;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+    .demo-16-status.memuat { background: #fef3c7; color: #92400e; }
+    .demo-16-status.sukses { background: #dcfce7; color: #166534; }
+    .demo-16-status.gagal { background: #fee2e2; color: #991b1b; }
+    .demo-16-daftar { margin: .8rem 0 0; padding: 0; list-style: none; }
+    .demo-16-daftar li {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: .6rem .8rem;
+      margin: .45rem 0;
+      background: #fff;
+    }
+    .demo-16-daftar h4 { margin: 0 0 .15rem; font-size: .96rem; }
+    .demo-16-daftar p { margin: 0; font-size: .85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 16</p>
+    <h1>Async, Promise, dan Fetch</h1>
+    <p class="ringkas">
+      Mengambil data dari server butuh waktu, dan selama menunggu, halaman
+      tidak boleh beku. Di materi ini kamu belajar Promise, pasangan
+      <code>async</code> dan <code>await</code>, cara memanggil
+      <code>fetch</code>, lalu merapikan semuanya dengan state memuat,
+      berhasil, dan gagal yang terlihat jelas di layar.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: error handling</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kenapa operasi asynchronous diperlukan</a></li>
+      <li><a href="#bagian-2">Callback: cara pertama, dan masalahnya</a></li>
+      <li><a href="#bagian-3">Promise: objek untuk nilai yang belum siap</a></li>
+      <li><a href="#bagian-4">async dan await</a></li>
+      <li><a href="#bagian-5">fetch dan cara membaca respons</a></li>
+      <li><a href="#bagian-6">Tiga state di antarmuka</a></li>
+      <li><a href="#bagian-7">Pola yang rapi: fallback dan coba lagi</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan perbedaan antara kode yang memblokir dan yang asynchronous.</li>
+      <li>Menulis Promise dengan <code>resolve</code> dan <code>reject</code>, lalu memakainya dengan <code>then</code>, <code>catch</code>, dan <code>finally</code>.</li>
+      <li>Mengubah fungsi yang memakai callback menjadi fungsi <code>async</code> dengan <code>await</code>.</li>
+      <li>Memanggil <code>fetch</code>, memeriksa <code>response.ok</code>, dan mengubah respons JSON menjadi objek.</li>
+      <li>Menampilkan tiga state di antarmuka: memuat, berhasil, dan gagal.</li>
+      <li>Menyediakan jalur cadangan saat permintaan gagal, serta tombol coba lagi.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kenapa operasi asynchronous diperlukan</h2>
+
+    <p>
+      Perbandingan biasa selesai seketika. Menambahkan dua angka tidak
+      membutuhkan waktu, dan seluruh baris kode berikutnya menunggu sampai
+      hasilnya ada. Jenis pekerjaan ini disebut <strong>synchronous</strong>,
+      dan JavaShell mengeksekusinya berurutan dari atas ke bawah.
+    </p>
+
+    <p>
+      Ada pekerjaan lain yang <strong>tidak bisa diselesaikan seketika</strong>:
+      mengambil data dari server, membaca berkas besar, menunggu gambar
+      dimuat, atau Crisp HR membuka kamera. Untuk pekerjaan seperti itu,
+      JavaScript tidak boleh berhenti menunggu. Kalau menunggu, halaman
+      membeku dan tombol tidak bisa diklik. Solusinya adalah
+      <strong>asynchronous</strong>: kerjakan bagian yang bisa dikerjakan
+      sekarang, sisihkan pekerjaan yang butuh waktu, lalu lanjutkan saat
+      hasilnya tiba.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">sinkron: baris berikutnya menunggu</div>
+      <pre><code>console.log("1. mulai");
+
+const hasil = hitungLama();   // butuh 3 detik
+console.log("2. selesai hitung");
+
+console.log("3. baris ini ikut menunggu 3 detik");</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">asynchronous: pekerjaan berat disisihkan</div>
+      <pre><code>console.log("1. mulai");
+
+hitungLama(function (hasil) {
+  // baru jalan setelah 3 detik
+  console.log("2. selesai hitung -> " + hasil);
+});
+
+console.log("3. baris ini langsung tercetak, tanpa menunggu");</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Async bukan berarti lebih cepat</strong>
+     Kode asynchronous tidak mempercepat pekerjaan. Ia hanya membuat
+      halaman tetap responsif selagi pekerjaan itu berjalan. Perbedaan
+     -important-nya: kode sinkron memblokir satu thread browser, kode
+      asynchronous melepas thread itu dan kembali lagi saat data siap.
+    </aside>
+
+    <h3>Urutan bekhas yang sering mengejutkan</h3>
+
+    <p>
+      Karena pekerjaan asynchronous dijadwalkan untuk berjalan
+      <em>nanti</em>, baris yang ditulis sebelum pemanggilan asynchronous
+      selalu tercetak lebih dulu. Urutan cetaknya ditentukan oleh kapan
+      pekerjaan itu dijadwalkan, bukan oleh letaknya di dalam kode.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Demo — urutan cetakan sinkron dan asynchronous</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol. Perhatikan baris "cetak ketiga" muncul sebelum
+        "cetak kedua", meski kodenya ditulis setelahnya.
+      </p>
+      <button id="btn-urut">Jalankan urutan</button>
+      <pre class="demo-16-keluaran" id="keluaran-16-1">Tekan tombol "Jalankan urutan".</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Callback: cara pertama, dan masalahnya</h2>
+
+    <p>
+      <strong>Callback</strong> adalah fungsi yang kamu serahkan ke orang
+      lain untuk dipanggil nanti. Fungsi asynchronous paling sederhana
+      biasanya menerima callback: ia melakukan pekerjaannya, lalu memanggil
+      fungsi yang kamu berikan dengan hasilnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola callback</div>
+      <pre><code>function AmbilData(pelanggan) {
+  setTimeout(function () {
+    pelanggan({ nama: "Rina", skor: 92 });
+  }, 800);
+}
+
+AmbilData(function (data) {
+  console.log("Data diterima:", data.nama);
+});</code></pre>
+    </div>
+
+    <p>
+      Pola ini bekerja, tapi akan cepat menjadi rumit. Kalau kamu perlu
+      beberapa langkah berurutan, setiap langkah harus diletakkan di dalam
+      callback sebelumnya. Tiga langkah sudah cukup untuk membuat kode
+      bersarang. Pola ini disebut <strong>callback hell</strong>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">callback hell: bersarangcreasing</div>
+      <pre><code>ambilPengguna(function (pengguna) {
+  ambilPesanan(pengguna.id, function (pesanan) {
+    ambilPengiriman(pesanan.id, function (pengiriman) {
+      tampilkanRingkasan(pengguna, pesanan, pengiriman);
+    });
+  });
+});</code></pre>
+    </div>
+
+    <table>
+      <caption>Masalah klasik pada pola callback</caption>
+      <thead>
+        <tr>
+          <th scope="col">Masalah</th>
+          <th scope="col">Akibatnya</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Callback bersarang</td>
+          <td>Indentasi terus bertambah, sulit dilacak mata.</td>
+        </tr>
+        <tr>
+          <td>Penanganan errorberbedaan</td>
+          <td>Setiap fungsi punya parameter error sendiri, mudah lupa.</td>
+        </tr>
+        <tr>
+          <td>Urutan tidak bisa diatur</td>
+          <td>Menjalankan dua pekerjaan bersamaan membuat urutantidak pasti.</td>
+        </tr>
+        <tr>
+          <td>Tidak bisa dibatalkan</td>
+          <td>Tidak ada cara_stop pekerjaan yang sudah berjalan.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Tip</strong>
+      Jangan buang sepenuhnya ilmunya. Callback tetap dipakai di banyak API
+      lama, dan memahami bentuknya membuat kamu READING dokumentasi pustaka
+      mana pun jauh lebih mudah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Promise: objek untuk nilai yang belum siap</h2>
+
+    <p>
+      <strong>Promise</strong> adalah objek yang mewakili hasil suatu
+      pekerjaan asynchronous. Nilai akhirnya belum ada saat Promise dibuat,
+      tapi Promise menjamin bahwa hasilnya <em>akan</em> ada: berhasil
+      atau gagal, tidak menggantung selamanya.
+    </p>
+
+    <h3>Tiga keadaan sebuah Promise</h3>
+
+    <table>
+      <caption>Keadaan Promise dan cara berubahnya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Keadaan</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Cara berubah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>pending</code></td>
+          <td>Kerjaannya sedang berjalan.</td>
+          <td>Keadaan awal setiap Promise.</td>
+        </tr>
+        <tr>
+          <td><code>fulfilled</code></td>
+          <td>Kerjaannya selesai dan hasilnya tersedia.</td>
+          <td>Dipanggil oleh <code>resolve(nilai)</code>.</td>
+        </tr>
+        <tr>
+          <td><code>rejected</code></td>
+          <td>Kerjaannya gagal dan ada alasannya.</td>
+          <td>Dipanggil oleh <code>reject(alasan)</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Sebuah Promise hanya bisa berubah <strong>satu kali</strong>. Setelah
+      <code>resolve</code> atau <code>reject</code> dipanggil, panggilan
+      berikutnya diabaikan.-react Ini yang membuat Promise aman dipakai
+      di banyak tempat sekaligus.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membuat Promise sendiri</div>
+      <pre><code>function tunda(ms, nilai) {
+  return new Promise(function (resolve, reject) {
+    setTimeout(function () {
+      resolve(nilai);      // hasil akhirnya "berhasil"
+    }, ms);
+  });
+}</code></pre>
+    </div>
+
+    <h3>Menangani Promise</h3>
+
+    <div class="kode">
+      <div class="kode-judul">then, catch, finally</div>
+      <pre><code>promise
+  .then(function (hasil) {
+    // jalan kalau Promise fulfilled
+    console.log("hasil:", hasil);
+  })
+  .catch(function (error) {
+    // jalan kalau Promise rejected
+    console.error("gagal:", error.message);
+  })
+  .finally(function () {
+    // jalan selalu, setelah then/catch
+    console.log("selesai");
+  });</code></pre>
+    </div>
+
+    <ul>
+      <li><code>.then()</code> menerima nilai hasil, dan bisa mengembalikan
+        Promise lain sehinggarantai bisa berlanjut.</li>
+      <li><code>.catch()</code> menangkap penolakan, baik dari Promise itu
+        sendiri maupun dari Promise sebelumnya di rantai.</li>
+      <li><code>.finally()</code> dijalankan apa pun hasilnya. Cocok untuk
+        menyembunyikan spinner atau mengaktifkan kembali tombol.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Demo — Promise yang berhasil dan yang gagal</p>
+      <p style="margin-bottom:.5rem">
+        Dua tombol: satu membuat Promise <code>fulfilled</code>, satu
+        membuat <code>rejected</code>. Perhatikan blok
+        <code>finally</code> tetap jalan di kedua kasus.
+      </p>
+      <button id="btn-sukses">Janji berhasil</button>
+      <button id="btn-gagal">Janji gagal</button>
+      <pre class="demo-16-keluaran" id="keluaran-16-2">Tekan salah satu tombol.</pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Promise tidak bisa dibatalkan</strong>
+      Begitu Promise dibuat, ia akan selesai entah berhasil atau gagal.
+      Kalau kamu perlu membatalkan pekerjaan, gunakan
+      <code>AbortController</code> yang dibahas di materi-materi lanjutan.
+      Untuk sekarang, penting dipahami: kode setelah <code>await</code>
+      baru jalan setelah Promise selesai.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> async dan await</h2>
+
+    <p>
+      <code>async</code> dan <code>await</code> memberi syntactic sugar di
+      atas Promise._WRITE worrying about Callback
+      Alur program ditulis berurutan seperti kode biasa, tapi
+      <code>await</code> bekerja seperti jeda: kode setelahnya menunggu
+      sampai Promise selesai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">mengganti callback dengan await</div>
+      <pre><code>// bentuk callback
+ambilData(function (data) {
+  console.log(data.nama);
+});
+
+// bentuk async/await
+async function main() {
+  const data = await ambilData();
+  console.log(data.nama);
+}</code></pre>
+    </div>
+
+    <ul>
+      <li><code>async</code> menandai fungsi. Fungsi tersebut selalu
+        mengembalikan sebuah Promise, apa pun yang dikembalikan di
+        dalamnya.</li>
+      <li><code>await</code> hanya boleh dipakai di dalam fungsi
+        <code>async</code>. Nilainya menunda eksekusi baris berikutnya
+        sampai Promise selesai.</li>
+      <li>Kalau Promise ditolak, baris <code>await</code> melempar error,
+        dan error itu bisa ditangkap dengan <code>try/catch</code> biasa
+        seperti di materi 15.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">async/await dengan penanganan error</div>
+      <pre><code>async function muatData() {
+  try {
+    const hasil = await ambilData();
+    return hasil;
+  } catch (error) {
+    console.error("gagal memuat:", error.message);
+    return null;
+  }
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>await hanya menunda fungsi, bukan seluruh halaman</strong>
+      Saat sebuah fungsi <code>async</code> sedang menunggu, fungsi itu
+      berhenti sementara. Browser tetap menjalankan event lain: klik,
+      gerak mouse, pengguliran halaman. Kamu tidak perlu worries tentang
+      halaman yang membeku hanya karena satu <code>await</code>.
+    </aside>
+
+    <h3>Menjalankan beberapa pekerjaan sekaligus</h3>
+
+    <p>
+      Kalau dua pekerjaan tidak saling bergantung, jalankan keduanya
+      bersamaan lalu tunggu keduanya sekaligus. Tuple <code>Promise.all</code>
+      mengembalikan array berisi hasil masing-masing.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menjalankan dua permintaan bersamaan</div>
+      <pre><code>const [artikel, komentar] = await Promise.all([
+  fetch("/api/artikel.json").then(function (r) { return r.json(); }),
+  fetch("/api/komentar.json").then(function (r) { return r.json(); })
+]);</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo — async/await dengan jeda yang terlihat</p>
+      <p style="margin-bottom:.5rem">
+        Fungsi asynchronous yang menunggu dua jeda berbeda. Perhatikan
+        urutan baris "langkah" menunjukkan di mana eksekusi ditahan.
+      </p>
+      <button id="btn-await">Jalankan async/await</button>
+      <pre class="demo-16-keluaran" id="keluaran-16-3">Tekan tombol "Jalankan async/await".</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> fetch dan cara membaca respons</h2>
+
+    <p>
+      <code>fetch</code> adalah fungsi bawaan browser untuk melakukan
+      permintaan jaringan. Ia mengembalikan sebuah Promise. Resolve-nya
+      adalah objek <strong>Response</strong>, yaitu metadata hasil
+      permintaan: kode status, header, dan badan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk dasar fetch</div>
+      <pre><code>async function ambilJson(url) {
+  const respons = await fetch(url);
+
+  if (!respons.ok) {
+    throw new Error("Server menjawab " + respons.status);
+  }
+
+  const data = await respons.json();
+  return data;
+}</code></pre>
+    </div>
+
+    <h3>Kenapa harus memeriksa <code>respons.ok</code></h3>
+
+    <p>
+      Ini bagian yang paling sering terlewat. <code>fetch</code> <strong>tidak
+      melempar error</strong> ketika server menjawab dengan status 404 atau
+      500. Permintaan-nya sendiri memang berhasil, jadi Promise-nya
+      <code>fulfilled</code>. Yang gagal adalah permintaan itu sendiri,
+      misalnya tidak ada koneksi, dan itulah yang melempar error.
+    </p>
+
+    <table>
+      <caption>Status HTTP yang paling sering ditangani</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rentang</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Biasanya ditangani sebagai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>2xx</code></td>
+          <td>Berhasil</td>
+          <td>Data langsung dipakai</td>
+        </tr>
+        <tr>
+          <td><code>4xx</code></td>
+          <td>Kesalahan dari sisi pemohon</td>
+          <td>Pesan untuk pengguna, misal "data tidak ditemukan"</td>
+        </tr>
+        <tr>
+          <td><code>5xx</code></td>
+          <td>Kesalahan dari sisi server</td>
+          <td>Coba lagi atau pesan umum</td>
+        </tr>
+        <tr>
+          <td>Tidak ada respons</td>
+          <td>Jaringan mati atau alamat salah</td>
+          <td>Ditangkap <code>try/catch</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Jangan lupa cek status sebelum parse</strong>
+      Kalau server membalas dengan halaman galat dalam bentuk HTML dan kamu
+      langsung memanggil <code>respons.json()</code>, parse-nya akan gagal
+      dengan pesan yang membingungkan. Cek <code>respons.ok</code> dulu,
+      baru parse.
+    </aside>
+
+    <h3>Mengambil data lokal</h3>
+
+    <p>
+      Materi ini memakai berkas JSON lokal bernama
+      <code>data-artikel.json</code> di folder yang sama dengan halaman ini.
+      Berkas seperti ini bisa dibaca dengan <code>fetch</code> seperti
+      sumber data dari server.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">baca data-artikel.json</div>
+      <pre><code>const respons = await fetch("./data-artikel.json");
+const artikel = await respons.json();</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>fetch pada berkas lokal punya aturan sendiri</strong>
+      Browser modern memblokir <code>fetch</code> ke berkas lokal kalau
+      halaman dibuka langsung dengan klik dua kali (<code>file://</code>).
+      Supaya <code>fetch</code> berjalan, jalankan server statis dari folder
+      kurikulum ini, misalnya <code>npx serve .</code> atau
+      <code>python -m http.server 8000</code>, lalu buka
+      <code>http://localhost:8000/02_dom/16_async_fetch.html</code>.
+      Demo di halaman ini sudah menyiapkan jalur cadangan, jadi tetap bisa
+      dicoba tanpa server.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — fetch berkas JSON lokal dengan jalur cadangan</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol untuk memuat artikel. Bila <code>fetch</code> gagal
+        (misalnya halaman dibuka lewat <code>file://</code>), data cadangan
+        yang tertanam di halaman dipakai supaya demo tetap berjalan.
+      </p>
+      <button id="btn-fetch">Muat artikel</button>
+      <pre class="demo-16-keluaran" id="keluaran-16-4">Tekan tombol "Muat artikel".</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Tiga state di antarmuka</h2>
+
+    <p>
+      Saat data sedang diambil, antarmuka berada dalam keadaan yang berbeda
+      dari saat data sudah datang. Kalau ketiga keadaan itu tidak dibedakan,
+      pengguna melihat layar kosong atau spinner yang tidak pernah hilang,
+      lalu mengira aplikasinya rusak.
+    </p>
+
+    <table>
+      <caption>State dan perlakuan di antarmuka</caption>
+      <thead>
+        <tr>
+          <th scope="col">State</th>
+          <th scope="col">Kapan muncul</th>
+          <th scope="col">Yang ditampilkan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>memuat</strong></td>
+          <td>Permintaan sedang berjalan</td>
+          <td>Pesan singkat dan tombol nonaktif</td>
+        </tr>
+        <tr>
+          <td><strong>berhasil</strong></td>
+          <td>Data sudah diterima</td>
+          <td>Daftar atau isi datanya</td>
+        </tr>
+        <tr>
+          <td><strong>gagal</strong></td>
+          <td>Permintaan ditolak atau jaringan bermasalah</td>
+          <td>Pesan error dan tombol coba lagi</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">pola tiga state</div>
+      <pre><code>async function muat() {
+  setState("memuat");
+  try {
+    const data = await ambilJson("./data-artikel.json");
+    setState("berhasil", data);
+  } catch (error) {
+    setState("gagal", error);
+  }
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Tip</strong>
+      Buat satu fungsi <code>setState</code> yang hanya boleh mengubah
+      tampilan. Dengan begitu semua perpindahan state melewati satu pintu,
+      dan tampilan tidak mungkin berada di dua keadaan sekaligus.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — memuat, berhasil, dan gagal</p>
+      <p style="margin-bottom:.5rem">
+        Panel di bawah menampilkan label state beserta isinya. Tombol kedua
+        sengaja memakai alamat yang tidak ada untuk memunculkan state gagal.
+      </p>
+      <button id="btn-muat">Muat data</button>
+      <button id="btn-muat-gagal">Muat data (gagal)</button>
+      <p style="margin:.9rem 0 .3rem">
+        State saat ini: <span class="demo-16-status memuat" id="label-state">siap</span>
+      </p>
+      <ul class="demo-16-daftar" id="daftar-16">
+        <li><em>Belum ada data. Tekan tombol di atas.</em></li>
+      </ul>
+      <pre class="demo-16-keluaran" id="keluaran-16-5">Tekan salah satu tombol.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Pola yang rapi: fallback dan coba lagi</h2>
+
+    <p>
+      Aplikasi yang rapi memperlakukan kegagalan sebagai keadaan normal,
+      bukan kejutan. Tiga hal yang biasanya dilakukan:
+    </p>
+
+    <ol>
+      <li><strong>Satu sumber kebenaran.</strong> Ambil data dari satu
+        fungsi, laluViewer semua bagian antarmuka dari hasil fungsi itu.
+        Jangan ambil data langsung dari dua tempat berbeda.</li>
+      <li><strong>Jalur cadangan.</strong> Bila permintaan utama gagal,
+        pakai data bawaan supaya antarmuka tetap punya isi.</li>
+      <li><strong>Tombol coba lagi.</strong> Beri pengguna jalan keluar
+        yang jelas saat gagal, dan jangan biarkan tombolnya terkunci.</li>
+    </ol>
+
+    <div class="kode">
+      <div class="kode-judul">pola lengkap</div>
+      <pre><code>async function muatArtikel() {
+  setState("memuat");
+  try {
+    const data = await ambilJson("./data-artikel.json");
+    setState("berhasil", data);
+  } catch (error) {
+    console.error(error);
+    setState("gagal", ARTikelCadangan);
+  } finally {
+    tombol.disabled = false;
+  }
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pernah tinggalkan state memuat</strong>
+      Penyebab paling umum halaman yang "macet" adalah permintaan yang
+      ditolak tanpa <code>catch</code>, sehingga state memuat tidak pernah
+      berubah. Selalu tutup dengan <code>finally</code> yang mengembalikan
+      tombol ke keadaan normal.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — jalur cadangan dan tombol coba lagi</p>
+      <p style="margin-bottom:.5rem">
+        Tombol "Muat" memakai jalur utama. Kalau gagal, jalur cadangan
+        menyala otomatis, dan tombol "Coba lagi" muncul supaya pengguna
+        bisa mencoba sekali lagi.
+      </p>
+      <button id="btn-utama">Muat (jalur utama)</button>
+      <button id="btn-coba-lagi" disabled>Coba lagi</button>
+      <pre class="demo-16-keluaran" id="keluaran-16-6">Tekan tombol "Muat (jalur utama)".</pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis fungsi <code>tunda(ms, nilai)</code> yang mengembalikan
+        Promise. resolved setelah <code>ms</code> milidetik dengan nilai
+        yang diberikan, dan rejected dengan <code>Error</code> bila nilai
+        berupa <code>null</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah fungsi dari soal sebelumnya menjadi versi
+        <code>async</code>/<code>await</code>. Tampilkan hasilnya ke
+        halaman, dan tangkap error-nya dengan <code>try/catch</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat berkas JSON baru berisi lima produk sederhana, lalu baca
+        dengan <code>fetch</code> dan cetak nama produknya ke halaman.
+        Tampilkan juga kode status respons.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bangun antarmuka pemuat artikel dengan tiga state: memuat,
+        berhasil, dan gagal. State gagal harus menampilkan tombol coba
+        lagi yang memuat ulang data.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Gunakan <code>Promise.all</code> untuk mengambil dua berkas JSON
+        sekaligus, lalu tampilkan keduanya.Buat satu dari dua permintaan
+        gagal dan tunjukkan bagaimana penanganannya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun paginasi sederhana: setiap halaman mengambil 3 data dari
+        berkas JSON lokal, dengan tombol sebelumnya dan berikutnya. Tombol
+        dinonaktifkan di batas pertama dan batas terakhir, dan setiap
+        perpindahan halaman harus melewati state memuat.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="15_error_handling.html">&larr; Materi 15: Error Handling</a>
+    <a href="17_storage.html">Materi 17: Storage &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 16 · Async, Promise &amp; Fetch · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 16 - Async, Promise, dan Fetch
+   ------------------------------------------------------------------ */
+
+function tulis16(el, baris) {
+  el.textContent += baris + "\n";
+  console.log(baris);
+}
+
+function bersihkan16(el) {
+  el.textContent = "";
+}
+
+/* Data cadangan supaya demo tetap hidup saat fetch tidak bisa jalan. */
+const ARTIKEL_CADANGAN = [
+  {
+    id: 1,
+    judul: "Menyusun hari belajar yang masuk akal",
+    kategori: "Belajar",
+    ringkas: "Cara membagi waktu belajar agar tidak menumpuk di akhir pekan.",
+    tgl: "2026-01-12"
+  },
+  {
+    id: 2,
+    judul: "Catatan cepat tentang JavaScript modern",
+    kategori: "Teknologi",
+    ringkas: "Ringkasan singkat perubahan penting dalam beberapa tahun terakhir.",
+    tgl: "2026-02-03"
+  },
+  {
+    id: 3,
+    judul: "Menulis pesan error yang tidak bikin Judiciary",
+    kategori: "Pengalaman",
+    ringkas: "Pedoman singkat menampilkan kegagalan program kepada pengguna.",
+    tgl: "2026-02-21"
+  }
+];
+
+/* ------------------------------------------------------------------
+   BAGIAN 1 - urutan cetakan sinkron dan asynchronous
+   ------------------------------------------------------------------ */
+const out1 = document.getElementById("keluaran-16-1");
+document.getElementById("btn-urut").addEventListener("click", function () {
+  bersihkan16(out1);
+
+  tulis16(out1, "1. baris pertama (sinkron)");
+  tulis16(out1, "2. baris kedua (sinkron)");
+
+  setTimeout(function () {
+    tulis16(out1, "4. baris keempat (async, ditulis paling akhir)");
+  }, 300);
+
+  tulis16(out1, "3. baris ketiga (sinkron, ditulis sebelum async)");
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 3 - Promise fulfilled dan rejected
+   ------------------------------------------------------------------ */
+const out2 = document.getElementById("keluaran-16-2");
+
+function buatPromise(harusGagal) {
+  return new Promise(function (resolve, reject) {
+    setTimeout(function () {
+      if (harusGagal) {
+        reject(new Error("Permintaan ditolak server."));
+      } else {
+        resolve({ nama: "Rina", skor: 92 });
+      }
+    }, 700);
+  });
+}
+
+function jalankanPromise(harusGagal) {
+  bersihkan16(out2);
+  tulis16(out2, "Promise dibuat, keadaan sekarang: pending");
+
+  buatPromise(harusGagal)
+    .then(function (hasil) {
+      tulis16(out2, "then  -> keadaan fulfilled, nilai: " + JSON.stringify(hasil));
+    })
+    .catch(function (error) {
+      tulis16(out2, "catch -> keadaan rejected, alasan: " + error.message);
+    })
+    .finally(function () {
+      tulis16(out2, "finally -> blok ini jalan di kedua keadaan");
+    });
+}
+
+document.getElementById("btn-sukses").addEventListener("click", function () {
+  jalankanPromise(false);
+});
+document.getElementById("btn-gagal").addEventListener("click", function () {
+  jalankanPromise(true);
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 4 - async/await
+   ------------------------------------------------------------------ */
+const out3 = document.getElementById("keluaran-16-3");
+
+function jeda(ms, label) {
+  return new Promise(function (resolve) {
+    setTimeout(function () {
+      resolve(label);
+    }, ms);
+  });
+}
+
+async function alurAwait() {
+  bersihkan16(out3);
+  tulis16(out3, "mulai");
+
+  const a = await jeda(600, "tugas A");
+  tulis16(out3, "setelah await pertama: " + a);
+
+  const b = await jeda(300, "tugas B");
+  tulis16(out3, "setelah await kedua: " + b);
+
+  tulis16(out3, "selesai (total waktu sekitar 900 ms)");
+}
+
+document.getElementById("btn-await").addEventListener("click", function () {
+  alurAwait();
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 5 - fetch berkas JSON lokal dengan jalur cadangan
+   ------------------------------------------------------------------ */
+const out4 = document.getElementById("keluaran-16-4");
+
+async function ambilJson(url) {
+  const respons = await fetch(url);
+
+  if (!respons.ok) {
+    throw new Error("Server menjawab status " + respons.status);
+  }
+
+  return respons.json();
+}
+
+document.getElementById("btn-fetch").addEventListener("click", async function () {
+  bersihkan16(out4);
+  tulis16(out4, "status: memuat...");
+
+  try {
+    const data = await ambilJson("./data-artikel.json");
+    tulis16(out4, "status: berhasil");
+    tulis16(out4, "sumber: fetch ke ./data-artikel.json");
+    tulis16(out4, "jumlah artikel: " + data.length);
+    data.forEach(function (item) {
+      tulis16(out4, "  - #" + item.id + " " + item.judul + " (" + item.kategori + ")");
+    });
+  } catch (error) {
+    console.warn("fetch gagal, memakai jalur cadangan:", error);
+    tulis16(out4, "status: gagal (" + error.message + ")");
+    tulis16(out4, "sumber: jalur cadangan tertanam di halaman");
+    tulis16(out4, "jumlah artikel: " + ARTIKEL_CADANGAN.length);
+    ARTIKEL_CADANGAN.forEach(function (item) {
+      tulis16(out4, "  - #" + item.id + " " + item.judul + " (" + item.kategori + ")");
+    });
+    tulis16(out4, "catatan: jalankan server statis agar fetch ke berkas lokal berhasil.");
+  }
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 6 - tiga state: memuat, berhasil, gagal
+   ------------------------------------------------------------------ */
+const out5 = document.getElementById("keluaran-16-5");
+const labelState = document.getElementById("label-state");
+const daftar16 = document.getElementById("daftar-16");
+const btnMuat = document.getElementById("btn-muat");
+const btnMuatGagal = document.getElementById("btn-muat-gagal");
+
+function setState16(state, isi) {
+  labelState.className = "demo-16-status " + state;
+  labelState.textContent = state;
+
+  daftar16.innerHTML = "";
+
+  if (state === "memuat") {
+    const li = document.createElement("li");
+    const em = document.createElement("em");
+    em.textContent = "Memuat data, sebentar...";
+    li.appendChild(em);
+    daftar16.appendChild(li);
+    return;
+  }
+
+  if (state === "berhasil") {
+    isi.forEach(function (item) {
+      const li = document.createElement("li");
+      const h4 = document.createElement("h4");
+      const p = document.createElement("p");
+      h4.textContent = item.judul;
+      p.textContent = item.kategori + " · " + item.tgl + " — " + item.ringkas;
+      li.appendChild(h4);
+      li.appendChild(p);
+      daftar16.appendChild(li);
+    });
+    return;
+  }
+
+  const li = document.createElement("li");
+  const em = document.createElement("em");
+  em.textContent = "Gagal memuat data: " + isi;
+  li.appendChild(em);
+  daftar16.appendChild(li);
+}
+
+async function jalankanState(url, target) {
+  bersihkan16(target);
+  setState16("memuat");
+  btnMuat.disabled = true;
+  btnMuatGagal.disabled = true;
+
+  try {
+    const data = await ambilJson(url);
+    setState16("berhasil", data);
+    tulis16(target, "state: berhasil, " + data.length + " artikel diterima");
+  } catch (error) {
+    console.error(error);
+    setState16("gagal", error.message);
+    tulis16(target, "state: gagal -> " + error.message);
+  } finally {
+    btnMuat.disabled = false;
+    btnMuatGagal.disabled = false;
+  }
+}
+
+btnMuat.addEventListener("click", function () {
+  jalankanState("./data-artikel.json", out5);
+});
+
+btnMuatGagal.addEventListener("click", function () {
+  jalankanState("./data-artikel.json-tidak-ada.json", out5);
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 7 - jalur cadangan dan tombol coba lagi
+   ------------------------------------------------------------------ */
+const out6 = document.getElementById("keluaran-16-6");
+const btnUtama = document.getElementById("btn-utama");
+const btnCobaLagi = document.getElementById("btn-coba-lagi");
+
+let percobaan = 0;
+
+async function muatDenganCadangan() {
+  bersihkan16(out6);
+  percobaan += 1;
+  tulis16(out6, "percobaan ke-" + percobaan + ": mencoba jalur utama...");
+
+  try {
+    const data = await ambilJson("./data-artikel.json");
+    tulis16(out6, "hasil: jalur utama berhasil, " + data.length + " artikel");
+    btnCobaLagi.disabled = true;
+  } catch (error) {
+    console.warn("jalur utama gagal:", error);
+    tulis16(out6, "hasil: jalur utama gagal (" + error.message + ")");
+    tulis16(out6, "langkah berikutnya: memakai jalur cadangan");
+    ARTIKEL_CADANGAN.forEach(function (item) {
+      tulis16(out6, "  - #" + item.id + " " + item.judul);
+    });
+    btnCobaLagi.disabled = false;
+  }
+}
+
+btnUtama.addEventListener("click", function () {
+  muatDenganCadangan();
+});
+
+btnCobaLagi.addEventListener("click", function () {
+  muatDenganCadangan();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar HTML — Daftar Materi</title>
+  <meta name="description" content="Kurikulum belajar HTML dari nol sampai membuat website: 18 materi dan 3 proyek, dengan demo yang bisa langsung dibuka di browser.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    /* Gaya khusus halaman indeks. Ini contoh CSS internal (di dalam <style>). */
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .18), transparent 32%),
+        linear-gradient(135deg, #1e1b4b, #4f46e5 55%, #0e7490);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #e0e7ff; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #c7d2fe; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid var(--accent); }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, .12);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: var(--accent); font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar HTML dari Nol</h1>
+    <p>
+      Dari “apa itu tag?” sampai website tiga halaman. Setiap materi adalah
+      halaman utuh yang langsung bisa dibuka di browser, lengkap dengan demo
+      dan latihan.
+    </p>
+    <ul class="statistik">
+      <li><strong>18</strong> materi inti</li>
+      <li><strong>3</strong> proyek</li>
+      <li><strong>0</strong> instalasi wajib</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Buka materi 01</h3>
+      <p>Belum tahu cara kerja browser dan HTML? Mulai dari sini.</p>
+      <p><a class="tombol" href="01_dasar/01_cara_kerja_web.html">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Selesaikan latihan sebelum lanjut.</p>
+      <p><a href="#dasar">Lihat daftar 01-13</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Tiga proyek menggabungkan semua yang sudah dipelajari.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar HTML
+    </h2>
+    <p class="section-deskripsi">
+      13 materi: dari struktur dokumen sampai form. Wajib untuk semua orang.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_cara_kerja_web.html">
+        <span class="materi-nomor">01</span>
+        <span><strong>Cara Kerja Web &amp; HTML</strong><small>Client/server, URL, peran HTML/CSS/JS, DevTools</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_struktur_dokumen.html">
+        <span class="materi-nomor">02</span>
+        <span><strong>Struktur Dokumen HTML</strong><small>DOCTYPE, head, body, title, anatomi tag, komentar</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_heading_paragraf.html">
+        <span class="materi-nomor">03</span>
+        <span><strong>Heading &amp; Paragraf</strong><small>h1-h6, hierarki judul, p, br, hr</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_format_teks.html">
+        <span class="materi-nomor">04</span>
+        <span><strong>Format Teks</strong><small>strong, em, mark, code, blockquote, time</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_link.html">
+        <span class="materi-nomor">05</span>
+        <span><strong>Link &amp; Navigasi</strong><small>href, path relatif, anchor, mailto, download</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_gambar.html">
+        <span class="materi-nomor">06</span>
+        <span><strong>Gambar</strong><small>img, alt, figure, picture, srcset, format file</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_list.html">
+        <span class="materi-nomor">07</span>
+        <span><strong>List</strong><small>ul, ol, li, list bersarang, dl/dt/dd</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_tabel.html">
+        <span class="materi-nomor">08</span>
+        <span><strong>Tabel</strong><small>caption, thead, th/td, scope, colspan, rowspan</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_div_span.html">
+        <span class="materi-nomor">09</span>
+        <span><strong>div &amp; span</strong><small>Block vs inline, class, id, data-*, global attributes</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_karakter_entity.html">
+        <span class="materi-nomor">10</span>
+        <span><strong>Entity &amp; Karakter</strong><small>UTF-8, &amp;amp;, &amp;lt;, &amp;copy;, &amp;nbsp;, emoji</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/11_audio_video.html">
+        <span class="materi-nomor">11</span>
+        <span><strong>Audio &amp; Video</strong><small>controls, source, poster, track, autoplay</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/12_form_dasar.html">
+        <span class="materi-nomor">12</span>
+        <span><strong>Form Dasar</strong><small>form, input, label, button, GET vs POST</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/13_form_lanjutan.html">
+        <span class="materi-nomor">13</span>
+        <span><strong>Form Lanjutan</strong><small>select, textarea, radio, file, validasi HTML5</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="semantik" aria-labelledby="judul-semantik">
+    <h2 class="section-judul" id="judul-semantik">
+      <span class="nomor">02</span> Semantik, Metadata &amp; Aksesibilitas
+    </h2>
+    <p class="section-deskripsi">
+      Membuat halaman yang tidak hanya “jalan”, tetapi juga rapi, mudah ditemukan,
+      dan bisa dipakai semua orang.
+    </p>
+    <ol class="daftar-materi" start="14">
+      <li><a class="materi-link" href="02_semantik/14_semantik_layout.html">
+        <span class="materi-nomor">14</span>
+        <span><strong>Layout Semantik</strong><small>header, nav, main, section, article, aside, footer</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_semantik/15_metadata_seo.html">
+        <span class="materi-nomor">15</span>
+        <span><strong>Metadata &amp; SEO</strong><small>description, viewport, favicon, Open Graph, JSON-LD</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_semantik/16_aksesibilitas.html">
+        <span class="materi-nomor">16</span>
+        <span><strong>Aksesibilitas</strong><small>alt, label, keyboard, focus, ARIA, kontras</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_semantik/17_iframe_embed.html">
+        <span class="materi-nomor">17</span>
+        <span><strong>Iframe &amp; Embed</strong><small>iframe, srcdoc, sandbox, YouTube, Google Maps</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_semantik/18_best_practice.html">
+        <span class="materi-nomor">18</span>
+        <span><strong>Best Practice &amp; Validasi</strong><small>Penamaan file, struktur folder, tag usang, code review</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">03</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      Tiga proyek bertingkat. Kerjakan dulu, baru bandingkan dengan contoh.
+    </p>
+    <ol class="daftar-materi proyek" start="19">
+      <li><a class="materi-link" href="03_proyek/19_proyek_profil.html">
+        <span class="materi-nomor">19</span>
+        <span><strong>Proyek 1 — Halaman Profil</strong><small>Gabungan materi 01-14 dalam satu halaman portofolio</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/20_proyek_data_form.html">
+        <span class="materi-nomor">20</span>
+        <span><strong>Proyek 2 — Tabel Data + Form</strong><small>Tabel aksesibel, filter, validasi, ringkasan data</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/21_proyek_website/index.html">
+        <span class="materi-nomor">21</span>
+        <span><strong>Proyek 3 — Website 3 Halaman</strong><small>Navigasi antar file, path relatif, CSS bersama</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <div class="catatan-bawah">
+    <h2>Sebelum mulai</h2>
+    <ul>
+      <li>Baca <a href="README.md">README</a> untuk konvensi dan jalur belajar.</li>
+      <li>Gunakan browser modern (Chrome, Edge, Firefox) dan buka DevTools dengan <kbd>F12</kbd>.</li>
+      <li>Jangan menimpa file materi; simpan jawaban latihan di file baru.</li>
+      <li>CSS di halaman ini hanya “pelengkap”. Fokus HTML adalah struktur dan makna.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Kurikulum HTML · 18 materi + 3 proyek · Dibuat untuk latihan mandiri.
+  </div>
+</footer>
+
+</body>
+</html>

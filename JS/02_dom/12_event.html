@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 12 - EVENT
+  =============================================================================
+
+  PRASYARAT : materi 11 (mengenal DOM)
+  ESTIMASI  : 35 menit
+  FILE      : 02_dom/12_event.html
+
+  PETA BAGIAN:
+    1. Event: interaksi browser
+    2. Menambahkan listener dengan addEventListener
+    3. Objek event: type, target, currentTarget
+    4. Mencegah perilaku bawaan: preventDefault
+    5. Event delegation
+    6. Menghapus listener dan opsi tambahan
+    +  Latihan
+
+  CATATAN:
+    Event adalah satu-satunya cara browser memberi tahu "pengguna melakukan
+    sesuatu". Dua member yang paling sering tertukar: e.target (elemen yang
+    benar-benar diklik) dan e.currentTarget (elemen yang memasang listener).
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 12 — Event</title>
+  <meta name="description" content="Materi JS 12: event listener, objek event (type, target, currentTarget), preventDefault, event delegation, removeEventListener, dan opsi once/capture/passive.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 12</p>
+    <h1>Event: interaksi browser</h1>
+    <p class="ringkas">
+      Halaman yang statis hanya bisa dibaca. Event membuatnya bisa bereaksi:
+      tombol menghitung, form dicegat, daftar dinamis bisa dihapus. Di materi
+      ini kamu memasang listener, membaca objek event, mencegah perilaku
+      bawaan browser, dan memakai delegasi agar kode tetap ringkas.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: materi 11</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Event: interaksi browser</a></li>
+      <li><a href="#bagian-2">Menambahkan listener dengan addEventListener</a></li>
+      <li><a href="#bagian-3">Objek event: type, target, currentTarget</a></li>
+      <li><a href="#bagian-4">Mencegah perilaku bawaan: preventDefault</a></li>
+      <li><a href="#bagian-5">Event delegation</a></li>
+      <li><a href="#bagian-6">Menghapus listener dan opsi tambahan</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan apa yang dimaksud event dan menyebutkan beberapa event yang umum.</li>
+      <li>Memasang listener dengan <code>addEventListener</code> memakai tiga bentuk penulisan handler.</li>
+      <li>Membaca properti penting dari objek event, terutama <code>type</code>, <code>target</code>, dan <code>currentTarget</code>.</li>
+      <li>Membedakan <code>preventDefault()</code> dan <code>stopPropagation()</code>.</li>
+      <li>Menerapkan event delegation pada daftar item dinamis.</li>
+      <li>Melepas listener dengan <code>removeEventListener</code> dan memakai opsi <code>once</code>, <code>capture</code>, serta <code>passive</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Event: interaksi browser</h2>
+
+    <p>
+      <strong>Event</strong> adalah tanda bahwa "sesuatu terjadi" di browser:
+      pengguna mengklik, mengetik, menekan tombol keyboard, menggulir halaman,
+      atau mengirim form. Browser lalu memberi tahu JavaScript kamu melalui
+      sebuah fungsi yang kamu pasang lebih dulu. Fungsi itu disebut
+      <strong>event listener</strong>.
+    </p>
+
+    <p>
+      Setiap event punya <strong>nama</strong> (disebut <em>type</em>) dan
+      nama-nama listener yangDDR bereaksi terhadapnya. Inilah beberapa yang
+      paling sering dipakai:
+    </p>
+
+    <table>
+      <caption>Event yang paling sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Type</th>
+          <th scope="col">Dipicu ketika</th>
+          <th scope="col">Contoh pemakaian</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>click</code></td><td>Elemen diklik (mousedown lalu mouseup).</td><td>Tombol penghitung, hapus baris</td></tr>
+        <tr><td><code>submit</code></td><td>Form dikirim (klik tombol submit atau tekan Enter).</td><td>Validasi sebelum ke server</td></tr>
+        <tr><td><code>change</code></td><td>Nilai <code>input</code>/<code>select</code> berubah dan kehilangan focus.</td><td>Menyimpan pilihan filter</td></tr>
+        <tr><td><code>input</code></td><td>Nilai <code>input</code> berubah <em>setiap</em> ketikan.</td><td>Pencarian langsung, pratinjau</td></tr>
+        <tr><td><code>keydown</code></td><td>Tombol ditekan (masih termasuk tombol modifier).</td><td>Shortcut, deteksi Enter</td></tr>
+        <tr><td><code>keyup</code></td><td>Tombol dilepas.</td><td>Validasi saat selesai mengetik</td></tr>
+        <tr><td><code>focus</code> / <code>blur</code></td><td>Elemen mendapat atau kehilangan fokus.</td><td>Menyorot input yang aktif</td></tr>
+        <tr><td><code>scroll</code></td><td>Posisi gulir berubah.</td><td>Tombol "ke atas" saat halaman digulir</td></tr>
+        <tr><td><code>mouseover</code> / <code>mouseout</code></td><td>Kursor masuk atau keluar elemen.</td><td>Tooltip, efek hover</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Event bubbling</strong>
+      Sebagian event <em>menggelembung</em> (bubble): setelah ditangani oleh
+      elemen target, event terus naik ke elemen induk, lalu ke body, lalu ke
+      window. <code>click</code>, <code>keydown</code>, dan <code>submit</code>
+      termasuk bubbling. <code>focus</code> dan <code>blur</code> tidak.
+      Inilah alasan <strong>event delegation</strong> bisa bekerja.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — kamus event yang hidup</p>
+      <p style="margin-bottom:.5rem">
+        Area di bawah memasang listener untuk sembilan type event sekaligus.
+        Klik, ketik, ubah nilainya, atau fokuskan isi di dalamnya, lalu lihat
+        <code>e.type</code> yang dilaporkan.
+      </p>
+      <div id="area-event">
+        <input id="kolom-kamus" type="text" placeholder="Klik atau ketik di sini" aria-label="Kolom kamus event">
+        <button type="button" id="tombol-kamus">Klik saya</button>
+        <form id="form-kamus"><button type="submit">Kirim form</button></form>
+      </div>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Menambahkan listener dengan addEventListener</h2>
+
+    <p>
+      Cara resmi memasang listener adalah
+      <code>el.addEventListener(type, handler)</code>. Argumen pertama adalah
+      nama event, argumen kedua adalah fungsi yang dipanggil saat event itu
+      terjadi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola dasar</div>
+      <pre><code>const tombol = document.getElementById("tombol");
+
+tombol.addEventListener("click", function (e) {
+  console.log("tombol diklik");
+});</code></pre>
+    </div>
+
+    <p>Tiga bentuk penulisan handler yang sama saja hasilnya:</p>
+
+    <div class="kode">
+      <div class="kode-judul">tiga bentuk handler</div>
+      <pre><code>// 1. function declaration
+function.Handler1(e) {
+  console.log(e.type);
+}
+tombol.addEventListener("click", handler1);
+
+// 2. arrow function
+tombol.addEventListener("click", (e) =&gt; {
+  console.log(e.type);
+});
+
+// 3. function expression yang disimpan di variabel
+function handler3(e) {
+  console.log(e.type);
+}
+tombol.addEventListener("click", handler3);</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Pilih yang mana?</strong>
+      Arrow function paling ringkas dan tidak punya Issues <code>this</code>.
+      Function declaration (atau function expression yang disimpan di variabel)
+      berguna kalau handler yang sama juga ingin kamu <strong>hapus</strong>
+      nanti — lihat bagian 6.
+    </aside>
+
+    <div class="kode">
+      <div class="kode-judul">counter dengan let</div>
+      <pre><code>let hitungan = 0;
+
+tombol.addEventListener("click", () =&gt; {
+  hitungan = hitungan + 1;
+  out.textContent = "Klik ke-" + hitungan;
+});</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>var, let, const</strong>
+      <code>const</code> untuk nilai yang tidak boleh diganti lagi (seperti
+      reference ke elemen), <code>let</code> untuk nilai yang memang akan
+      berubah (seperti hitungan di atas), dan <code>var</code> adalah cara lama
+      dengan masalah scope. Dalam kurikulum ini pakai <code>const</code> dan
+      <code>let</code> saja.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — tiga tombol, tiga bentuk handler</p>
+      <p style="margin-bottom:.5rem">
+        Ketiga tombol memakai satu hitungan yang sama, masing-masing dengan
+        bentuk handler yang berbeda.
+      </p>
+      <button type="button" id="btn-func">Function declaration</button>
+      <button type="button" id="btn-arrow">Arrow function</button>
+      <button type="button" id="btn-expr">Function expression</button>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output2">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Objek event: type, target, currentTarget</h2>
+
+    <p>
+      Saat listener dipanggil, browser mengirim satu objek <strong>Event</strong>
+      ke dalamnya. Namanya biasanya ditulis <code>e</code> atau
+      <code>event</code>. Objek inilah yang memberi tahu kamu
+      <em>apa</em> yang terjadi dan <em>di mana</em>.
+    </p>
+
+    <table>
+      <caption>Properti objek event yang paling sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti</th>
+          <th scope="col">Isinya</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>e.type</code></td><td>Nama event, misalnya <code>"click"</code>.</td></tr>
+        <tr><td><code>e.target</code></td><td>Elemen yang benar-benar menerima event itu (tempat pengguna berinteraksi).</td></tr>
+        <tr><td><code>e.currentTarget</code></td><td>Elemen yang memasang listener yang sedang berjalan.</td></tr>
+        <tr><td><code>e.key</code></td><td>Nama tombol keyboard yang ditekan, misalnya <code>"a"</code>, <code>"Enter"</code>.</td></tr>
+        <tr><td><code>e.clientX</code> / <code>e.clientY</code></td><td>Posisi kursor relatif terhadap layar browser.</td></tr>
+        <tr><td><code>e.defaultPrevented</code></td><td><code>true</code> bila perilaku bawaan sudah dibatalkan.</td></tr>
+        <tr><td><code>e.preventDefault()</code></td><td>Membatalkan perilaku bawaan browser.</td></tr>
+        <tr><td><code>e.stopPropagation()</code></td><td>Menghentikan event naik ke elemen induk.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>target vs currentTarget</strong>
+      <code>e.target</code> = elemen yang diklik. <code>e.currentTarget</code> =
+      elemen yang listenernya. Keduanya sama kalau listener dipasang langsung
+      di elemen itu, dan <strong>berbeda</strong> kalau listener dipasang di
+      elemen induk. Salah baca di sini adalah sumber bug paling umum.
+    </aside>
+
+    <div class="kode">
+      <div class="kode-judul">membaca target dan currentTarget</div>
+      <pre><code>area.addEventListener("click", function (e) {
+  console.log("target       :", e.target);
+  console.log("currentTarget:", e.currentTarget);
+});</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo — bedakan target dan currentTarget</p>
+      <p style="margin-bottom:.5rem">
+        Listener dipasang pada <code>div</code> pembungkus (kolom
+        <em>currentTarget</em>), sementara klik diarahkan ke
+        <code>button</code> di dalamnya (kolom <em>target</em>). Klik
+        tombolnya, lalu ketik di kolom isian.
+      </p>
+      <div id="area-obj" style="border:1px dashed #c7cede;border-radius:8px;padding:.8rem">
+        <button type="button" id="tombol-obj">Klik tombol ini</button>
+        <input id="kolom-obj" type="text" placeholder="Atau ketik di sini" aria-label="Kolom uji event">
+      </div>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output3">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Mencegah perilaku bawaan: preventDefault</h2>
+
+    <p>
+      Beberapa event punya <strong>perilaku bawaan</strong> yang dilakukan
+      browser secara otomatis. Klik link membuka halaman baru, menekan tombol
+      submit mengirim form ke server, klik kanan memunculkan menu konteks.
+      Kadang perilaku itu tidak diinginkan, dan kita bisa membatalkannya dengan
+      <code>e.preventDefault()</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">mencegah link membuka halaman</div>
+      <pre><code>tautan.addEventListener("click", function (e) {
+  e.preventDefault();
+  out.textContent = "Navigasi dibatalkan.";
+});</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>preventDefault tidak menghentikan event</strong>
+      <code>preventDefault()</code> hanya membatalkan <em>apa yang akan
+      dilakukan browser</em>. Event tetap merambat ke elemen induk. Untuk
+      menghentikan perambatan, pakalah <code>stopPropagation()</code>.
+    </aside>
+
+    <table>
+      <caption>preventDefault vs stopPropagation</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col"><code>preventDefault()</code></th>
+          <th scope="col"><code>stopPropagation()</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Yang dihentikan</td><td>Perilaku bawaan browser.</td><td>Perjalanan event ke elemen induk.</td></tr>
+        <tr><td>Contoh</td><td>Link tidak terbuka, form tidak terkirim.</td><td>Link di dalam tombol tidak memicu handler tombolnya.</td></tr>
+        <tr><td>Event lain tetap jalan?</td><td>Ya, event tetap merambat.</td><td>Ya, perilaku bawaan tetap berjalan.</td></tr>
+        <tr><td>Cek hasilnya</td><td><code>e.defaultPrevented === true</code></td><td>Tidak ada properti pengenal.</td></tr>
+        <tr><td>Pakai saat</td><td>Menangani form, tautan, atau aksi bawaan lain.</td><td>Menghindari event ganda pada elemen bersarang.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Perbandingan yang aman</strong>
+      Selalu pakai <code>===</code>, bukan <code>==</code>.
+      <code>e.defaultPrevented === true</code> aman. <code>==</code> melakukan
+      konversi tipe diam-diam, sehingga <code>0 == "0"</code> bernilai
+      <code>true</code> padahal keduanya berbeda tipe.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo (a) — tautan yang dibatalkan</p>
+      <p style="margin-bottom:.5rem">
+        Klik tautannya. Alamatnya <strong>tidak</strong> akan terbuka; yang
+        muncul cuma laporan di bawah.
+      </p>
+      <p style="margin:0 0 .6rem">
+        <a href="https://example.com" id="tautan-demo">Klik saya untuk mencoba dibatalkan</a>
+      </p>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output4">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo (b) — form yang dicegat sebelum dikirim</p>
+      <p style="margin-bottom:.5rem">
+        Isi kolomnya lalu tekan Kirim. Alamat halaman tidak berubah karena
+        submit dibatalkan di listener.
+      </p>
+      <form id="form-demo">
+        <label for="kolom-nama" style="display:block;margin-bottom:.25rem">Nama</label>
+        <input id="kolom-nama" name="nama" type="text" placeholder="Tulis nama" aria-label="Nama">
+        <button type="submit">Kirim</button>
+      </form>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output5">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Event delegation</h2>
+
+    <p>
+      Bayangkan daftar 100 baris. Cara pertama: pasang satu listener di
+      setiap baris. Cara kedua: pasang <strong>satu listener di elemen
+      induk</strong> (misalnya <code>&lt;ul&gt;</code>) lalu periksa apakah
+      event itu eigentlich untuk salah satu anaknya. Cara kedua inilah
+      <strong>event delegation</strong>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">delegasi dengan closest</div>
+      <pre><code>daftar.addEventListener("click", function (e) {
+  const tombol = e.target.closest("button[data-aksi]");
+  if (!tombol) return;
+
+  if (tombol.dataset.aksi === "hapus") {
+    tombol.closest("li").remove();
+  }
+});</code></pre>
+    </div>
+
+    <p>
+      <code>e.target</code> adalah elemen yang diklik pengguna (misalnya
+      <code>&lt;span&gt;</code> di dalam tombol), bukan necessarily tombolnya.
+      <code>closest(selector)</code> mencari elemen terdekat yang cocok
+      dengan selector, sehingga aman dipakai untuk mencari "tombol yang
+      disentuh user, dari mana pun di dalam tombol itu".
+    </p>
+
+    <table>
+      <caption>Kapan sebaiknya delegasi</caption>
+      <thead>
+        <tr>
+          <th scope="col">Situasi</th>
+          <th scope="col">Pilihan lebih baik</th>
+          <th scope="col">Alasannya</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Item dibuat dinamis setelah halaman dimuat</td>
+          <td>Delegasi</td>
+          <td>Listener tetap bekerja pada item baru tanpa dipasang ulang.</td>
+        </tr>
+        <tr>
+          <td>Banyak item (ratusan baris tabel)</td>
+          <td>Delegasi</td>
+          <td>Satu listener saja, bukan hundreds listener.</td>
+        </tr>
+        <tr>
+          <td>Sedikit item, statis</td>
+          <td>Listener per item</td>
+          <td>Lebih mudah dilacak dan dihapus satu per satu.</td>
+        </tr>
+        <tr>
+          <td>Perilaku tiap item memang berbeda</td>
+          <td>Listener per item</td>
+          <td>Lebih jelas ditulis langsung pada elemennya.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Delegasi bukan selalu lebih baik</strong>
+      Delegasi owees satu listener untuk semua anak, tapi menambah satu langkah
+      pencarian <code>closest()</code>. Untuk halaman kecil, listener per item
+      justru lebih mudah dibaca.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo (c) — daftar dinamis dengan delegation</p>
+      <p style="margin-bottom:.5rem">
+        Tambahkan beberapa item, lalu klik <strong>Selesai</strong> atau
+        <strong>Hapus</strong>. Item yang baru ditambahkan juga langsung bisa
+        diklik, karena yang memasang listener tetap elemen induknya.
+      </p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem">
+        <input id="input-todo" type="text" placeholder="Tulis item baru" aria-label="Item baru">
+        <button type="button" id="btn-tambah">Tambah item</button>
+      </div>
+      <ul id="daftar-todo" style="margin:0 0 .7rem;padding-left:1.2rem"></ul>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output6">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menghapus listener dan opsi tambahan</h2>
+
+    <p>
+      Listener yang tidak dipakai lagi sebaiknya dilepas, terutama pada
+      halaman yang jadi beberapa kali (SPA). Untuk melepasnya, gunakan
+      <code>removeEventListener(type, handler)</code> dengan <strong>reference
+      fungsi yang sama persis</strong>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">removeEventListener</div>
+      <pre><code>function handler(e) {
+  console.log("dijalankan");
+}
+
+tombol.addEventListener("click", handler);
+tombol.removeEventListener("click", handler); // berhasil dihapus</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Arrow function anonim tidak bisa dihapus</strong>
+      Dua baris ini <strong>tidak</strong> menghapus listener, karena fungsi
+      yang dihapus bukan fungsi yang dipasang:
+    </aside>
+
+    <div class="kode">
+      <div class="kode-judul">yang salah vs yang benar</div>
+      <pre><code>// salah: dua arrow function berbeda
+tombol.addEventListener("click", () =&gt; {});
+tombol.removeEventListener("click", () =&gt; {});
+
+// benar: simpan reference-nya
+const handler = (e) =&gt; {};
+tombol.addEventListener("click", handler);
+tombol.removeEventListener("click", handler);</code></pre>
+    </div>
+
+    <p>Selain itu, <code>addEventListener</code> menerima argumen ketiga
+      berupa opsi:</p>
+
+    <table>
+      <caption>Opsi listener yang sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Opsi</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Contoh pakai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>{ once: true }</code></td>
+          <td>Listener dijalankan satu kali lalu otomatis dilepas.</td>
+          <td>Notifikasi sekali saja, tombol "coba lagi".</td>
+        </tr>
+        <tr>
+          <td><code>{ capture: true }</code></td>
+          <td>Listener dijalankan saat event <em>turun</em> ke elemen, bukan saat naik.</td>
+          <td>Mencatat klik sebelum elemen anak menanganinya.</td>
+        </tr>
+        <tr>
+          <td><code>{ passive: true }</code></td>
+          <td>Menyatakan listener tidak akan memanggil <code>preventDefault()</code>, sehingga browser tidak perlu menunggu.</td>
+          <td>Listener <code>scroll</code> dan <code>touchstart</code>, agar gulir tetap mulus.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Demo (d) — listener sekali jalan</p>
+      <p style="margin-bottom:.5rem">
+        Klik tombol berkali-kali. Pesan hanya muncul satu kali, karena
+        listener melepas dirinya sendiri setelah berjalan.
+      </p>
+      <button type="button" id="btn-sekali">Klik saya</button>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output7">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo (e) — memasang lalu melepas listener</p>
+      <p style="margin-bottom:.5rem">
+        Pasang listener ke tombol tengah, lalu coba klik tombol middle itu.
+        Setelah listener dilepas, klik tidak lagi bereaksi.
+      </p>
+      <button type="button" id="btn-pasang">Pasang listener</button>
+      <button type="button" id="btn-lepas">Lepas listener</button>
+      <button type="button" id="btn-target">Tombol yang dilayani</button>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output8">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo (f) — listener scroll yang passive</p>
+      <p style="margin-bottom:.5rem">
+        Gulir kotak di bawah. Hitungan naik cepat karena listener-nya
+        <code>passive</code>, sehingga browser tidakqgscatter menunggu
+        <code>preventDefault()</code>.
+      </p>
+      <div id="kotak-scroll" style="height:110px;overflow:auto;border:1px solid #c7cede;border-radius:8px;padding:.6rem;background:#fff">
+        <p style="margin:0 0 3rem">Gulir ke bawah.</p>
+        <p style="margin:0">Akhir isi kotak.</p>
+      </div>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output9">Output akan tampil di sini.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat halaman dengan satu tombol dan satu <code>&lt;pre id="output"&gt;</code>.
+        Tulis listener <code>click</code> yang menambah angka di output.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah listener pertama supaya memakai arrow function, lalu salin menjadi
+        listener kedua memakai function declaration. Jelaskan bedanya secara
+        singkat.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Pasang listener <code>keydown</code> pada sebuah input yang menampilkan
+        <code>e.key</code> ke halaman. Pastikan <code>e.key</code> untuk tombol
+        spasi tidak sama dengan <code>" "</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat halaman dengan tautan ke <code>https://example.com</code>.
+        Cegah perilaku bawaannya dan tampilkan <code>e.defaultPrevented</code>
+        ke output.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bangun daftar tugas dengan <strong>event delegation</strong>: satu
+        listener di <code>&lt;ul&gt;</code>, tombol hapus per item, dan form
+        tambah item baru. Pastikan item baru juga bisa dihapus.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tulis fungsi <code>pasangKounter(el)</code> yang memasang listener
+        pada elemen mana pun. Tambahkan tombol "matikan" yang memanggil
+        <code>removeEventListener</code> dengan reference fungsi yang sama.
+        Jelaskan apa yang terjadi jika arrow function anonim dipakai di
+        <code>removeEventListener</code>.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="11_mengenal_dom.html">&larr; Materi 11: Mengenal DOM</a>
+    <a href="13_manipulasi_dom.html">Materi 13: Manipulasi DOM &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 12 · Event · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ==================================================================
+   Materi 12 - Event
+   ================================================================== */
+
+/* Helper: menulis satu baris ke atas elemen output. */
+function tulis(el, baris) {
+  el.textContent = baris + "\n" + el.textContent;
+}
+
+/* ---------------------------------------------------------------
+   Bagian 1 - kamus event yang hidup
+   --------------------------------------------------------------- */
+const out1 = document.getElementById("output");
+const areaEvent = document.getElementById("area-event");
+const daftarEvent = [
+  "click", "dblclick", "keydown", "keyup",
+  "input", "change", "submit", "focus", "blur"
+];
+
+daftarEvent.forEach(function (nama) {
+  // capture = true supaya focus/blur (yang tidak bubble) tetap tertangkap.
+  areaEvent.addEventListener(nama, function (e) {
+    if (e.type === "submit") {
+      e.preventDefault();
+    }
+    tulis(out1, "type: " + e.type + " | target: <" + e.target.tagName.toLowerCase() + ">");
+  }, true);
+});
+
+/* ---------------------------------------------------------------
+   Bagian 2 - tiga tombol, tiga bentuk handler
+   --------------------------------------------------------------- */
+const out2 = document.getElementById("output2");
+let hitungan = 0;
+
+function handler1() {
+  hitungan += 1;
+  out2.textContent = "Function declaration. Total klik: " + hitungan;
+}
+
+const handler2 = () => {
+  hitungan += 1;
+  out2.textContent = "Arrow function. Total klik: " + hitungan;
+};
+
+function handler3() {
+  hitungan += 1;
+  out2.textContent = "Function expression. Total klik: " + hitungan;
+}
+
+document.getElementById("btn-func").addEventListener("click", handler1);
+document.getElementById("btn-arrow").addEventListener("click", handler2);
+document.getElementById("btn-expr").addEventListener("click", handler3);
+
+/* ---------------------------------------------------------------
+   Bagian 3 - target vs currentTarget
+   --------------------------------------------------------------- */
+const out3 = document.getElementById("output3");
+const areaObj = document.getElementById("area-obj");
+
+areaObj.addEventListener("click", function (e) {
+  out3.textContent = [
+    "e.type          = " + e.type,
+    "e.target        = <" + e.target.tagName.toLowerCase() + ">",
+    "e.currentTarget = <" + e.currentTarget.tagName.toLowerCase() + ">",
+    "e.clientX       = " + e.clientX,
+    "e.clientY       = " + e.clientY,
+    "e.defaultPrevented = " + e.defaultPrevented
+  ].join("\n");
+});
+
+areaObj.addEventListener("keydown", function (e) {
+  out3.textContent = [
+    "e.type          = " + e.type,
+    "e.key           = " + e.key,
+    "e.target        = <" + e.target.tagName.toLowerCase() + ">",
+    "e.currentTarget = <" + e.currentTarget.tagName.toLowerCase() + ">"
+  ].join("\n");
+});
+
+/* ---------------------------------------------------------------
+   Bagian 4 - preventDefault
+   --------------------------------------------------------------- */
+const out4 = document.getElementById("output4");
+
+document.getElementById("tautan-demo").addEventListener("click", function (e) {
+  e.preventDefault();
+  out4.textContent = [
+    "Navigasi dibatalkan.",
+    "e.defaultPrevented = " + e.defaultPrevented,
+    "Tautan tujuan      = " + e.currentTarget.href
+  ].join("\n");
+});
+
+const out5 = document.getElementById("output5");
+
+document.getElementById("form-demo").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const nama = e.target.querySelector("#kolom-nama").value.trim();
+  out5.textContent = [
+    "Submit dicegat, halaman tidak berpindah.",
+    "e.defaultPrevented = " + e.defaultPrevented,
+    "Nama yang dikirim   = " + (nama === "" ? "(kosong)" : nama)
+  ].join("\n");
+});
+
+/* ---------------------------------------------------------------
+   Bagian 5 - event delegation pada daftar dinamis
+   --------------------------------------------------------------- */
+const out6 = document.getElementById("output6");
+const daftarTodo = document.getElementById("daftar-todo");
+const inputTodo = document.getElementById("input-todo");
+const btnTambah = document.getElementById("btn-tambah");
+
+function buatTombol(aksi, label) {
+  const tombol = document.createElement("button");
+  tombol.type = "button";
+  tombol.dataset.aksi = aksi;
+  tombol.textContent = label;
+  return tombol;
+}
+
+function tambahItem() {
+  const teks = inputTodo.value.trim();
+  if (teks === "") {
+    tulis(out6, "Item baru ditolak: teksnya kosong.");
+    return;
+  }
+
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = teks + " ";
+  li.appendChild(span);
+  li.appendChild(buatTombol("selesai", "Selesai"));
+  li.appendChild(buatTombol("hapus", "Hapus"));
+  daftarTodo.appendChild(li);
+
+  inputTodo.value = "";
+  tulis(out6, "Item ditambahkan: " + teks);
+}
+
+btnTambah.addEventListener("click", tambahItem);
+
+inputTodo.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    tambahItem();
+  }
+});
+
+// Satu listener untuk semua item, termasuk item yang baru dibuat.
+daftarTodo.addEventListener("click", function (e) {
+  const tombol = e.target.closest("button[data-aksi]");
+  if (!tombol || !daftarTodo.contains(tombol)) {
+    return;
+  }
+
+  const li = tombol.closest("li");
+  if (tombol.dataset.aksi === "hapus") {
+    li.remove();
+    tulis(out6, "Delegasi: item dihapus.");
+  } else {
+    li.style.textDecoration = "line-through";
+    tombol.disabled = true;
+    tulis(out6, "Delegasi: item ditandai selesai.");
+  }
+});
+
+/* ---------------------------------------------------------------
+   Bagian 6 - once, removeEventListener, passive
+   --------------------------------------------------------------- */
+const out7 = document.getElementById("output7");
+let jumlahSekali = 0;
+
+document.getElementById("btn-sekali").addEventListener("click", function () {
+  jumlahSekali += 1;
+  out7.textContent = "Berjalan ke-" + jumlahSekali + " kali. Listener sudah dilepas otomatis.";
+}, { once: true });
+
+const out8 = document.getElementById("output8");
+const btnTarget = document.getElementById("btn-target");
+
+function handlerPasang(e) {
+  tulis(out8, "Handler masih aktif. e.type = " + e.type);
+}
+
+document.getElementById("btn-pasang").addEventListener("click", function () {
+  btnTarget.addEventListener("click", handlerPasang);
+  out8.textContent = "Listener sudah dipasang pada tombol yang dilayani.";
+});
+
+document.getElementById("btn-lepas").addEventListener("click", function () {
+  btnTarget.removeEventListener("click", handlerPasang);
+  out8.textContent = "Listener sudah dilepas. Klik tombol yang dilayani untuk mengecek.";
+});
+
+const out9 = document.getElementById("output9");
+const kotakScroll = document.getElementById("kotak-scroll");
+let jumlahScroll = 0;
+
+kotakScroll.addEventListener("scroll", function () {
+  jumlahScroll += 1;
+  out9.textContent = "Event scroll diproses: " + jumlahScroll + " kali.";
+}, { passive: true });
+</script>
+
+</body>
+</html>

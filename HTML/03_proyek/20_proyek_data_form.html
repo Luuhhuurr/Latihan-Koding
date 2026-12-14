@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  PROYEK 20 - KATALOG DATA + FORM
+  =============================================================================
+
+  GABUNGAN MATERI : 01-17
+  ESTIMASI        : 3-4 jam
+  FILE            : 03_proyek/20_proyek_data_form.html
+
+  BRIEF:
+    Buat halaman katalog produk yang berisi:
+      - header dengan navigasi
+      - ringkasan angka (statistik)
+      - form filter (pencarian, kategori, harga, ketersediaan)
+      - tabel data dengan caption, thead, scope, dan status
+      - ringkasan pesanan memakai dl, output, dan tabel
+      - form pemesanan dengan validasi lengkap
+      - footer
+
+  YANG DILATIH:
+    Tabel aksesibel, form GET, label, fieldset, validasi HTML5,
+    output/meter, semantic layout, dan CSS grid responsif.
+
+  CATATAN:
+    Filter dan form tidak punya server. Setelah submit, data hanya muncul
+    sebagai query string di URL. Itu memang perilaku method GET.
+    Cari komentar "TODO" untuk tugas pengembangan.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog Kopi Nusantara — Proyek Data &amp; Form</title>
+  <meta name="description" content="Proyek HTML: katalog produk dengan tabel aksesibel, form filter, ringkasan pesanan, dan form pemesanan bervalidasi.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    /* ---------------------------------------------------------------------
+       Gaya proyek. Bukan materi inti; fokus halaman ini ada pada struktur
+       HTML, tabel, dan form.
+       --------------------------------------------------------------------- */
+    :root {
+      --bg: #f4f6f8;
+      --paper: #ffffff;
+      --ink: #101828;
+      --muted: #5b6478;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-soft: #ccfbf1;
+      --accent: #f59e0b;
+      --line: #e2e6ec;
+      --line-strong: #cbd5e1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #a16207;
+      --warn-soft: #fef3c7;
+      --radius: 14px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 var(--font);
+    }
+    img { max-width: 100%; height: auto; }
+    a { color: var(--brand-dark); }
+    a:hover { color: var(--brand); }
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 2rem));
+      margin-inline: auto;
+    }
+
+    .lewati {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 60;
+      background: var(--ink);
+      color: #fff;
+      padding: .7rem 1rem;
+      font-weight: 700;
+    }
+    .lewati:focus { left: 0; }
+
+    /* Header ------------------------------------------------------------- */
+    .situs-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, .96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .header-dalam {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem 1rem;
+      padding: .75rem 0;
+    }
+    .merek {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .merek img { width: 32px; height: 32px; border-radius: 8px; }
+    .merek small {
+      display: block;
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .nav-utama ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .nav-utama a {
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-utama a:hover,
+    .nav-utama a[aria-current="page"] { color: var(--brand); }
+
+    /* Intro -------------------------------------------------------------- */
+    .intro {
+      padding: 2.6rem 0 1.6rem;
+    }
+    .eyebrow {
+      margin: 0 0 .3rem;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .intro h1 {
+      margin: 0 0 .6rem;
+      font-size: clamp(1.9rem, 4.4vw, 2.8rem);
+      letter-spacing: -.03em;
+      line-height: 1.08;
+    }
+    .intro p { margin: 0; max-width: 65ch; color: var(--muted); }
+
+    .statistik {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: .9rem;
+      margin: 1.6rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: .9rem 1rem;
+    }
+    .statistik strong {
+      display: block;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      color: var(--brand-dark);
+    }
+    .statistik span { font-size: .85rem; color: var(--muted); }
+
+    /* Panel umum --------------------------------------------------------- */
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.3rem 1.4rem;
+    }
+    section.bagian { padding: 1.4rem 0; scroll-margin-top: 4.6rem; }
+    .judul-bagian {
+      margin: 0 0 .25rem;
+      font-size: 1.45rem;
+      letter-spacing: -.02em;
+    }
+    .ket-bagian { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; }
+
+    /* Filter ------------------------------------------------------------- */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: .9rem 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: .28rem; }
+    .field label { font-weight: 700; font-size: .87rem; }
+    .field input:not([type="radio"]):not([type="checkbox"]),
+    .field select,
+    .field textarea {
+      font: inherit;
+      width: 100%;
+      padding: .52rem .65rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field textarea { resize: vertical; min-height: 6.5rem; }
+    .field input:not([type="radio"]):not([type="checkbox"]):focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--brand);
+      outline: 3px solid var(--brand-soft);
+      outline-offset: 1px;
+    }
+    .field small { font-size: .8rem; color: var(--muted); }
+
+    .filter-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .7rem;
+      margin-top: 1.1rem;
+    }
+    .tombol,
+    .tombol-garis {
+      font: inherit;
+      font-weight: 700;
+      padding: .55rem 1.15rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .tombol {
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: #fff;
+    }
+    .tombol:hover { background: var(--brand-dark); color: #fff; }
+    .tombol-garis {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+    }
+    .tombol-garis:hover { border-color: var(--brand); color: var(--brand-dark); }
+    .catatan-kecil { margin: .8rem 0 0; font-size: .85rem; color: var(--muted); }
+
+    /* Tabel -------------------------------------------------------------- */
+    .tabel-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .93rem;
+      min-width: 720px;
+    }
+    caption {
+      text-align: left;
+      padding: 0 0 .7rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    th, td {
+      padding: .65rem .7rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    thead th {
+      background: #f1f5f9;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      border-bottom: 2px solid var(--line-strong);
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tfoot td {
+      background: #f1f5f9;
+      font-weight: 700;
+      border-bottom: 0;
+    }
+    .produk-sel {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      min-width: 210px;
+    }
+    .produk-sel img {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f1f5f9;
+      flex: none;
+    }
+    .produk-sel strong { display: block; font-size: .93rem; }
+    .produk-sel small { color: var(--muted); font-size: .8rem; }
+    .harga { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: .1rem .5rem;
+      border-radius: 999px;
+      font-size: .76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-ada { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
+    .badge-sedikit { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .badge-habis { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .angka { font-variant-numeric: tabular-nums; }
+
+    /* Ringkasan ---------------------------------------------------------- */
+    .dua-kolom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+    .ringkas-dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .45rem 1rem;
+      margin: 0;
+      font-size: .93rem;
+    }
+    .ringkas-dl dt { color: var(--muted); }
+    .ringkas-dl dd { margin: 0; text-align: right; font-weight: 600; }
+    .ringkas-dl .total {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: .5rem;
+      padding-top: .7rem;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 1.05rem;
+    }
+    .ringkas-dl .total strong { color: var(--brand-dark); font-size: 1.2rem; }
+
+    /* Form pesanan ------------------------------------------------------- */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .form-grid .lebar { grid-column: 1 / -1; }
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .9rem 1rem 1.1rem;
+      margin: 0;
+    }
+    legend { font-weight: 800; font-size: .92rem; padding: 0 .35rem; }
+    .radio-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.4rem;
+      margin-top: .2rem;
+    }
+    .radio-baris label,
+    .cek label {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .92rem;
+    }
+    .radio-baris input,
+    .cek input {
+      width: auto;
+      flex: none;
+      accent-color: var(--brand);
+    }
+    .cek { display: flex; gap: .55rem; align-items: flex-start; font-size: .92rem; }
+    .cek input { margin-top: .32rem; }
+    .aksi-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .7rem;
+      margin-top: 1.1rem;
+    }
+
+    /* FAQ ---------------------------------------------------------------- */
+    details {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .7rem .9rem;
+      background: #fff;
+    }
+    details + details { margin-top: .6rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { margin: .5rem 0 0; color: var(--muted); font-size: .92rem; }
+
+    /* Footer ------------------------------------------------------------- */
+    .situs-footer {
+      margin-top: 2rem;
+      background: #0b1f1d;
+      color: #cbd5e1;
+      padding: 1.8rem 0;
+      font-size: .89rem;
+    }
+    .situs-footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .situs-footer a { color: #5eead4; }
+    .situs-footer p { margin: 0; }
+
+    /* Responsif ---------------------------------------------------------- */
+    @media (max-width: 780px) {
+      .dua-kolom { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .lebar { grid-column: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<a class="lewati" href="#katalog">Lewati ke katalog</a>
+
+<header class="situs-header">
+  <div class="wrap header-dalam">
+    <a class="merek" href="#atas">
+      <img src="../assets/produk-kopi.svg" alt="" width="32" height="32">
+      <span>Kopi Nusantara<small>Katalog latihan</small></span>
+    </a>
+    <nav class="nav-utama" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="#katalog" aria-current="page">Katalog</a></li>
+        <li><a href="#ringkasan">Ringkasan</a></li>
+        <li><a href="#pesan">Pesan</a></li>
+        <li><a href="#tanya">FAQ</a></li>
+        <li><a href="../index.html">Materi</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="katalog" tabindex="-1">
+
+  <!-- ===================== INTRO ===================== -->
+  <section class="intro wrap" id="atas" aria-labelledby="judul-utama">
+    <p class="eyebrow">Proyek 20 · Data &amp; Form</p>
+    <h1 id="judul-utama">Katalog produk yang mudah dibaca dan dipesan</h1>
+    <p>
+      Halaman ini menggabungkan tabel yang aksesibel, form filter, dan form
+      pemesanan bervalidasi. Semua berjalan lokal: tidak ada data yang dikirim
+      ke internet. Perhatikan struktur HTML-nya, bukan hanya tampilannya.
+    </p>
+
+    <ul class="statistik">
+      <li><strong>12</strong><span>produk contoh</span></li>
+      <li><strong>3</strong><span>kategori</span></li>
+      <li><strong>4,9/5</strong><span>rating pembeli (fiktif)</span></li>
+      <li><strong>1–2 hari</strong><span>estimasi kirim Bandung</span></li>
+    </ul>
+  </section>
+
+  <!-- ===================== FILTER ===================== -->
+  <section class="bagian wrap" id="filter" aria-labelledby="judul-filter">
+    <div class="panel">
+      <h2 class="judul-bagian" id="judul-filter">Saring katalog</h2>
+      <p class="ket-bagian">
+        Filter memakai <code>method="get"</code>. Setelah menekan
+        <strong>Terapkan</strong>, nilainya muncul di URL — belum ada server
+        yang menyaring tabel secara nyata.
+      </p>
+
+      <form action="#katalog" method="get">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="f-cari">Cari produk</label>
+            <input type="search" id="f-cari" name="q" placeholder="Kopi, buku, headphone...">
+          </div>
+
+          <div class="field">
+            <label for="f-kategori">Kategori</label>
+            <select id="f-kategori" name="kategori">
+              <option value="">Semua kategori</option>
+              <option value="kopi">Kopi</option>
+              <option value="buku">Buku</option>
+              <option value="audio">Audio</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-urut">Urutkan</label>
+            <select id="f-urut" name="urut">
+              <option value="nama">Nama A–Z</option>
+              <option value="termurah">Harga termurah</option>
+              <option value="termahal">Harga termahal</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-maks">Harga maksimal (ribu rupiah)</label>
+            <input type="number" id="f-maks" name="maks" min="10" max="1000" step="10" value="250">
+            <small>Contoh: 250 berarti Rp 250.000.</small>
+          </div>
+        </div>
+
+        <div class="filter-aksi">
+          <button class="tombol" type="submit">Terapkan</button>
+          <button class="tombol-garis" type="reset">Reset</button>
+          <span class="catatan-kecil" style="margin:0">12 produk, 6 ditampilkan sebagai contoh.</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== TABEL ===================== -->
+  <section class="bagian wrap" id="daftar" aria-labelledby="judul-daftar">
+    <div class="panel">
+      <h2 class="judul-bagian" id="judul-daftar">Daftar produk</h2>
+      <p class="ket-bagian">
+        Tabel memakai <code>caption</code>, <code>thead</code>, dan
+        <code>scope</code> agar pembaca layar tahu hubungan sel dengan
+        headernya.
+      </p>
+
+      <div class="tabel-wrap">
+        <table>
+          <caption>Katalog contoh — harga belum termasuk ongkos kirim</caption>
+          <thead>
+            <tr>
+              <th scope="col">Produk</th>
+              <th scope="col">Kategori</th>
+              <th scope="col">Berat</th>
+              <th scope="col">Harga</th>
+              <th scope="col">Stok</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <span class="produk-sel">
+                  <img src="../assets/produk-kopi.svg" alt="" width="46" height="46" loading="lazy">
+                  <span><strong>Arabika Gayo</strong><small>Biji sangrai 200 g</small></span>
+                </span>
+              </th>
+              <td>Kopi</td>
+              <td class="angka">200 g</td>
+              <td class="harga">Rp 95.000</td>
+              <td class="angka">24</td>
+              <td><span class="badge badge-ada">Tersedia</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="produk-sel">
+                  <img src="../assets/produk-kopi.svg" alt="" width="46" height="46" loading="lazy">
+                  <span><strong>Robusta Lampung</strong><small>Biji sangrai 200 g</small></span>
+                </span>
+              </th>
+              <td>Kopi</td>
+              <td class="angka">200 g</td>
+              <td class="harga">Rp 72.000</td>
+              <td class="angka">5</td>
+              <td><span class="badge badge-sedikit">Stok sedikit</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="produk-sel">
+                  <img src="../assets/produk-kopi.svg" alt="" width="46" height="46" loading="lazy">
+                  <span><strong>House Blend</strong><small>Bubuk halus 250 g</small></span>
+                </span>
+              </th>
+              <td>Kopi</td>
+              <td class="angka">250 g</td>
+              <td class="harga">Rp 88.000</td>
+              <td class="angka">0</td>
+              <td><span class="badge badge-habis">Habis</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="produk-sel">
+                  <img src="../assets/produk-buku.svg" alt="" width="46" height="46" loading="lazy">
+                  <span><strong>Manual Brew untuk Pemula</strong><small>Buku 148 halaman</small></span>
+                </span>
+              </th>
+              <td>Buku</td>
+              <td class="angka">320 g</td>
+              <td class="harga">Rp 120.000</td>
+              <td class="angka">11</td>
+              <td><span class="badge badge-ada">Tersedia</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="produk-sel">
+                  <img src="../assets/produk-headphone.svg" alt="" width="46" height="46" loading="lazy">
+                  <span><strong>Headphone Latihan</strong><small>Kabel, 3,5 mm</small></span>
+                </span>
+              </th>
+              <td>Audio</td>
+              <td class="angka">180 g</td>
+              <td class="harga">Rp 240.000</td>
+              <td class="angka">3</td>
+              <td><span class="badge badge-sedikit">Stok sedikit</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="produk-sel">
+                  <img src="../assets/pemandangan.svg" alt="" width="46" height="46" loading="lazy">
+                  <span><strong>Cetak Foto Pegunungan</strong><small>Poster A3</small></span>
+                </span>
+              </th>
+              <td>Cetak</td>
+              <td class="angka">150 g</td>
+              <td class="harga">Rp 65.000</td>
+              <td class="angka">18</td>
+              <td><span class="badge badge-ada">Tersedia</span></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">Rata-rata harga produk contoh</td>
+              <td class="harga">Rp 113.333</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <p class="catatan-kecil">
+        Angka dan stok fiktif. Gambar hanya ilustrasi SVG.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== RINGKASAN ===================== -->
+  <section class="bagian wrap" id="ringkasan" aria-labelledby="judul-ringkasan">
+    <h2 class="judul-bagian" id="judul-ringkasan">Ringkasan pesanan</h2>
+    <p class="ket-bagian">Contoh cara menyajikan total tanpa tabel layout.</p>
+
+    <div class="dua-kolom">
+      <div class="panel">
+        <h3 style="margin:0 0 .8rem;font-size:1.05rem">Pesanan #KN-2026-114</h3>
+        <dl class="ringkas-dl">
+          <dt>Arabika Gayo × 2</dt>
+          <dd>Rp 190.000</dd>
+          <dt>Manual Brew untuk Pemula × 1</dt>
+          <dd>Rp 120.000</dd>
+          <dt>Ongkos kirim</dt>
+          <dd>Rp 18.000</dd>
+          <div class="total">
+            <span>Total</span>
+            <strong><output name="total" for="p-produk p-jumlah">Rp 328.000</output></strong>
+          </div>
+        </dl>
+        <p class="catatan-kecil">
+          <code>output</code> berguna untuk hasil perhitungan. Nilainya di sini
+          statis karena belum ada JavaScript.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 .6rem;font-size:1.05rem">Target stok gudang</h3>
+        <p style="margin:0 0 .4rem;font-size:.9rem">
+          Kapasitas terpakai:
+          <meter value="72" min="0" max="100" low="40" high="85" optimum="60">72%</meter>
+          72%
+        </p>
+        <p style="margin:0 0 1rem;font-size:.9rem">
+          Progres restock:
+          <progress value="4" max="6">4 dari 6</progress>
+          4 dari 6 produk
+        </p>
+        <p style="margin:0;font-size:.9rem;color:var(--muted)">
+          <code>meter</code> menunjukkan nilai dalam rentang (kapasitas),
+          <code>progress</code> menunjukkan kemajuan tugas (restock).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FORM PESANAN ===================== -->
+  <section class="bagian wrap" id="pesan" aria-labelledby="judul-pesan">
+    <div class="panel">
+      <h2 class="judul-bagian" id="judul-pesan">Form pemesanan</h2>
+      <p class="ket-bagian">
+        Semua field bertanda wajib harus diisi. Tekan <strong>Kirim
+        pesanan</strong> untuk melihat validasi browser bekerja.
+      </p>
+
+      <form action="#pesan" method="get">
+        <div class="form-grid">
+          <div class="field">
+            <label for="p-nama">Nama penerima</label>
+            <input type="text" id="p-nama" name="nama" autocomplete="name"
+                   placeholder="Nama lengkap" required>
+          </div>
+
+          <div class="field">
+            <label for="p-email">Email</label>
+            <input type="email" id="p-email" name="email" autocomplete="email"
+                   placeholder="nama@contoh.id" required>
+          </div>
+
+          <div class="field">
+            <label for="p-telp">Nomor telepon</label>
+            <input type="tel" id="p-telp" name="telp" autocomplete="tel"
+                   inputmode="tel" pattern="[0-9+\-\s]{8,16}"
+                   title="8–16 karakter: angka, spasi, tanda hubung, atau +"
+                   placeholder="0812-3456-7890" required>
+          </div>
+
+          <div class="field">
+            <label for="p-kota">Kota tujuan</label>
+            <select id="p-kota" name="kota" required>
+              <option value="">-- Pilih kota --</option>
+              <option value="bandung">Bandung</option>
+              <option value="jakarta">Jakarta</option>
+              <option value="surabaya">Surabaya</option>
+              <option value="lain">Kota lain</option>
+            </select>
+          </div>
+
+          <div class="field lebar">
+            <label for="p-produk">Produk</label>
+            <select id="p-produk" name="produk" required
+                    aria-describedby="bantuan-produk">
+              <option value="">-- Pilih produk --</option>
+              <optgroup label="Kopi">
+                <option value="arabika">Arabika Gayo — Rp 95.000</option>
+                <option value="robusta">Robusta Lampung — Rp 72.000</option>
+              </optgroup>
+              <optgroup label="Buku">
+                <option value="buku">Manual Brew untuk Pemula — Rp 120.000</option>
+              </optgroup>
+              <optgroup label="Audio">
+                <option value="headphone">Headphone Latihan — Rp 240.000</option>
+              </optgroup>
+            </select>
+            <small id="bantuan-produk">Stok House Blend sedang kosong, jadi tidak dicantumkan.</small>
+          </div>
+
+          <div class="field">
+            <label for="p-jumlah">Jumlah</label>
+            <input type="number" id="p-jumlah" name="jumlah" min="1" max="20"
+                   step="1" value="1" required>
+          </div>
+
+          <div class="field">
+            <label for="p-tanggal">Tanggal kirim</label>
+            <input type="date" id="p-tanggal" name="tanggal" required>
+            <small>Pilih tanggal pengiriman yang diinginkan.</small>
+          </div>
+
+          <div class="field lebar">
+            <fieldset>
+              <legend>Metode pembayaran</legend>
+              <div class="radio-baris">
+                <label for="bayar-transfer">
+                  <input type="radio" id="bayar-transfer" name="bayar" value="transfer" checked>
+                  Transfer bank
+                </label>
+                <label for="bayar-ewallet">
+                  <input type="radio" id="bayar-ewallet" name="bayar" value="ewallet">
+                  E-wallet
+                </label>
+                <label for="bayar-cod">
+                  <input type="radio" id="bayar-cod" name="bayar" value="cod">
+                  Bayar di tempat
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="field lebar">
+            <label for="p-catatan">Catatan (opsional)</label>
+            <textarea id="p-catatan" name="catatan" rows="4" maxlength="300"
+                      placeholder="Contoh: giling kasar, kirim pagi hari."
+                      aria-describedby="bantuan-catatan"></textarea>
+            <small id="bantuan-catatan">Maksimal 300 karakter. Jangan tulis data sensitif.</small>
+          </div>
+
+          <div class="field lebar">
+            <div class="cek">
+              <input type="checkbox" id="p-setuju" name="setuju" value="ya" required>
+              <label for="p-setuju">
+                Saya sudah memeriksa pesanan dan menyetujui ketentuan contoh.
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="aksi-form">
+          <button class="tombol" type="submit">Kirim pesanan</button>
+          <button class="tombol-garis" type="reset">Bersihkan</button>
+        </div>
+      </form>
+
+      <p class="catatan-kecil">
+        Tidak ada data yang dikirim ke server. Setelah submit, parameter muncul
+        di URL. Di aplikasi nyata, form ini memakai <code>method="post"</code>
+        dan diproses backend.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="bagian wrap" id="tanya" aria-labelledby="judul-tanya">
+    <h2 class="judul-bagian" id="judul-tanya">Pertanyaan singkat</h2>
+    <p class="ket-bagian">Tiga hal yang sering ditanyakan saat mengerjakan proyek ini.</p>
+
+    <details>
+      <summary>Mengapa filter tidak benar-benar menyaring tabel?</summary>
+      <p>
+        Penyaringan membutuhkan JavaScript atau pemrosesan di server. Materi
+        ini fokus pada HTML: mengumpulkan nilai dengan benar lewat form.
+        Perhatikan bahwa setiap field punya <code>name</code>, sehingga
+        nilainya siap diproses nanti.
+      </p>
+    </details>
+
+    <details>
+      <summary>Apakah validasi HTML5 cukup?</summary>
+      <p>
+        Tidak. Validasi browser hanya membantu pengguna. Server tetap harus
+        memeriksa tipe, panjang, dan izin setiap data. Validasi di sisi klien
+        bisa dimatikan lewat DevTools.
+      </p>
+    </details>
+
+    <details>
+      <summary>Mengapa tabel memakai “min-width” dan dibungkus div?</summary>
+      <p>
+        Di layar sempit, tabel enam kolom tidak mungkin dipadatkan tanpa
+        merusak keterbacaan. Pembungkus dengan <code>overflow-x:auto</code>
+        membuat tabel bisa digeser tanpa memaksa seluruh halaman ikut
+        melebar.
+      </p>
+    </details>
+  </section>
+
+</main>
+
+<footer class="situs-footer">
+  <div class="wrap">
+    <p>&copy; 2026 Kopi Nusantara. Proyek latihan HTML.</p>
+    <p>
+      <a href="19_proyek_profil.html">&larr; Proyek 19</a> ·
+      <a href="21_proyek_website/index.html">Proyek 21 &rarr;</a> ·
+      <a href="../index.html">Daftar materi</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

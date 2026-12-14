@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 01 - CARA KERJA WEB & HTML
+  =============================================================================
+
+  PRASYARAT : tidak ada (titik awal kurikulum)
+  ESTIMASI  : 25 menit
+  FILE      : 01_dasar/01_cara_kerja_web.html
+
+  PETA BAGIAN:
+    1. HTML itu apa (dan bukan apa)
+    2. Cara kerja web: client, server, request, response
+    3. Anatomi URL
+    4. Tiga lapis web: HTML, CSS, JavaScript
+    5. File, folder, dan alamat relatif
+    6. Membuka materi & memakai DevTools
+    +  Latihan
+
+  CATATAN:
+    Komentar HTML diapit tanda "kurang-dari + tanda seru + dua strip" di awal
+    dan "dua strip + lebih-dari" di akhir, lalu TIDAK terlihat di halaman.
+    Letaknya sengaja SETELAH doctype. Komentar sebelum doctype bisa membuat
+    browser masuk "quirks mode" (mode tampilan lama yang tidak standar).
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 01 — Cara Kerja Web &amp; HTML</title>
+  <meta name="description" content="Materi HTML 01: apa itu HTML, cara kerja client-server, anatomi URL, peran HTML/CSS/JS, dan cara memakai DevTools.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 01</p>
+    <h1>Cara Kerja Web &amp; HTML</h1>
+    <p class="ringkas">
+      Sebelum menulis tag, pahami dulu apa yang sebenarnya terjadi saat kamu
+      mengetik alamat dan menekan Enter. Fondasi ini membuat semua materi
+      berikutnya masuk akal.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 25 menit</li>
+      <li>Prasyarat: tidak ada</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">HTML itu apa?</a></li>
+      <li><a href="#bagian-2">Cara kerja web</a></li>
+      <li><a href="#bagian-3">Anatomi URL</a></li>
+      <li><a href="#bagian-4">Tiga lapis web</a></li>
+      <li><a href="#bagian-5">File, folder, dan path</a></li>
+      <li><a href="#bagian-6">Membuka materi &amp; DevTools</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan HTML sebagai bahasa markup, bukan bahasa pemrograman.</li>
+      <li>Menggambarkan alur request–response antara browser dan server.</li>
+      <li>Membaca bagian-bagian sebuah URL.</li>
+      <li>Membedakan tugas HTML, CSS, dan JavaScript.</li>
+      <li>Membuka file materi dan memeriksa elemen dengan DevTools.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> HTML itu apa (dan bukan apa)</h2>
+
+    <p>
+      <strong>HTML</strong> adalah singkatan dari <em>HyperText Markup
+      Language</em>. Kata kuncinya <strong>markup</strong>: kita menandai isi
+      dengan tag agar browser tahu <em>isi itu apa</em> dan <em>bagian mana
+      yang penting</em>.
+    </p>
+
+    <p>
+      Contohnya, teks “Belajar HTML” bisa diberi makna berbeda:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh-markup.html</div>
+<pre><code>&lt;h1&gt;Belajar HTML&lt;/h1&gt;
+&lt;p&gt;Ini paragraf biasa.&lt;/p&gt;
+&lt;strong&gt;Ini teks penting.&lt;/strong&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil di browser</p>
+      <h3 style="margin-top:0">Belajar HTML</h3>
+      <p>Ini paragraf biasa. <strong>Ini teks penting.</strong></p>
+    </div>
+
+    <p>
+      Perhatikan: tampilan boleh terlihat sama, tetapi <strong>maknanya
+      berbeda</strong>. Tag memberi tahu browser, mesin pencari, dan pembaca
+      layar (screen reader) tentang peran setiap bagian.
+    </p>
+
+    <h3>Yang perlu diingat sejak awal</h3>
+    <ul>
+      <li>HTML <strong>bukan</strong> bahasa pemrograman: tidak ada
+        <code>if</code>, <code>for</code>, atau fungsi.</li>
+      <li>HTML adalah <strong>struktur + makna</strong>. Tampilan diatur CSS,
+        perilaku diatur JavaScript.</li>
+      <li>HTML saat ini adalah <em>living standard</em> yang terus diperbarui.
+        Istilah “HTML5” dipakai untuk generasi modernnya, bukan versi rilis
+        tahunan.</li>
+      <li>Browser sangat pemaaf: tag yang lupa ditutup tetap ditampilkan.
+        Itu bukan alasan untuk menulis sembarangan — HTML yang valid lebih
+        mudah dirawat dan lebih ramah aksesibilitas.</li>
+    </ul>
+
+    <aside class="catatan">
+      <strong>Analogi</strong>
+      HTML seperti kerangka bangunan: mana pintu, mana jendela, mana ruang
+      tamu. CSS adalah cat dan perabot. JavaScript adalah listrik dan saklar
+      yang membuat sesuatu bergerak.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Cara kerja web: client, server, request, response</h2>
+
+    <p>
+      Web bekerja dengan pola <strong>client–server</strong>. Browser adalah
+      <em>client</em>: ia meminta. Server adalah komputer yang menyimpan file
+      dan menjawab permintaan.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Alur sederhana</p>
+      <ol style="margin-bottom:0">
+        <li>Kamu mengetik <code>https://contoh.com/index.html</code> lalu Enter.</li>
+        <li>Browser mencari alamat IP server lewat DNS.</li>
+        <li>Browser mengirim <strong>HTTP request</strong>: “tolong kirim
+          <code>/index.html</code>”.</li>
+        <li>Server mengirim <strong>HTTP response</strong>: status
+          <code>200 OK</code> + isi file HTML.</li>
+        <li>Browser membaca HTML, mengunduh gambar/CSS yang dirujuk, lalu
+          merender halaman.</li>
+      </ol>
+    </div>
+
+    <p>
+      Status response yang sering ditemui:
+    </p>
+
+    <table>
+      <caption>Status HTTP yang umum</caption>
+      <thead>
+        <tr>
+          <th scope="col">Status</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Contoh penyebab</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>200</code></td><td>OK</td><td>Halaman ditemukan</td></tr>
+        <tr><td><code>301</code>/<code>302</code></td><td>Redirect</td><td>Alamat lama pindah ke alamat baru</td></tr>
+        <tr><td><code>404</code></td><td>Not Found</td><td>Salah ketik nama file atau path</td></tr>
+        <tr><td><code>500</code></td><td>Server Error</td><td>Kode di server gagal</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Saat membuka file langsung</h3>
+    <p>
+      Kalau kamu klik dua kali file HTML, browser membuka alamat
+      <code>file:///B:/.../materi.html</code>. Tidak ada server dan tidak ada
+      HTTP. Browser tetap bisa merender HTML, jadi materi ini aman dibuka
+      secara offline. Beberapa fitur (misalnya mengambil data dengan
+      JavaScript dari server) memerlukan server lokal.
+    </p>
+
+    <aside class="tips">
+      <strong>Istilah penting</strong>
+      <ul style="margin:.35rem 0 0">
+        <li><strong>DNS</strong>: menerjemahkan nama domain menjadi alamat IP.</li>
+        <li><strong>HTTP/HTTPS</strong>: aturan komunikasi browser–server.
+          Huruf “S” berarti terenkripsi.</li>
+        <li><strong>Render</strong>: proses browser mengubah HTML + CSS menjadi
+          tampilan di layar.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Anatomi URL</h2>
+
+    <p>
+      URL (<em>Uniform Resource Locator</em>) adalah alamat lengkap sebuah
+      sumber daya. Setiap bagiannya punya tugas.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh URL</div>
+      <pre><code>https://contoh.com:443/toko/produk.html?kategori=kopi&amp;urut=harga#ulasan
+└──┬──┘   └───┬───┘└┬┘└────────┬────────┘└──────────┬─────────┘└──┬──┘
+ protokol   domain  port       path             query string   fragment</code></pre>
+    </div>
+
+    <table>
+      <caption>Bagian URL dan fungsinya</caption>
+      <thead>
+        <tr><th scope="col">Bagian</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>https://</code></td><td>Protokol yang dipakai.</td></tr>
+        <tr><td><code>contoh.com</code></td><td>Nama domain (alamat server).</td></tr>
+        <tr><td><code>443</code></td><td>Port; biasanya tidak ditulis karena sudah default.</td></tr>
+        <tr><td><code>/toko/produk.html</code></td><td>Path file di server.</td></tr>
+        <tr><td><code>?kategori=kopi&amp;urut=harga</code></td><td>Query string: data tambahan, dipisah <code>&amp;</code>.</td></tr>
+        <tr><td><code>#ulasan</code></td><td>Fragment: menuju elemen dengan <code>id="ulasan"</code> di halaman.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Sering tertukar</strong>
+      Query string diawali <code>?</code> dan berisi <code>nama=nilai</code>;
+      fragment diawali <code>#</code> dan <strong>tidak dikirim</strong> ke
+      server — hanya dipakai browser untuk melompat ke bagian halaman.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Tiga lapis web: HTML, CSS, JavaScript</h2>
+
+    <p>
+      Halaman web modern memisahkan tiga tanggung jawab. Pemisahan ini membuat
+      kode lebih mudah dirawat dan dipakai ulang.
+    </p>
+
+    <div class="grid-3">
+      <div class="kartu">
+        <h3>HTML</h3>
+        <p><strong>Struktur &amp; makna.</strong> Judul, paragraf, gambar,
+          link, form.</p>
+      </div>
+      <div class="kartu">
+        <h3>CSS</h3>
+        <p><strong>Tampilan.</strong> Warna, ukuran, jarak, tata letak,
+          animasi.</p>
+      </div>
+      <div class="kartu">
+        <h3>JavaScript</h3>
+        <p><strong>Perilaku.</strong> Menanggapi klik, validasi, mengambil
+          data, mengubah halaman.</p>
+      </div>
+    </div>
+
+    <p>
+      Ketiganya digabungkan dalam satu halaman HTML:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur tiga lapis</div>
+<pre><code>&lt;head&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;     &lt;!-- CSS eksternal --&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;        &lt;!-- JS eksternal --&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Halo&lt;/h1&gt;                               &lt;!-- HTML --&gt;
+&lt;/body&gt;</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Fokus kurikulum ini</strong>
+      Kita belajar HTML sampai benar-benar paham. CSS hanya dipakai secukupnya
+      agar hasil proyek tidak polos; JavaScript belum dibahas. Menghafal CSS
+      sebelum struktur HTML rapi biasanya menghasilkan halaman yang sulit
+      dirawat.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> File, folder, dan alamat relatif</h2>
+
+    <p>
+      Website hanyalah kumpulan file di dalam folder. Struktur folder yang rapi
+      adalah keterampilan pertama yang membedakan proyek kecil dan proyek yang
+      berantakan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur folder kurikulum ini</div>
+<pre><code>HTML/
+├── index.html              &lt;- halaman pembuka
+├── README.md
+├── assets/                 &lt;- gambar, audio, video, CSS bersama
+│   ├── materi.css
+│   └── pemandangan.svg
+├── 01_dasar/
+│   ├── 01_cara_kerja_web.html
+│   └── 02_struktur_dokumen.html
+└── 03_proyek/
+    └── 21_proyek_website/
+        ├── index.html
+        └── style.css</code></pre>
+    </div>
+
+    <p>
+      Ada dua cara menulis alamat file:
+    </p>
+
+    <table>
+      <caption>Path relatif vs absolut</caption>
+      <thead>
+        <tr><th scope="col">Jenis</th><th scope="col">Contoh</th><th scope="col">Kapan dipakai</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Relatif</td>
+          <td><code>../assets/foto.svg</code></td>
+          <td>Dalam proyek sendiri. Ikut pindah folder.</td>
+        </tr>
+        <tr>
+          <td>Absolut</td>
+          <td><code>https://contoh.com/foto.svg</code></td>
+          <td>File dari domain lain.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li><code>.</code> berarti folder saat ini, <code>..</code> berarti satu
+        folder di atasnya.</li>
+      <li><code>index.html</code> adalah nama file yang otomatis dicari server
+        saat alamat hanya menunjuk folder.</li>
+      <li>Gunakan huruf kecil, tanpa spasi, dan tanda hubung untuk nama file:
+        <code>profil-saya.html</code>, bukan <code>Profil Saya FINAL.html</code>.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Demo path relatif yang berfungsi</p>
+      <p style="margin-bottom:.4rem">
+        Link berikut memakai path relatif dari folder <code>01_dasar/</code>:
+      </p>
+      <p style="margin:0">
+        <a href="02_struktur_dokumen.html">Lanjut ke materi 02 &rarr;</a>
+        &nbsp;|&nbsp;
+        <a href="../index.html">Kembali ke daftar materi</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Membuka materi &amp; memakai DevTools</h2>
+
+    <p>
+      Halamannya sudah terbuka, berarti kamu sudah berhasil. Sekarang biasakan
+      dua alat yang akan dipakai sepanjang kurikulum.
+    </p>
+
+    <h3>1. Lihat sumber halaman</h3>
+    <p>
+      Tekan <kbd>Ctrl</kbd> + <kbd>U</kbd> (Windows/Linux) untuk melihat HTML
+      asli file ini. Ini cara tercepat mencocokkan penjelasan dengan kode.
+    </p>
+
+    <h3>2. DevTools</h3>
+    <p>
+      Tekan <kbd>F12</kbd> atau <kbd>Ctrl</kbd> + <kbd>Shift</kbd> +
+      <kbd>I</kbd>. Tab yang paling sering dipakai:
+    </p>
+
+    <table>
+      <caption>Tab DevTools dan kegunaannya</caption>
+      <thead>
+        <tr><th scope="col">Tab</th><th scope="col">Kegunaan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Elements</strong></td><td>Melihat struktur HTML dan mengubahnya sementara.</td></tr>
+        <tr><td><strong>Console</strong></td><td>Melihat pesan error JavaScript dan mencoba perintah.</td></tr>
+        <tr><td><strong>Network</strong></td><td>Melihat file apa saja yang diminta, status, dan ukurannya.</td></tr>
+        <tr><td><strong>Application</strong></td><td>Melihat penyimpanan browser, cookie, manifest.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Coba sekarang (aman, hanya di browser)</p>
+      <ol style="margin-bottom:0">
+        <li>Buka <strong>Elements</strong>, arahkan kursor ke baris ini.</li>
+        <li>Klik dua kali teks ini, ganti menjadi “Saya sudah bisa DevTools”.</li>
+        <li>Tekan Enter. Halaman berubah, tetapi file di disk <strong>tidak</strong> berubah.</li>
+        <li>Refresh halaman (<kbd>F5</kbd>) — teks kembali seperti semula.</li>
+      </ol>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan tertipu</strong>
+      Perubahan di DevTools bersifat sementara. Kalau ingin permanen, edit
+      file HTML-nya lalu simpan. Ini juga alasan DevTools aman untuk
+      eksperimen.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buka <kbd>Ctrl</kbd> + <kbd>U</kbd>. Temukan komentar banner di bagian
+        atas file. Jelaskan dengan kata sendiri mengapa komentar tidak tampil
+        di halaman.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Di DevTools tab <strong>Elements</strong>, ganti judul halaman ini
+        menjadi namamu. Refresh dan amati hasilnya. Mengapa perubahan hilang?
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Sebutkan protokol, domain, path, dan fragment dari URL ini:
+        <br><code>https://sekolah.id/kelas/html/dasar.html#materi-2</code>
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat folder <code>latihan-01</code> berisi satu file
+        <code>index.html</code>. Isinya: judul, satu paragraf tentang dirimu,
+        dan satu link ke halaman materi ini memakai path relatif.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buka tab <strong>Network</strong>, refresh halaman. Cari file
+        <code>materi.css</code>. Berapa status HTTP-nya? Apa yang terjadi jika
+        namanya kamu ubah sementara menjadi <code>materi-salah.css</code>?
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Jelaskan ke teman (atau tulis 5 kalimat): perbedaan membuka
+        <code>file:///...</code> dan <code>http://localhost:8000/...</code>,
+        serta kapan server lokal dibutuhkan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="02_struktur_dokumen.html">Materi 02: Struktur Dokumen &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 01 · Cara Kerja Web &amp; HTML · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

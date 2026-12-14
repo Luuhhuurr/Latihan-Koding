@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar JavaScript dari Nol</title>
+  <meta name="description" content="Kurikulum belajar JavaScript dari nol sampai bisa manipulating DOM, memanggil API, dan membangun 4 aplikasi: 24 materi dengan demo yang langsung jalan di browser.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .18), transparent 32%),
+        linear-gradient(135deg, #1e1b4b, #4f46e5 55%, #0e7490);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #e0e7ff; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #c7d2fe; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid var(--accent); }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, .12);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: var(--accent); font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar JavaScript dari Nol</h1>
+    <p>
+      Dari “apa itu variabel?” sampai aplikasi to-do, kalkulator, kuis, dan
+      galeri. Setiap materi adalah halaman utuh dengan demo yang bisa langsung
+      diklik.
+    </p>
+    <ul class="statistik">
+      <li><strong>20</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>0</strong> instalasi wajib</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Buka materi 01</h3>
+      <p>Belum pernah menulis kode? Mulai dari sini.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_javascript.html">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Selesaikan latihan sebelum lanjut.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Empat aplikasi yang menggabungkan semua materi.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar JavaScript
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: sintaks, data, alur program, fungsi, array, objek, string.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_javascript.html">
+        <span class="materi-nomor">01</span>
+        <span><strong>Hello JavaScript</strong><small>Menjalankan JS, console, statement, komentar</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_variabel.html">
+        <span class="materi-nomor">02</span>
+        <span><strong>Variabel</strong><small><code>var</code>/<code>let</code>/<code>const</code>, scope, hoisting</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_tipe_data.html">
+        <span class="materi-nomor">03</span>
+        <span><strong>Tipe Data</strong><small>typeof, konversi, operator, <code>===</code> vs <code>==</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_percabangan.html">
+        <span class="materi-nomor">04</span>
+        <span><strong>Percabangan</strong><small><code>if/else</code>, <code>switch</code>, operator ternary</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_perulangan.html">
+        <span class="materi-nomor">05</span>
+        <span><strong>Perulangan</strong><small><code>for</code>, <code>while</code>, <code>for...of</code>, <code>for...in</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_fungsi.html">
+        <span class="materi-nomor">06</span>
+        <span><strong>Fungsi</strong><small>Parameter, return, default, arrow function</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_array.html">
+        <span class="materi-nomor">07</span>
+        <span><strong>Array</strong><small>Mutasi, <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>, <code>sort</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_objek.html">
+        <span class="materi-nomor">08</span>
+        <span><strong>Objek</strong><small>Property, method, destructuring, spread, optional chaining</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_string.html">
+        <span class="materi-nomor">09</span>
+        <span><strong>String</strong><small>Template literal, method, split/join, regex dasar</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_scope_closure.html">
+        <span class="materi-nomor">10</span>
+        <span><strong>Scope &amp; Closure</strong><small>Block scope, closure, IIFE, state privat</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="dom" aria-labelledby="judul-dom">
+    <h2 class="section-judul" id="judul-dom">
+      <span class="nomor">02</span> DOM &amp; Browser
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: mengubah halaman, menanggapi klik, memanggil API, OOP, dan
+      modul.
+    </p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_dom/11_mengenal_dom.html">
+        <span class="materi-nomor">11</span>
+        <span><strong>Mengenal DOM</strong><small>Node, document, querySelector, elemen vs node</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/12_event.html">
+        <span class="materi-nomor">12</span>
+        <span><strong>Event</strong><small>addEventListener, event object, event delegation</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/13_manipulasi_dom.html">
+        <span class="materi-nomor">13</span>
+        <span><strong>Manipulasi DOM</strong><small>createElement, append, remove, classList, dataset</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/14_form_validasi.html">
+        <span class="materi-nomor">14</span>
+        <span><strong>Form &amp; Validasi</strong><small>Membaca nilai, validasi, pesan error</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/15_error_handling.html">
+        <span class="materi-nomor">15</span>
+        <span><strong>Penanganan Error</strong><small>try/catch/finally, throw, pesan ramah</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/16_async_fetch.html">
+        <span class="materi-nomor">16</span>
+        <span><strong>Async &amp; Fetch</strong><small>Promise, async/await, fetch, status loading/error</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/17_storage.html">
+        <span class="materi-nomor">17</span>
+        <span><strong>Storage</strong><small>localStorage, sessionStorage, cookie, JSON</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/18_oop_class.html">
+        <span class="materi-nomor">18</span>
+        <span><strong>OOP dengan Class</strong><small>Class, constructor, method, static, inheritance</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/19_module.html">
+        <span class="materi-nomor">19</span>
+        <span><strong>ES Module</strong><small>import/export, modul terpisah, butuh server lokal</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_dom/20_prototype.html">
+        <span class="materi-nomor">20</span>
+        <span><strong>Prototype &amp; this</strong><small>Prototype chain, <code>this</code>, bind, kenapa class lebih aman</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">03</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      Empat aplikasi utuh. Kerjakan dulu, baru bandingkan dengan contoh.
+    </p>
+    <ol class="daftar-materi proyek" start="21">
+      <li><a class="materi-link" href="03_proyek/21_proyek_todo.html">
+        <span class="materi-nomor">21</span>
+        <span><strong>Proyek 1 — To-Do List</strong><small>Tambah, tandai selesai, hapus, filter, localStorage</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/22_proyek_kalkulator.html">
+        <span class="materi-nomor">22</span>
+        <span><strong>Proyek 2 — Kalkulator</strong><small>Keypad, operator, riwayat perhitungan</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/23_proyek_kuis.html">
+        <span class="materi-nomor">23</span>
+        <span><strong>Proyek 3 — Aplikasi Kuis</strong><small>Soal pilihan ganda, skor, progress, review</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_proyek/24_proyek_galeri.html">
+        <span class="materi-nomor">24</span>
+        <span><strong>Proyek 4 — Galeri Foto</strong><small>Grid kartu, filter, pencarian, lightbox</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <div class="catatan-bawah">
+    <h2>Sebelum mulai</h2>
+    <ul>
+      <li>Baca <a href="README.md">README</a> untuk konvensi dan jalur belajar.</li>
+      <li>Buka DevTools dengan <kbd>F12</kbd>; tab <strong>Console</strong> tempat kamu melihat output JavaScript.</li>
+      <li>Jangan menimpa file materi; simpan jawaban latihan di file baru.</li>
+      <li>Materi 19 (ES Module) harus dijalankan lewat server lokal, bukan <code>file://</code>.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Kurikulum JavaScript · 20 materi + 4 proyek · Dibuat untuk latihan mandiri.
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 02 - VARIABEL, SCOPE & HOISTING
+  =============================================================================
+
+  PRASYARAT : materi 01 (hello JavaScript)
+  ESTIMASI  : 35 menit
+  FILE      : 01_dasar/02_variabel.html
+
+  PETA BAGIAN:
+    1. Membuat variabel: var, let, const
+    2. Kenapa var ditinggalkan; kapan let vs const
+    3. Scope: global, function, block
+    4. Hoisting dan Temporal Dead Zone
+    5. Menamai variabel
+    +  Latihan
+
+  CATATAN:
+    Persoalan terbesar pemula bukan "apa itu variabel", tapi "kenapa
+    var-nya selalu undefined padahal ada assignment di bawah?" Jawabannya ada di
+    bagian 4: hoisting.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 02 — Variabel, Scope &amp; Hoisting</title>
+  <meta name="description" content="Materi JS 02: membuat variabel dengan var, let, const; kapan memakai masing-masing; scope global, function, dan block; hoisting dan Temporal Dead Zone.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 02</p>
+    <h1>Variabel, Scope &amp; Hoisting</h1>
+    <p class="ringkas">
+      Variabel adalah kotak berlabel yang menyimpan nilai. fueled Dari
+      situ muncul pertanyaan penting: <code>var</code>, <code>let</code>,
+      atau <code>const</code>? Dan kenapa isi variabel bisa terbaca sebelum
+      kamu menulisnya?
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: materi 01</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">var, let, const</a></li>
+      <li><a href="#bagian-2">Kapan let vs const</a></li>
+      <li><a href="#bagian-3">Scope</a></li>
+      <li><a href="#bagian-4">Hoisting &amp; TDZ</a></li>
+      <li><a href="#bagian-5">Menamai variabel</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat variabel dengan <code>var</code>, <code>let</code>, dan
+        <code>const</code>.</li>
+      <li>Menjelaskan perbedaan perilaku ketiga kata kunci itu.</li>
+      <li>Memilih <code>let</code> atau <code>const</code> berdasarkan
+        apakah nilainya berubah.</li>
+      <li>Membedakan scope global, function, dan block.</li>
+      <li>Menjelaskan hoisting dan Temporal Dead Zone dengan contoh.</li>
+      <li>Menamai variabel mengikuti konvensi camelCase.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Membuat variabel: var, let, const</h2>
+
+    <p>
+      Variabel dibuat dengan <code>let</code> atau <code>const</code>,
+      diikuti tanda <code>=</code> dan nilai:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tiga cara membuat variabel</div>
+      <pre><code>var namaLama = "Sari";   // cara lama, hindari untuk kode baru
+let umur = 21;         // nilai bisa diganti
+const kota = "Bandung"; // nilai tidak boleh diganti</code></pre>
+    </div>
+
+    <p>
+      Perbedaan utamanya bukan di <em>sintaks</em>, tapi di dua hal:
+      <strong>apakah nilai boleh diganti</strong> dan
+      <strong>apakah variabel itu terlihat di luar blok tempat ia
+      dibuat</strong>.
+    </p>
+
+    <table>
+      <caption>Perbandingan var, let, dan const</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">var</th>
+          <th scope="col">let</th>
+          <th scope="col">const</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Blok</td>
+          <td>Fungsi</td>
+          <td>Blok</td>
+          <td>Blok</td>
+        </tr>
+        <tr>
+          <td>Deklarasi ulang</td>
+          <td>Boleh</td>
+          <td>Error</td>
+          <td>Error</td>
+        </tr>
+        <tr>
+          <td>Hoisting</td>
+          <td>Naik, nilai <code>undefined</code></td>
+          <td>Naik, tapi TDZ</td>
+          <td>Naik, tapi TDZ</td>
+        </tr>
+        <tr>
+          <td>Harus diisi</td>
+          <td>Tidak</td>
+          <td>Tidak</td>
+          <td>Ya (harus ada nilai)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      <code>const</code> berarti <em>nilai</em>-nya tidak berubah, bukan
+      <em>kotak</em>-nya tidak bisa diganti. Kalau kamu menyimpan objek
+      di <code>const</code>, objeknya masih bisa diubah isinya:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">const membekukan ikatan, bukan isi</div>
+      <pre><code>const profil = { nama: "Sari" };
+profil.nama = "Dewi";    // OK: isi objek berubah
+// profil = { nama: "Dewi" };  // Error: nilai const tidak boleh diganti</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Analogi</strong>
+      <code>const</code> seperti papan yang dipaku ke dinding: papannya
+      tidak bisa dilepas, tapi pesan di atasnya masih bisa ditulis ulang.
+      <code>let</code> seperti kertas tempel: bisa dilepas dan diganti
+      isinya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Kenapa var ditinggalkan; kapan let vs const</h2>
+
+    <p>
+      <code>var</code> punya dua masalah yang sering menimbulkan bug:
+    </p>
+
+    <ol>
+      <li><strong>Scope-nya terlalu lebar.</strong> Variabel <code>var</code>
+        yang dibuat di dalam <code>if</code> atau <code>for</code> tetap
+        terlihat setelah blok itu selesai. Akibatnya nama yang tidak sengaja
+        bertabrakan.</li>
+      <li><strong>Bisa dideklarasi ulang tanpa error.</strong>
+        <code>var x</code> dua kali di file yang sama tidak menghasilkan
+        error, sehingga bug penamaan sulit terdeteksi.</li>
+    </ol>
+
+    <p>
+      Aturan praktis yang dipakai di kurikulum ini:
+    </p>
+
+    <ul>
+      <li><strong>Default ke <code>const</code>.</strong> Kalau nilai
+        variabel memang tidak pernah berubah, pakai <code>const</code>.</li>
+      <li><strong><code>let</code> hanya kalau nilainya perlu diganti.</strong>
+        Contohnya: nilai sementara, loop counter, hasil akumulasi.</li>
+      <li><strong>Hindari <code>var</code> di kode baru.</strong> Var hanya
+        muncul di kode lama yang mungkin kamu temui.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">pola yang sering dipakai</div>
+      <pre><code>const daftarBelanja = [];          // akan diisi, tapi kotaknya tetap
+let total = 0;                     // nilai berubah terus
+const user = { nama: "Sari" };     // referensi objek tidak diganti</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai <code>var</code> hanya karena “lebih familiar”</strong>
+      Semua contoh di kurikulum ini memakai <code>let</code> dan
+      <code>const</code>. Kalau kamu memakai <code>var</code>, nyaris
+      selalu ada alasan kuat untuk pindah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Scope: global, function, block</h2>
+
+    <p>
+      <strong>Scope</strong> adalah wilayah di mana sebuah variabel hidup
+      dan bisa diakses. Ada tiga yang perlu dikenal:
+    </p>
+
+    <ul>
+      <li><strong>Global scope</strong>:variabel yang dibuat di luar fungsi
+        apa pun. Bisa diakses dari mana saja di file tersebut.</li>
+      <li><strong>Function scope</strong>: variabel di dalam fungsi. Hanya
+        hidup selama fungsi berjalan.</li>
+      <li><strong>Block scope</strong>: variabel di dalam blok
+        <code>{}</code> — seperti tubuh <code>if</code>, <code>for</code>,
+        atau <code>while</code>.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">tiga lapis scope</div>
+      <pre><code>const global = "di luar fungsi";
+
+function contoh() {
+  const diFungsi = "di dalam fungsi";
+
+  if (true) {
+    const diBlok = "di dalam blok";
+    console.log(diBlok);    // boleh
+  }
+
+  console.log(diBlok);      // Error: di luar blok
+  console.log(global);      // boleh
+}
+
+console.log(diFungsi);       // Error: di luar fungsi</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo —Closing</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol untuk melihat nilai mana yang bisa diakses dan mana
+        yang melempar error.
+      </p>
+      <button id="btn-scope">Jalankan cek scope</button>
+      <pre id="out-scope" style="background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow-x:auto;font-size:.85rem;margin-bottom:0">Output akan tampil di sini.</pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Blok <code>{}</code> selalu membuat scope baru</strong>
+     -examples: <code>{ let x = 1; }</code> yang berdiri sendiri juga
+      membuat scope. Ini yang membuat <code>let</code> di
+      <code>for (let i = 0; ...)</code> aman: setiap putaran <code>i</code>
+      punya salinannya sendiri.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Hoisting dan Temporal Dead Zone</h2>
+
+    <p>
+      <strong>Hoisting</strong> berarti JavaScript “meng-hoist” deklarasi ke
+      atas skrip sebelum kode dijalankan. Yang di-hoist adalah
+      <em>deklarasi</em>-nya, bukan nilainya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hoisting pada var</div>
+      <pre><code>console.log(nilai);   // undefined, bukan error
+var nilai = 10;
+console.log(nilai);   // 10</code></pre>
+    </div>
+
+    <p>
+      Yang terjadi: browser membuat <code>nilai</code> di awal skrip dengan
+      nilai <code>undefined</code>, lalu baris <code>var nilai = 10;</code>
+      hanya mengisinya. Kamu membaca “kotak yang sudah ada tapi belum
+      diisi”.
+    </p>
+
+    <p>
+      Untuk <code>let</code> dan <code>const</code> aturannya lebih ketat.
+      Mereka juga di-hoist, tapi ada <strong>Temporal Dead Zone (TDZ)</strong>:
+      sebelum baris deklarasinya dieksekusi, variabel itu <strong>tidak boleh
+      diakses sama sekali</strong> — accessingnya menghasilkan
+      <code>ReferenceError</code>, bukan <code>undefined</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hoisting pada let (dengan TDZ)</div>
+      <pre><code>// console.log(nilai);  // ReferenceError: Cannot access before initialization
+let nilai = 10;
+console.log(nilai);  // 10</code></pre>
+    </div>
+
+    <p>
+      Perbandingan yang penting:
+    </p>
+
+    <table>
+      <caption>var vs let pada saat dipanggil sebelum deklarasi</caption>
+      <thead>
+        <tr><th scope="col">Kode</th><th scope="col">Hasil</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>console.log(x); var x = 1;</code></td><td><code>undefined</code></td></tr>
+        <tr><td><code>console.log(x); let x = 1;</code></td><td><code>ReferenceError</code></td></tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Kenapa ini bagus</strong>
+      TDZ yang <em>melempar error</em> jauh lebih berguna daripada
+      <code>undefined</code> yang diam-diam. Program berhenti di tempat yang
+      salah, bukan melanjutkan dengan data garbage.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Menamai variabel</h2>
+
+    <p>
+      Nama variabel adalah bagian paling sering dibaca manusia dalam kode.
+      Pilih yang menjelaskan <em>isi</em>-nya, bukan yang hanya menjelaskan
+      tipenya.
+    </p>
+
+    <table>
+      <caption>Konvensi penamaan di JavaScript</caption>
+      <thead>
+        <tr><th scope="col">Jenis</th><th scope="col">Contoh</th><th scope="col">Aturan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>camelCase</td><td><code>namaLengkap</code></td><td>Variabel &amp; fungsi</td></tr>
+        <tr><td>UPPER_SNAKE</td><td><code>MAX_RETRY</code></td><td>Konstanta yang tetap</td></tr>
+        <tr><td>PascalCase</td><td><code>Produk</code></td><td>Constructor / class</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li>Awalan dengan huruf, <code>_</code>, atau <code>$</code>.</li>
+      <li>Tidak boleh mengandung spasi. <code>nama lengkap</code> salah;
+        <code>namaLengkap</code> benar.</li>
+      <li>Boleh mengandung angka, tapi tidak boleh diawali angka:
+        <code>item1</code> boleh, <code>1item</code> tidak.</li>
+      <li>Hindari satu huruf untuk nama panjang. <code>i</code> untuk index
+        loop itu wajar; <code>x</code> untuk “jumlah produk aktif” tidak.</li>
+    </ul>
+
+    <aside class="peringatan">
+      <strong>Istilah yang banned</strong>
+      Jangan nama variabel dengan <code>let</code>, <code>const</code>,
+      <code>if</code>, atau nama bawaan browser seperti <code>name</code>,
+      <code>length</code>, <code>location</code>. Browser punya variabel
+      global bernama itu; variabelmu akan menimpanya dan merusak halaman.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga variabel: <code>nama</code> dengan <code>const</code>,
+        <code>umur</code> dengan <code>let</code>, dan satu variabel
+        <code>const</code> berisi objek. Tampilkan ketiganya ke console.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Coba sengaja assigns nilai baru ke variabel <code>const</code>.
+        Catat pesan error yang muncul, lalu jelaskan dengan kalimat sendiri
+        apa artinya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Uji perbedaan scope: buat variabel di luar fungsi, di dalam fungsi,
+        dan di dalam blok <code>if</code>.-access mana yang error.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis program yang memanggil <code>console.log</code> pada variabel
+        <code>let</code> <em>sebelum</em> baris deklarasinya, lalu ulangi
+        dengan <code>var</code>. Tulis perbedaan hasilnya dalam dua kalimat.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Ubah program dari latihan 1 agar bisa menerima nama dari
+        <code>&lt;input&gt;</code> dan menampilkan
+        <code>Halo, {nama}!</code> memakai template literal.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat fungsi penghitung yang menyimpan total di <code>const</code>
+        <em>di luar</em> fungsi, lalu bisa dipanggil berkali-kali tanpa
+        variabel global yang bisa diubah dari luar. Jelaskan cara kerjamu.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="03_tipe_data.html">Materi 03: Tipe Data &amp; Operator &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 02 · Variabel, Scope &amp; Hoisting · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 02 - Variabel, Scope & Hoisting
+   ------------------------------------------------------------------ */
+
+const outScope = document.getElementById("out-scope");
+const btnScope = document.getElementById("btn-scope");
+
+function tulis(el, baris) {
+  el.textContent = el.textContent.includes("Output akan tampil")
+    ? baris
+    : el.textContent + "\n" + baris;
+}
+
+btnScope.addEventListener("click", function () {
+  const baris = [];
+  const global = "di luar fungsi";
+
+  function contoh() {
+    const diFungsi = "di dalam fungsi";
+
+    if (true) {
+      const diBlok = "di dalam blok";
+      baris.push("[OK] di dalam blok terbaca: " + diBlok);
+    }
+
+    baris.push("[OK] di luar blok? " + diBlok);
+    baris.push("[OK] di luar fungsi: " + global);
+  }
+
+  try {
+    contoh();
+  } catch (e) {
+    baris.push("[ERROR] " + e.message);
+  }
+
+  baris.push("[OK] di luar fungsi: " + global);
+  baris.push("[ERROR Intentional] diFungsi di luar fungsi -> ReferenceError");
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis(outScope, teks);
+});
+</script>
+
+</body>
+</html>

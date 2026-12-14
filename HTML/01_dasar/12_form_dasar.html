@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 12 - FORM DASAR
+  =============================================================================
+
+  PRASYARAT : Materi 11
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/12_form_dasar.html
+
+  PETA BAGIAN:
+    1. Form dan alur data
+    2. GET vs POST
+    3. input: tipe dasar
+    4. label: kenapa wajib
+    5. button dan fieldset
+    6. Atribut penting pada input
+    7. Kesalahan umum
+    +  Latihan
+
+  CATATAN DEMO:
+    Form di halaman ini memakai action="#bagian-5" method="get" agar tidak
+    mengirim data ke internet. Setelah submit, perhatikan query string di URL.
+    Jangan memasukkan data pribadi asli ke form demo.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 12 — Form Dasar</title>
+  <meta name="description" content="Materi HTML 12: form, action, method GET POST, input text email number, label, button, fieldset, dan atribut penting.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 12</p>
+    <h1>Form Dasar</h1>
+    <p class="ringkas">
+      Form adalah satu-satunya cara pengguna mengirim data ke server: login,
+      pencarian, pendaftaran, checkout. Di sini kamu belajar struktur dan
+      maknanya; pemrosesan di server baru muncul di kurikulum backend.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: Materi 11</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Form &amp; alur data</a></li>
+      <li><a href="#bagian-2">GET vs POST</a></li>
+      <li><a href="#bagian-3">input tipe dasar</a></li>
+      <li><a href="#bagian-4">label</a></li>
+      <li><a href="#bagian-5">button &amp; fieldset</a></li>
+      <li><a href="#bagian-6">Atribut input</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat form dengan <code>action</code> dan <code>method</code>.</li>
+      <li>Memilih tipe <code>input</code> sesuai data.</li>
+      <li>Menghubungkan setiap input dengan <code>label</code>.</li>
+      <li>Membedakan <code>name</code>, <code>id</code>, dan <code>value</code>.</li>
+      <li>Memahami mengapa GET tidak cocok untuk data sensitif.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Form dan alur data</h2>
+
+    <p>
+      Form mengumpulkan nilai dari kontrol (input, select, textarea), lalu
+      mengirimnya ke URL di atribut <code>action</code> saat tombol submit
+      ditekan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">form minimal</div>
+<pre><code>&lt;form action="/daftar" method="post"&gt;
+  &lt;label for="nama"&gt;Nama&lt;/label&gt;
+  &lt;input type="text" id="nama" name="nama"&gt;
+
+  &lt;button type="submit"&gt;Daftar&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Tiga atribut kunci</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Peran</th><th scope="col">Contoh</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>action</code></td><td>Alamat pemroses form.</td><td><code>/daftar</code></td></tr>
+        <tr><td><code>method</code></td><td>Cara mengirim: <code>get</code> atau <code>post</code>.</td><td><code>post</code></td></tr>
+        <tr><td><code>name</code></td><td>Nama field yang dikirim server.</td><td><code>name="email"</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Tanpa <code>name</code>, nilai input <strong>tidak ikut terkirim</strong>.
+      Tanpa <code>id</code> yang cocok dengan <code>label for</code>, label
+      tidak bisa diklik untuk memfokuskan input.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Form demo (aman, data tidak dikirim ke mana pun)</p>
+      <form action="#bagian-5" method="get">
+        <p style="margin-top:0">
+          <label for="demo-nama">Nama</label><br>
+          <input type="text" id="demo-nama" name="nama" placeholder="Nama lengkap" required>
+        </p>
+        <p>
+          <label for="demo-email">Email</label><br>
+          <input type="email" id="demo-email" name="email" placeholder="nama@contoh.id" required>
+        </p>
+        <p style="margin-bottom:0">
+          <button type="submit">Kirim</button>
+          <button type="reset">Reset</button>
+        </p>
+      </form>
+      <p style="margin:.8rem 0 0;font-size:.9rem;color:var(--muted)">
+        Setelah menekan Kirim, lihat URL: muncul
+        <code>?nama=...&amp;email=...</code>. Itulah data form dalam method GET.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Form demo bukan pengganti server</strong>
+      Data hanya berpindah ke URL dan tidak disimpan. Validasi di browser juga
+      bisa dilewati; server tetap wajib memvalidasi ulang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> GET vs POST</h2>
+
+    <table>
+      <caption>Perbandingan method</caption>
+      <thead>
+        <tr><th scope="col">Aspek</th><th scope="col">GET</th><th scope="col">POST</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Data terlihat di URL</td><td>Ya (query string).</td><td>Tidak (dalam body request).</td></tr>
+        <tr><td>Cocok untuk</td><td>Pencarian, filter, tautan yang bisa dibagikan.</td><td>Login, pendaftaran, pembayaran, perubahan data.</td></tr>
+        <tr><td>Bisa di-bookmark</td><td>Ya.</td><td>Tidak bermakna; submit ulang bisa mengulang aksi.</td></tr>
+        <tr><td>Batas ukuran</td><td>Terbatas panjang URL.</td><td>Lebih besar (tergantung server).</td></tr>
+        <tr><td>Data sensitif</td><td><strong>Jangan</strong> — password muncul di URL, riwayat, log.</td><td>Lebih tepat, tetapi tetap butuh HTTPS.</td></tr>
+        <tr><td>Idempoten</td><td>Ya; aman diulang.</td><td>Belum tentu; submit ulang bisa menggandakan transaksi.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">pencarian (GET) vs login (POST)</div>
+<pre><code>&lt;form action="/cari" method="get"&gt;
+  &lt;input type="search" name="q"&gt;
+&lt;/form&gt;
+
+&lt;form action="/masuk" method="post"&gt;
+  &lt;input type="email" name="email"&gt;
+  &lt;input type="password" name="sandi"&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+
+    <p>
+      Untuk mengunggah file, method harus <code>post</code> dan form butuh
+      <code>enctype="multipart/form-data"</code> (dibahas di materi 13).
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> input: tipe dasar</h2>
+
+    <p>
+      Satu elemen <code>input</code> punya banyak tipe. Tipe menentukan
+      keyboard yang muncul di ponsel dan validasi bawaan browser.
+    </p>
+
+    <table>
+      <caption>Tipe input yang sering dipakai</caption>
+      <thead>
+        <tr><th scope="col">type</th><th scope="col">Untuk</th><th scope="col">Perilaku</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>Teks satu baris.</td><td>Default jika type tidak ditulis.</td></tr>
+        <tr><td><code>email</code></td><td>Alamat email.</td><td>Keyboard email; validasi format dasar.</td></tr>
+        <tr><td><code>password</code></td><td>Kata sandi.</td><td>Karakter disamarkan.</td></tr>
+        <tr><td><code>number</code></td><td>Angka.</td><td>Panah naik/turun; mendukung min/max/step.</td></tr>
+        <tr><td><code>tel</code></td><td>Nomor telepon.</td><td>Keyboard telepon; tanpa validasi format ketat.</td></tr>
+        <tr><td><code>url</code></td><td>Alamat web.</td><td>Validasi format URL dasar.</td></tr>
+        <tr><td><code>search</code></td><td>Kotak pencarian.</td><td>Mirip text, kadang dengan tombol hapus.</td></tr>
+        <tr><td><code>date</code></td><td>Tanggal.</td><td>Pemilih tanggal bawaan.</td></tr>
+        <tr><td><code>time</code></td><td>Jam.</td><td>Pemilih jam bawaan.</td></tr>
+        <tr><td><code>file</code></td><td>Unggah berkas.</td><td>Butuh enctype khusus (materi 13).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Coba tipe yang berbeda (tidak dikirim ke server)</p>
+      <form action="#" method="get">
+        <p style="margin-top:0">
+          <label for="tipe-email">Email</label><br>
+          <input type="email" id="tipe-email" name="email" placeholder="nama@contoh.id">
+        </p>
+        <p>
+          <label for="tipe-jumlah">Jumlah (1–10)</label><br>
+          <input type="number" id="tipe-jumlah" name="jumlah" min="1" max="10" step="1" value="1">
+        </p>
+        <p style="margin-bottom:0">
+          <label for="tipe-tanggal">Tanggal</label><br>
+          <input type="date" id="tipe-tanggal" name="tanggal">
+        </p>
+      </form>
+      <p style="margin:.8rem 0 0;font-size:.9rem;color:var(--muted)">
+        Coba isi email dengan “bukan-email” lalu submit: browser menolak sebelum
+        data terkirim.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> label: kenapa wajib</h2>
+
+    <p>
+      Label menghubungkan teks dengan kontrol. Hubungan ini membuat:
+    </p>
+    <ul>
+      <li>Klik pada teks label memfokuskan input.</li>
+      <li>Pembaca layar mengumumkan nama field dengan benar.</li>
+      <li>Area klik di ponsel jadi lebih besar.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">dua cara menulis label</div>
+<pre><code>&lt;!-- Eksplisit: for harus sama dengan id --&gt;
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input type="email" id="email" name="email"&gt;
+
+&lt;!-- Implisit: input di dalam label --&gt;
+&lt;label&gt;
+  Email
+  &lt;input type="email" name="email"&gt;
+&lt;/label&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Klik teks labelnya, bukan kotaknya</p>
+      <p style="margin:0">
+        <label for="label-demo">Nama panggilan</label><br>
+        <input type="text" id="label-demo" name="panggilan" placeholder="Klik label di atas">
+      </p>
+    </div>
+
+    <p>
+      <strong>Placeholder bukan label.</strong> Placeholder hilang saat
+      pengguna mengetik, warnanya sering berkontras rendah, dan tidak selalu
+      dibacakan pembaca layar sebagai nama field. Selalu sediakan
+      <code>label</code> yang terlihat.
+    </p>
+
+    <aside class="tips">
+      <strong>Label di atas input</strong>
+      Untuk form vertikal, label di atas input lebih mudah dipindai dan
+      ramah layar sempit. Desain label di samping boleh, asalkan hubungan
+      <code>for</code>/<code>id</code> tetap benar.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> button dan fieldset</h2>
+
+    <h3>Tiga tipe tombol</h3>
+    <table>
+      <caption>type pada button</caption>
+      <thead>
+        <tr><th scope="col">type</th><th scope="col">Perilaku</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>submit</code></td><td>Mengirim form (default jika di dalam form).</td></tr>
+        <tr><td><code>reset</code></td><td>Mengembalikan nilai awal form.</td></tr>
+        <tr><td><code>button</code></td><td>Tidak melakukan apa-apa tanpa JavaScript.</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Selalu tulis <code>type</code> secara eksplisit. Di dalam form, tombol
+      tanpa <code>type</code> dianggap <code>submit</code> — sumber bug klasik
+      ketika tombol “Hapus” tiba-tiba mengirim form.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tombol eksplisit</div>
+<pre><code>&lt;button type="submit"&gt;Simpan&lt;/button&gt;
+&lt;button type="reset"&gt;Bersihkan&lt;/button&gt;
+&lt;button type="button"&gt;Pratinjau&lt;/button&gt;</code></pre>
+    </div>
+
+    <h3>fieldset dan legend</h3>
+    <p>
+      <code>fieldset</code> mengelompokkan kontrol yang berhubungan, dan
+      <code>legend</code> memberi nama kelompok. Ini sangat membantu untuk
+      kelompok radio/checkbox.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Kelompok fieldset</p>
+      <form action="#" method="get">
+        <fieldset>
+          <legend>Data pengiriman</legend>
+          <p style="margin-top:0">
+            <label for="fs-nama">Nama penerima</label><br>
+            <input type="text" id="fs-nama" name="penerima">
+          </p>
+          <p style="margin-bottom:0">
+            <label for="fs-kota">Kota</label><br>
+            <input type="text" id="fs-kota" name="kota">
+          </p>
+        </fieldset>
+        <fieldset>
+          <legend>Metode pembayaran</legend>
+          <p style="margin:0">
+            <label><input type="radio" name="bayar" value="transfer"> Transfer</label><br>
+            <label><input type="radio" name="bayar" value="cod"> Bayar di tempat</label>
+          </p>
+        </fieldset>
+        <p style="margin-bottom:0">
+          <button type="submit">Pesan</button>
+        </p>
+      </form>
+    </div>
+
+    <p>
+      <code>legend</code> harus menjadi anak pertama <code>fieldset</code>.
+      Untuk menonaktifkan seluruh kelompok, cukup
+      <code>&lt;fieldset disabled&gt;</code>.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Atribut penting pada input</h2>
+
+    <table>
+      <caption>Atribut yang sering dipakai</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th><th scope="col">Catatan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>Nama data yang dikirim.</td><td>Wajib agar nilai terkirim.</td></tr>
+        <tr><td><code>value</code></td><td>Nilai awal.</td><td>Jangan dipakai sebagai placeholder.</td></tr>
+        <tr><td><code>placeholder</code></td><td>Petunjuk contoh di dalam kotak.</td><td>Hilang saat mengetik; bukan label.</td></tr>
+        <tr><td><code>required</code></td><td>Wajib diisi sebelum submit.</td><td>Validasi browser, bukan keamanan server.</td></tr>
+        <tr><td><code>readonly</code></td><td>Bisa dibaca, tidak bisa diubah.</td><td>Nilai tetap terkirim.</td></tr>
+        <tr><td><code>disabled</code></td><td>Tidak bisa diubah dan tidak terkirim.</td><td>Beda penting dengan readonly.</td></tr>
+        <tr><td><code>maxlength</code></td><td>Batas jumlah karakter.</td><td>Tidak membatasi angka secara numerik.</td></tr>
+        <tr><td><code>min</code>/<code>max</code>/<code>step</code></td><td>Batas dan langkah angka/tanggal.</td><td>Untuk number, date, range.</td></tr>
+        <tr><td><code>autocomplete</code></td><td>Bantuan isi otomatis.</td><td>Gunakan nilai standar seperti <code>email</code>, <code>name</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">readonly vs disabled</p>
+      <p style="margin-top:0">
+        <label for="ro">Readonly (terkirim)</label><br>
+        <input type="text" id="ro" name="ro" value="Tidak bisa diubah" readonly>
+      </p>
+      <p style="margin-bottom:0">
+        <label for="dis">Disabled (tidak terkirim)</label><br>
+        <input type="text" id="dis" name="dis" value="Tidak bisa diubah" disabled>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Tidak ada <code>name</code></strong> → data tidak sampai ke
+        server.</li>
+      <li><strong><code>id</code> tidak cocok dengan <code>for</code></strong>
+        → label tidak berfungsi.</li>
+      <li><strong>Hanya placeholder</strong> → tidak ada label tetap; aksesibilitas
+        buruk.</li>
+      <li><strong>Password dikirim dengan GET</strong> → bocor di URL, riwayat,
+        dan log server.</li>
+      <li><strong>Tombol tanpa <code>type</code></strong> → tak sengaja submit.</li>
+      <li><strong>Mengandalkan validasi HTML saja</strong> → bisa dilewati;
+        server tetap harus memeriksa.</li>
+      <li><strong>Menaruh form di dalam form</strong> → HTML tidak valid,
+        perilaku submit kacau.</li>
+      <li><strong>Input tanpa <code>label</code></strong> → pembaca layar hanya
+        membaca “edit teks”.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat form pendaftaran berisi nama, email, dan tombol submit. Semua
+        input harus punya <code>label</code>, <code>id</code>, dan
+        <code>name</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan atribut <code>required</code> pada nama dan email. Coba
+        submit kosong, lalu jelaskan pesan yang muncul.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat dua form: pencarian produk (GET) dan login (POST). Jelaskan
+        alasan pemilihan method-nya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat fieldset “Alamat” berisi jalan, kota, kode pos, dan fieldset
+        “Kontak” berisi email dan telepon. Gunakan <code>legend</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat input readonly dan disabled dengan nilai yang sama. Jelaskan mana
+        yang ikut terkirim dan mana yang tidak.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat form pemesanan kopi: nama, email, jumlah (1–20), tanggal ambil,
+        dan metode pembayaran (radio). Setelah submit, periksa query string dan
+        pastikan tidak ada data sensitif di URL.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="11_audio_video.html">&larr; Materi 11: Audio &amp; Video</a>
+    <a href="13_form_lanjutan.html">Materi 13: Form Lanjutan &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 12 · Form Dasar · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

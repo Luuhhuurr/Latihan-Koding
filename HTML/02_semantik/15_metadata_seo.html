@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 15 - METADATA & SEO
+  =============================================================================
+
+  PRASYARAT : Materi 14
+  ESTIMASI  : 40 menit
+  FILE      : 02_semantik/15_metadata_seo.html
+
+  PETA BAGIAN:
+    1. Metadata: informasi tentang halaman
+    2. title dan description
+    3. charset, viewport, lang
+    4. Favicon dan theme-color
+    5. canonical dan robots
+    6. Open Graph dan Twitter Card
+    7. Structured data (JSON-LD)
+    8. Checklist SEO dasar
+    +  Latihan
+
+  CATATAN:
+    Sebagian besar isi <head> TIDAK terlihat di halaman. Lihat source
+    (Ctrl+U) untuk memeriksa hasilnya. Contoh Open Graph di materi ini
+    memakai URL fiktif karena file lokal tidak punya domain.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 15 — Metadata &amp; SEO</title>
+  <meta name="description" content="Materi HTML 15: title, meta description, viewport, favicon, canonical, robots, Open Graph, Twitter Card, dan JSON-LD.">
+  <meta name="author" content="Kurikulum HTML">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 02_semantik · Materi 15</p>
+    <h1>Metadata &amp; SEO</h1>
+    <p class="ringkas">
+      Metadata adalah informasi tentang halaman yang tidak terlihat di layar,
+      tetapi dibaca browser, mesin pencari, dan aplikasi chat saat tautan
+      dibagikan.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: Materi 14</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Metadata</a></li>
+      <li><a href="#bagian-2">title &amp; description</a></li>
+      <li><a href="#bagian-3">charset, viewport, lang</a></li>
+      <li><a href="#bagian-4">Favicon &amp; theme-color</a></li>
+      <li><a href="#bagian-5">Canonical &amp; robots</a></li>
+      <li><a href="#bagian-6">Open Graph</a></li>
+      <li><a href="#bagian-7">JSON-LD</a></li>
+      <li><a href="#bagian-8">Checklist SEO</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis <code>title</code> dan <code>description</code> yang efektif.</li>
+      <li>Menambahkan favicon dan warna tema.</li>
+      <li>Membedakan canonical, robots, dan sitemap.</li>
+      <li>Membuat pratinjau tautan dengan Open Graph.</li>
+      <li>Menghindari taktik SEO yang merugikan.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Metadata: informasi tentang halaman</h2>
+
+    <p>
+      Metadata ditulis di dalam <code>&lt;head&gt;</code> dan tidak
+      dirender sebagai konten. Ia menjelaskan halaman kepada pihak lain:
+    </p>
+
+    <ul>
+      <li><strong>Browser</strong>: encoding, viewport, favicon, stylesheet.</li>
+      <li><strong>Mesin pencari</strong>: judul, deskripsi, canonical, izin
+        pengindeksan.</li>
+      <li><strong>Aplikasi chat/sosial</strong>: judul, gambar, deskripsi
+        pratinjau tautan.</li>
+      <li><strong>Pembaca layar</strong>: bahasa halaman.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Yang tidak kamu lihat tetapi ada di halaman ini</p>
+      <table style="margin:0">
+        <caption>Metadata halaman materi ini</caption>
+        <thead>
+          <tr><th scope="col">Nama</th><th scope="col">Nilai</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>title</td><td>Materi 15 — Metadata &amp; SEO</td></tr>
+          <tr><td>description</td><td>Materi HTML 15: title, meta description, viewport, favicon, canonical, robots, Open Graph...</td></tr>
+          <tr><td>viewport</td><td>width=device-width, initial-scale=1</td></tr>
+          <tr><td>theme-color</td><td>#4f46e5</td></tr>
+          <tr><td>lang</td><td>id</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Tekan <kbd>Ctrl</kbd> + <kbd>U</kbd> untuk melihat deklarasi aslinya.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> title dan description</h2>
+
+    <h3><code>title</code></h3>
+    <ul>
+      <li>Muncul di tab, bookmark, riwayat, dan hasil pencarian.</li>
+      <li>Unik untuk setiap halaman; jangan sama semua.</li>
+      <li>Tulis topik utama lebih dulu, lalu nama situs:
+        “Cara Menyeduh Kopi — Kopi Nusantara”.</li>
+      <li>Usahakan sekitar 50–60 karakter agar tidak terpotong.</li>
+    </ul>
+
+    <h3><code>meta name="description"</code></h3>
+    <ul>
+      <li>Ringkasan 120–160 karakter.</li>
+      <li>Bukan faktor peringkat langsung, tetapi memengaruhi klik dari hasil
+        pencarian.</li>
+      <li>Setiap halaman sebaiknya punya deskripsi berbeda.</li>
+      <li>Jangan menjejalkan kata kunci; tulis seperti mengajak manusia.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">contoh head</div>
+<pre><code>&lt;title&gt;Cara Menyeduh Kopi — Kopi Nusantara&lt;/title&gt;
+&lt;meta name="description"
+      content="Panduan manual brew untuk pemula: takaran, suhu air,
+               dan langkah menyeduh kopi yang jernih."&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Ilustrasi hasil pencarian (bukan hasil nyata)</p>
+      <div style="max-width:560px;font-family:var(--font)">
+        <p style="margin:0;color:#1a0dab;font-size:1.1rem;line-height:1.3">
+          Cara Menyeduh Kopi — Kopi Nusantara
+        </p>
+        <p style="margin:.1rem 0;color:#006621;font-size:.82rem">
+          https://kopinusantara.id &rsaquo; resep &rsaquo; manual-brew
+        </p>
+        <p style="margin:0;color:#4d5156;font-size:.9rem">
+          Panduan manual brew untuk pemula: takaran, suhu air, dan langkah
+          menyeduh kopi yang jernih.
+        </p>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Judul dan deskripsi bukan jaminan tampil</strong>
+      Mesin pencari bisa menulis ulang judul/deskripsi berdasarkan isi
+      halaman. Yang penting halaman benar-benar menjawab pertanyaan pengguna.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> charset, viewport, lang</h2>
+
+    <p>
+      Tiga deklarasi fondasi yang sudah kamu pakai sejak awal:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tiga baris wajib</div>
+<pre><code>&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;html lang="id"&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Fungsi dan akibat jika lupa</caption>
+      <thead>
+        <tr><th scope="col">Deklarasi</th><th scope="col">Jika lupa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>charset</code></td><td>Karakter beraksen/emoji bisa rusak.</td></tr>
+        <tr><td><code>viewport</code></td><td>Halaman tampak kecil dan harus di-zoom di ponsel.</td></tr>
+        <tr><td><code>lang</code></td><td>Pelafalan pembaca layar dan terjemahan bisa salah.</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Jika ada kutipan bahasa asing di halaman, tandai bagian itu dengan
+      <code>lang</code> sendiri, misalnya
+      <code>&lt;blockquote lang="en"&gt;</code>.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Favicon dan theme-color</h2>
+
+    <p>
+      Favicon adalah ikon kecil di tab browser. Ukuran file kecil, tetapi
+      membantu pengguna mengenali situsmu di antara banyak tab.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">favicon SVG (disarankan)</div>
+<pre><code>&lt;link rel="icon" href="assets/favicon.svg" type="image/svg+xml"&gt;
+&lt;link rel="icon" href="assets/favicon-32.png" sizes="32x32"&gt;
+&lt;link rel="apple-touch-icon" href="assets/apple-touch-icon.png"&gt;</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">warna antarmuka browser</div>
+<pre><code>&lt;meta name="theme-color" content="#4f46e5"&gt;</code></pre>
+    </div>
+
+    <p>
+      <code>theme-color</code> mewarnai bilah alamat di beberapa browser
+      seluler. Gunakan warna yang kontras dengan teks bilah agar tetap
+      terbaca.
+    </p>
+
+    <aside class="tips">
+      <strong>Uji favicon</strong>
+      Setelah mengganti favicon, lakukan hard refresh (<kbd>Ctrl</kbd> +
+      <kbd>F5</kbd>). Browser sering menyimpan favicon lama di cache.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> canonical dan robots</h2>
+
+    <h3><code>link rel="canonical"</code></h3>
+    <p>
+      Menunjukkan URL “resmi” sebuah halaman jika konten yang sama bisa diakses
+      lewat beberapa alamat (misalnya dengan parameter filter atau
+      <code>www</code>/tanpa <code>www</code>).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">canonical</div>
+<pre><code>&lt;link rel="canonical" href="https://contoh.id/resep/manual-brew"&gt;</code></pre>
+    </div>
+
+    <ul>
+      <li>Gunakan URL absolut dengan domain.</li>
+      <li>Satu halaman, satu canonical.</li>
+      <li>Jangan menunjuk canonical ke halaman yang berbeda isinya.</li>
+    </ul>
+
+    <h3><code>meta name="robots"</code></h3>
+    <p>
+      Mengatur perilaku mesin pencari untuk halaman ini.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh robots</div>
+<pre><code>&lt;meta name="robots" content="index, follow"&gt;        &lt;!-- default --&gt;
+&lt;meta name="robots" content="noindex, nofollow"&gt;     &lt;!-- jangan diindeks --&gt;</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Hati-hati noindex</strong>
+      Jangan pernah memasang <code>noindex</code> di halaman produksi yang
+      ingin ditemukan. Ini sering terjadi saat menyalin konfigurasi dari
+      server staging. Periksa sebelum rilis.
+    </aside>
+
+    <p>
+      <code>robots.txt</code> dan sitemap juga penting, tetapi keduanya file
+      terpisah di akar domain — bukan bagian dari HTML halaman.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Open Graph dan Twitter Card</h2>
+
+    <p>
+      Saat tautan dibagikan di WhatsApp, Facebook, LinkedIn, atau X, platform
+      membaca metadata khusus untuk membuat kartu pratinjau.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">Open Graph</div>
+<pre><code>&lt;meta property="og:type" content="article"&gt;
+&lt;meta property="og:title" content="Cara Menyeduh Kopi"&gt;
+&lt;meta property="og:description"
+      content="Panduan manual brew untuk pemula."&gt;
+&lt;meta property="og:image"
+      content="https://contoh.id/gambar/kopi-1200x630.jpg"&gt;
+&lt;meta property="og:url"
+      content="https://contoh.id/resep/manual-brew"&gt;
+&lt;meta property="og:locale" content="id_ID"&gt;</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Twitter Card</div>
+<pre><code>&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta name="twitter:title" content="Cara Menyeduh Kopi"&gt;
+&lt;meta name="twitter:description"
+      content="Panduan manual brew untuk pemula."&gt;
+&lt;meta name="twitter:image"
+      content="https://contoh.id/gambar/kopi-1200x630.jpg"&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Aturan praktis kartu pratinjau</caption>
+      <thead>
+        <tr><th scope="col">Aspek</th><th scope="col">Saran</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Gambar</td><td>1200×630 px (rasio 1,91:1), ukuran &lt; 1 MB.</td></tr>
+        <tr><td>URL gambar</td><td>Absolut dengan domain, bukan path lokal.</td></tr>
+        <tr><td>Judul</td><td>Boleh sedikit berbeda dari title, tetap relevan.</td></tr>
+        <tr><td>Deskripsi</td><td>Singkat, 1–2 kalimat.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Ilustrasi kartu tautan</p>
+      <div style="max-width:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff">
+        <div style="height:120px;background:linear-gradient(135deg,#312e81,#4f46e5)"></div>
+        <div style="padding:.7rem .9rem">
+          <p style="margin:0;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">contoh.id</p>
+          <p style="margin:.2rem 0;font-weight:700">Cara Menyeduh Kopi</p>
+          <p style="margin:0;font-size:.88rem;color:var(--muted)">Panduan manual brew untuk pemula.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>File lokal tidak punya pratinjau</strong>
+      Open Graph membutuhkan URL publik. Saat membuka
+      <code>file:///...</code>, platform sosial tidak bisa mengambil gambar
+      atau metadata. Ini baru terlihat setelah situs di-hosting.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Structured data (JSON-LD)</h2>
+
+    <p>
+      JSON-LD adalah data terstruktur yang membantu mesin pencari memahami
+      entitas: artikel, resep, produk, acara, organisasi. Letaknya di dalam
+      <code>&lt;script type="application/ld+json"&gt;</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh resep</div>
+<pre><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Manual Brew Kopi",
+  "author": { "@type": "Person", "name": "Tim Kopi Nusantara" },
+  "datePublished": "2026-11-28",
+  "recipeYield": "1 cangkir"
+}
+&lt;/script&gt;</code></pre>
+    </div>
+
+    <ul>
+      <li>Isinya harus <strong>sesuai dengan konten yang terlihat</strong>.
+        Menandai resep padahal halamannya bukan resep bisa dianggap spam.</li>
+      <li>Ini data, bukan JavaScript yang dijalankan.</li>
+      <li>Uji dengan <em>Rich Results Test</em> milik Google.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Checklist SEO dasar</h2>
+
+    <table>
+      <caption>Periksa sebelum publish</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Pertanyaan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Title</td><td>Unik, deskriptif, &plusmn;60 karakter?</td></tr>
+        <tr><td>Description</td><td>Unik, 120–160 karakter, mengundang klik?</td></tr>
+        <tr><td>Heading</td><td>Satu h1, hierarki tidak melompat?</td></tr>
+        <tr><td>URL</td><td>Singkat, huruf kecil, tanpa parameter kacau?</td></tr>
+        <tr><td>Konten</td><td>Menjawab pertanyaan pengguna, bukan mengulang kata kunci?</td></tr>
+        <tr><td>Gambar</td><td>Alt deskriptif, ukuran wajar, format modern?</td></tr>
+        <tr><td>Tautan</td><td>Internal link relevan, tautan eksternal jelas?</td></tr>
+        <tr><td>Mobile</td><td>Nyaman di layar 360 px?</td></tr>
+        <tr><td>Kecepatan</td><td>Tidak ada aset raksasa yang tidak perlu?</td></tr>
+        <tr><td>Canonical</td><td>Ada dan menunjuk URL yang benar?</td></tr>
+        <tr><td>Robots</td><td>Tidak ada <code>noindex</code> yang tidak sengaja?</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Yang tidak lagi berguna</strong>
+      <code>&lt;meta name="keywords"&gt;</code> sudah lama diabaikan mesin
+      pencari utama. Mengisi kata kunci berulang-ulang (<em>keyword
+      stuffing</em>) justru bisa merugikan.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis <code>title</code> dan <code>description</code> untuk halaman
+        “Menu Kopi Nusantara”. Jelaskan mengapa keduanya tidak boleh sama
+        dengan halaman “Tentang Kami”.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan favicon SVG dan <code>theme-color</code> ke halaman
+        latihanmu. Uji di tab browser.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat metadata Open Graph untuk halaman artikel. Gunakan gambar
+        <code>assets/pemandangan.svg</code> dengan URL absolut fiktif
+        <code>https://contoh.id/...</code>. Jelaskan mengapa URL absolut
+        diperlukan.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis dua versi <code>meta robots</code>: satu untuk halaman publik,
+        satu untuk halaman uji internal. Jelaskan risikonya jika tertukar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat JSON-LD tipe <code>Article</code> untuk tulisanmu sendiri. Isi
+        headline, author, datePublished, dan image.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Ambil salah satu proyek halamanmu, lalu lengkapi checklist SEO di
+        bagian 8. Perbaiki minimal tiga hal yang belum memenuhi.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="14_semantik_layout.html">&larr; Materi 14: Layout Semantik</a>
+    <a href="16_aksesibilitas.html">Materi 16: Aksesibilitas &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 15 · Metadata &amp; SEO · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

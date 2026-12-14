@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 17 - TRANSISI & ANIMASI
+  =============================================================================
+
+  PRASYARAT : materi 16 (stacking dan z-index)
+  ESTIMASI  : 45 menit
+  FILE      : 02_layout/17_transisi_animasi.html
+
+  PETA BAGIAN:
+    1. Transisi
+    2. Timing function
+    3. Properti yang bisa dianimasikan
+    4. Keyframes
+    5. Animation vs transition
+    6. Menghormati preferensi reduced motion
+    +  Latihan
+
+  CATATAN:
+    Gerak yang baik bukan cuma soal cantik, tapi soal
+   Memberi petunjuk. Transisi menjelaskan "sesuatu berubah",
+    keyframes menjelaskan "sesuatu sedang terjadi".
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 17 — Transisi &amp; Animasi</title>
+  <meta name="description" content="Materi CSS 17: transisi, timing function, properti yang bisa dianimasikan, keyframes, animasi tak terbatas, dan prefers-reduced-motion.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 17 --- */
+    .demo-17-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-17-panel {
+      flex: 1 1 230px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-17-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-17-tombol {
+      padding: .5rem .9rem;
+      border: 1px solid #4f46e5;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background-color .25s ease, transform .25s ease;
+    }
+
+    .demo-17-tombol:hover {
+      background: #4338ca;
+      transform: translateY(-2px);
+    }
+
+    .demo-17-kotak {
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      background: #4f46e5;
+      transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .demo-17-kotak:hover { transform: rotate(45deg) scale(1.15); }
+
+    .demo-17-kotak-lurus {
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      background: #0f766e;
+      transition: transform .4s linear;
+    }
+
+    .demo-17-kotak-lurus:hover { transform: translateX(90px); }
+
+    .demo-17-kotak-cepat {
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      background: #b45309;
+      transition: transform .4s ease-out;
+    }
+
+    .demo-17-kotak-cepat:hover { transform: translateX(90px); }
+
+    .demo-17-kotak-panjang {
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      background: #be123c;
+      transition: transform .4s steps(6);
+    }
+
+    .demo-17-kotak-panjang:hover { transform: translateX(90px); }
+
+    .demo-17-relay {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #4f46e5;
+      animation: demo-17-pusaran 2.4s linear infinite;
+    }
+
+    @keyframes demo-17-pusaran {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .demo-17-lompat {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #0f766e;
+      animation: demo-17-terlompat 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes demo-17-terlompat {
+      from { transform: translateY(0); }
+      to { transform: translateY(-26px); }
+    }
+
+    .demo-17-pesan {
+      padding: .6rem .8rem;
+      border-radius: 8px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #312e81;
+      font-size: .88rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .demo-17-pesan.demo-17-muncul {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .demo-17-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-17-alat {
+      display: grid;
+      gap: .4rem;
+      font-size: .86rem;
+    }
+
+    .demo-17-alat label { font-weight: 600; }
+
+    .demo-17-alat select {
+      padding: .35rem .5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .demo-17-alat .demo-17-hasil {
+      margin: .5rem 0 0;
+      padding: .5rem .6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      font-size: .82rem;
+      color: #334155;
+      min-height: 3rem;
+    }
+
+    .demo-17-kotak-demo {
+      width: 90px;
+      height: 40px;
+      border-radius: 8px;
+      background: #4f46e5;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 17</p>
+    <h1>Transisi &amp; Animasi</h1>
+    <p class="ringkas">
+      CSS bisa menganimasikan perubahan nilai properti.
+      Materi ini membedakan transisi — gerak antara dua keadaan —
+      dari animasi — gerakan yang didefinisikan sendiri — dan
+      menunjukkan cara menghormati preferensi pengguna yang
+      ingin mengurangi gerakan.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 16</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Transisi</a></li>
+      <li><a href="#bagian-2">Timing function</a></li>
+      <li><a href="#bagian-3">Properti yang bisa dianimasikan</a></li>
+      <li><a href="#bagian-4">Keyframes</a></li>
+      <li><a href="#bagian-5">Animation vs transition</a></li>
+      <li><a href="#bagian-6">Menghormati preferensi reduced motion</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis aturan transisi dengan durasi dan timing yang tepat.</li>
+      <li>Memilih timing function sesuai kesan yang diinginkan.</li>
+      <li>Mengetahui properti mana yang bisa dianimasikan.</li>
+      <li>Membuat animasi dengan <code>@keyframes</code>.</li>
+      <li>Menambahkan dukungan untuk <code>prefers-reduced-motion</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Transisi</h2>
+
+    <p>
+      Transisi menganimasikan perubahan nilai sebuah properti
+      ketika nilai itu berubah. Nilai awalnya dan nilai akhirnya
+      ditulis di dua aturan berbeda, dan CSS otomatis
+      menginterpolasi di antaranya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">transisi.css</div>
+<pre><code>.tombol {
+  background: #4f46e5;
+  transition: background-color .25s ease;
+}
+
+.tombol:hover {
+  background: #4338ca;
+}</code></pre>
+    </div>
+
+    <p>
+      <code>transition</code> punya dua bagian: daftar
+      properti yang dianimasikan, dan durasi. Kalau timing
+      function tidak ditulis,adalah <code>ease</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk-shorthand.css</div>
+<pre><code>/* properti, durasi, timing, delay */
+transition: transform .3s ease-in-out .1s;
+
+/* beberapa properti sekaligus */
+transition: color .2s ease, background-color .2s ease;
+
+/* semua properti yang bisa */
+transition: all .3s ease;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Arahkan kursor ke tombol</p>
+      <p>
+        <button class="demo-17-tombol" type="button">Klik atau arahkan kursor</button>
+      </p>
+      <p class="demo-17-keterangan">
+        Warna tombol berubah perlahan, dan tombol sedikit
+        terangkat ke atas. Keduanya terjadi karena transisi.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Transisi butuh dua keadaan</strong>
+      Transisi tidak pernah dimulai sendiri. Harus ada
+      perubahan nilai — dari <code>:hover</code>,
+      <code>:focus</code>, atau kelas yang berubah lewat
+      JavaScript.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Timing function</h2>
+
+    <p>
+      Timing function menentukan bagaimana nilai bergerak di
+      antara awal dan akhir. Nilai bawaannya
+      <code>ease</code> accelerating cepat lalu melambat,
+      seperti benda yang dijatuhkan.
+    </p>
+
+    <table>
+      <caption>Timing function bawaan</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nilai</th>
+          <th scope="col">Kesan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>linear</code></td><td>Kecepatan konstan</td></tr>
+        <tr><td><code>ease</code></td><td>Mulai lambat, selesai lambat</td></tr>
+        <tr><td><code>ease-in</code></td><td>Mulai lambat, selesai cepat</td></tr>
+        <tr><td><code>ease-out</code></td><td>Mulai cepat, selesai lambat</td></tr>
+        <tr><td><code>ease-in-out</code></td><td>Lambat di kedua ujung</td></tr>
+        <tr><td><code>step-start</code></td><td>Langsung ke nilai akhir</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">kurva.css</div>
+<pre><code>/* kurva kustom: control point */
+transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+
+/* gerakan bertingkat */
+transition: transform .4s steps(6);</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Bandingkan empat timing</p>
+      <div class="demo-17-lajur">
+        <div class="demo-17-panel">
+          <p class="demo-17-judul">cubic-bezier (ada pantulan)</p>
+          <div class="demo-17-kotak"></div>
+        </div>
+        <div class="demo-17-panel">
+          <p class="demo-17-judul">linear</p>
+          <div class="demo-17-kotak-lurus"></div>
+        </div>
+        <div class="demo-17-panel">
+          <p class="demo-17-judul">ease-out</p>
+          <div class="demo-17-kotak-cepat"></div>
+        </div>
+        <div class="demo-17-panel">
+          <p class="demo-17-judul">steps(6)</p>
+          <div class="demo-17-kotak-panjang"></div>
+        </div>
+      </div>
+      <p class="demo-17-keterangan">
+        Arahkan kursor ke tiap kotak untuk melihat beda
+        kecepatannya. Yang <code>steps(6)</code> melompat
+        dalam enam langkah, bukan bergerak mulus.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Durasi yang nyaman</strong>
+      Untuk perubahan kecil seperti warna dan bayangan,
+      150 sampai 250 milidetik sudah cukup. Untuk gerakan
+      yang lebih besar seperti panel yang muncul, 300 sampai
+      400 milidetik terasa natural.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Properti yang bisa dianimasikan</h2>
+
+    <p>
+      Tidak semua properti bisa dianimasikan. Properti yang
+      bisa dianimasikan harus bisa dihitung di tengah
+      perpindahan, yaitu yang warnanya, ukurannya, posisinya,
+      atau sifat kel transparannya.
+    </p>
+
+    <table>
+      <caption>Properti yang bisa dan tidak bisa dianimasikan</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bisa dianimasikan</th>
+          <th scope="col">Tidak bisa dianimasikan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>opacity</code></td>
+          <td><code>display</code></td>
+        </tr>
+        <tr>
+          <td><code>transform</code></td>
+          <td><code>width</code> dan <code>height</code> (sejak dulu, tapi sekarang sudah bisa)</td>
+        </tr>
+        <tr>
+          <td><code>color</code>, <code>background-color</code></td>
+          <td><code>position</code> dan <code>top</code></td>
+        </tr>
+        <tr>
+          <td><code>box-shadow</code></td>
+          <td><code>flex-direction</code></td>
+        </tr>
+        <tr>
+          <td><code>border-radius</code></td>
+          <td><code>font-family</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      <code>transform</code> adalah pilihan terbaik untuk gerak
+      posisi karena tidak memicu layout ulang. Browser cukup
+      menghitung ulang posisi dari matriks transform, jauh lebih
+      murah daripada menghitung ulang tinggi dan lebar elemen.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">transform-vs-lebar.css</div>
+<pre><code>/* murah: tidak memicu layout */
+.kotak { transition: transform .3s ease; }
+.kotak:hover { transform: translateX(60px); }
+
+/* mahal: memicu layout di setiap frame */
+.kotak2 { transition: margin-left .3s ease; }
+.kotak2:hover { margin-left: 60px; }</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Properti animasi yang paling sering dipakai</strong>
+      Dalam praktiknya, <code>transform</code>,
+      <code>opacity</code>, dan <code>box-shadow</code> sudah
+      menutup hampir semua kebutuhan animasi yang rapi.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Keyframes</h2>
+
+    <p>
+      Keyframes mendefinisikan gerakan dari keadaan awal ke
+      keadaan akhir, dengan titik-titik di tengahnya. Berbeda
+      dengan transisi yang hanya punya dua ujung, keyframes
+      bisa punya beberapa langkah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">keyframes.css</div>
+<pre><code>@keyframes demo-17-terlompat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-26px);
+  }
+}
+
+.lompat {
+  animation: demo-17-terlompat 1.6s ease-in-out infinite alternate;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Bagian dari properti animation</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Nama animasi</td><td>harus sama dengan nama di <code>@keyframes</code></td></tr>
+        <tr><td>Durasi</td><td>berapa lama satu putaran</td></tr>
+        <tr><td>Timing function</td><td>kurva di antara tiap langkah</td></tr>
+        <tr><td>Delay</td><td>jeda sebelum mulai</td></tr>
+        <tr><td><code>iteration-count</code></td><td>berapa kali diulang, <code>infinite</code> untuk selamanya</td></tr>
+        <tr><td><code>direction</code></td><td><code>normal</code> atau <code>alternate</code> (bolak-balik)</td></tr>
+        <tr><td><code>fill-mode</code></td><td>apa yang tampil sebelum dan sesudah animasi</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Dua animasi yang berbeda</p>
+      <div class="demo-17-lajur">
+        <div class="demo-17-panel">
+          <p class="demo-17-judul">berputar terus</p>
+          <div class="demo-17-relay"></div>
+        </div>
+        <div class="demo-17-panel">
+          <p class="demo-17-judul">terlompat bolak-balik</p>
+          <div class="demo-17-lompat"></div>
+        </div>
+      </div>
+      <p class="demo-17-keterangan">
+        Kiri berputar searah jarum jam. Kanan naik turun
+        karena memakai <code>alternate</code>.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Perhatikan <code>infinite</code></strong>
+      Animasi yang berjalan selamanya terus membakar sumber
+      daya. Pakai untuk indikator memuat yang memang perlu
+      berjalan terus, bukan untuk dekorasi yang bisa
+      distracting.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Animation vs transition</h2>
+
+    <table>
+      <caption>Perbedaan transisi dan animasi</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Transisi</th>
+          <th scope="col">Animasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Konsep</td><td>Perubahan nilai antar dua keadaan</td><td>Gerak yang didefinisikan sendiri</td></tr>
+        <tr><td>Perlu pemicu?</td><td>Ya</td><td>Tidak, bisa langsung jalan</td></tr>
+        <tr><td>Bisa berulang?</td><td>Tidak</td><td>Bisa, dengan <code>infinite</code></td></tr>
+        <tr><td>Jumlah titik</td><td>Hanya dua ujung</td><td>Dirsifik arbitrarily banyak</td></tr>
+        <tr><td>Penggunaan umum</td><td>Hover, fokus, perubahan state</td><td>Loading, masuk, keluar</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Kalau yang kamu butuhkan adalah "berubah saat hover",
+      pakai transisi. Kalau yang kamu butuhkan adalah
+      "muncul dengan gerakan sendiri", pakai keyframes.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Pesan yang muncul dengan transisi</p>
+      <p>
+        <button class="demo-17-tombol" id="demo-17-pemicu" type="button">Tampilkan pesan</button>
+      </p>
+      <div class="demo-17-pesan" id="demo-17-pesan">
+        Pesan ini muncul dengan transisi: opacity berubah dari
+        nol ke satu, dan posisinya naik sedikit.
+      </div>
+      <p class="demo-17-keterangan">
+        Perhatikan pesan masuk perlahan, bukan langsung
+        tampil. Itu karena <code>transition</code>, bukan
+        <code>animation</code>.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kombinasi keduanya</strong>
+     Tombol
+        sering memakai dua hal sekaligus: transisi untuk
+        perubahan warna dan bayangan, sementara animasi
+        keyframes untuk gerak masuk.
+      </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menghormati preferensi reduced motion</h2>
+
+    <p>
+      Sebagian pengguna sensitif terhadap gerakan. Sistem
+      operasi mereka bisa meminta animasi diminimalkan, dan
+      CSS punya cara untuk mendeteksi permintaan itu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">reduced-motion.css</div>
+<pre><code>@media (prefers-reduced-motion: reduce) {
+  .tombol,
+  .pesan,
+  .kotak {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan, blok media ini diletakkan paling akhir,
+      setelah semua aturan animasi. Dengan begitu aturan ini
+      yang menang saat preferensi pengguna aktif.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Cek preferensi di perangkatmu</p>
+      <div class="demo-17-alat">
+        <label for="demo-17-mode">Mode gerak</label>
+        <select id="demo-17-mode">
+          <option value="normal">normal</option>
+          <option value="reduce">reduce</option>
+        </select>
+        <p class="demo-17-hasil" id="demo-17-hasil">Memeriksa…</p>
+      </div>
+      <p class="demo-17-keterangan">
+        Kotak di bawah mengikuti pilihan yang kamu buat.
+        Pilih "reduce" untuk melihat gerakan dimatikan.
+      </p>
+      <div class="demo-17-kotak-demo" id="demo-17-kotak"></div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan hilangkan semua gerak</strong>
+       -motion adalah permintaan mengurangi gerakan,
+        bukan menghapus semua interaksi. Transisi
+        singkat tetap boleh selama tidak mengganggu.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tombol yang warnanya berubah saat kursor di
+        atasnya, dengan transisi 200 milidetik. Jelaskan
+        apa yang terjadi kalau durasinya dihapus.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat kotak yang bergerak ke kanan saat kursor di
+        atasnya, memakai <code>transform</code>. Bandingkan
+        dengan versi yang memakai <code>margin-left</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat animasi berputar dengan <code>@keyframes</code>
+        yang berjalan terus. Jelaskan arti
+        <code>infinite</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat animasi yang bolak-balik ke atas dan ke bawah.
+        Jelaskan perbedaan <code>normal</code> dan
+        <code>alternate</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis blok
+        <code>@media (prefers-reduced-motion: reduce)</code>
+        yang menonaktifkan semua animasi di halamanku. Jelaskan
+        kenapa aturan ini harus diletakkan paling akhir.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun komponen notifikasi yang muncul dari bawah
+        dengan gerakan, lalu menghilang lagi setelah tiga
+        detik. Kombinasi yang mana yang kamu pakai untuk
+        bagian masuk dan bagian keluar, dan jelaskan
+        alasannya.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="16_stacking_zindex.html">Materi 16: Stacking &amp; Z-Index</a>
+    <a href="18_float_clearfix.html">Materi 18: Float &amp; Clearfix &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 17 · Transisi &amp; Animasi · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var pemicu = document.getElementById('demo-17-pemicu');
+    var pesan = document.getElementById('demo-17-pesan');
+    if (pemicu && pesan) {
+      pemicu.addEventListener('click', function () {
+        pesan.classList.toggle('demo-17-muncul');
+        pemicu.textContent = pesan.classList.contains('demo-17-muncul')
+          ? 'Sembunyikan pesan'
+          : 'Tampilkan pesan';
+      });
+    }
+
+    var mode = document.getElementById('demo-17-mode');
+    var hasil = document.getElementById('demo-17-hasil');
+    var kotak = document.getElementById('demo-17-kotak');
+    if (mode && hasil && kotak) {
+      var pilihan = window.matchMedia('(prefers-reduced-motion: reduce)');
+      mode.value = pilihan.matches ? 'reduce' : 'normal';
+
+      function terapkan() {
+        var reduce = mode.value === 'reduce';
+        kotak.style.transition = reduce
+          ? 'transform .01ms linear'
+          : 'transform .4s cubic-bezier(.34, 1.56, .64, 1)';
+        kotak.style.transform = reduce ? 'none' : 'translateX(40px)';
+        hasil.textContent = reduce
+          ? 'Mode reduce aktif: gerakan diminimalkan. Durasi transisi jadi sangat pendek.'
+          : 'Mode normal aktif: transisi berjalan seperti biasa.';
+      }
+
+      mode.addEventListener('change', terapkan);
+      terapkan();
+    }
+  })();
+</script>
+
+</body>
+</html>

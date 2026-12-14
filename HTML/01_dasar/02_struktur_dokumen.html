@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 02 - STRUKTUR DOKUMEN HTML
+  =============================================================================
+
+  PRASYARAT : Materi 01
+  ESTIMASI  : 35 menit
+  FILE      : 01_dasar/02_struktur_dokumen.html
+
+  PETA BAGIAN:
+    1. Kerangka wajib sebuah dokumen
+    2. head vs body
+    3. Isi head: title, meta, link, script
+    4. Anatomi elemen: tag, atribut, isi
+    5. Elemen void dan aturan nesting
+    6. Komentar dan spasi
+    7. Kesalahan umum
+    +  Latihan
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 02 — Struktur Dokumen HTML</title>
+  <meta name="description" content="Materi HTML 02: doctype, html, head, body, title, meta, anatomi tag, atribut, nesting, dan komentar.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 02</p>
+    <h1>Struktur Dokumen HTML</h1>
+    <p class="ringkas">
+      Setiap halaman HTML punya kerangka yang sama. Kuasai kerangka ini, dan
+      kamu tidak akan pernah lagi bingung “kenapa tulisanku tidak muncul?”
+      atau “kenapa judul tab-nya salah?”.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: Materi 01</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kerangka wajib</a></li>
+      <li><a href="#bagian-2">head vs body</a></li>
+      <li><a href="#bagian-3">Isi head</a></li>
+      <li><a href="#bagian-4">Anatomi elemen</a></li>
+      <li><a href="#bagian-5">Void element &amp; nesting</a></li>
+      <li><a href="#bagian-6">Komentar &amp; spasi</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis dokumen HTML lengkap dari nol tanpa menyalin.</li>
+      <li>Membedakan isi <code>head</code> dan <code>body</code>.</li>
+      <li>Menjelaskan tag, atribut, nilai atribut, dan elemen anak.</li>
+      <li>Mengenali elemen void dan nesting yang benar.</li>
+      <li>Memperbaiki halaman yang strukturnya rusak.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kerangka wajib sebuah dokumen</h2>
+
+    <p>
+      Ini kerangka minimal yang sebaiknya selalu kamu tulis. Hafalkan bentuknya,
+      bukan sekadar menyalin.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html — kerangka minimal</div>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Judul halaman&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Halo, dunia!&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <p>Per baris, inilah tugasnya:</p>
+
+    <table>
+      <caption>Baris kerangka dan fungsinya</caption>
+      <thead>
+        <tr><th scope="col">Baris</th><th scope="col">Fungsi</th><th scope="col">Wajib?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>&lt;!DOCTYPE html&gt;</code></td>
+          <td>Memberi tahu browser: ini dokumen HTML modern (standar).</td>
+          <td>Ya, letaknya paling atas.</td>
+        </tr>
+        <tr>
+          <td><code>&lt;html lang="id"&gt;</code></td>
+          <td>Akar seluruh dokumen; <code>lang</code> menyatakan bahasa isi.</td>
+          <td>Ya.</td>
+        </tr>
+        <tr>
+          <td><code>&lt;head&gt;</code></td>
+          <td>Informasi <em>tentang</em> halaman: judul, encoding, CSS.</td>
+          <td>Ya.</td>
+        </tr>
+        <tr>
+          <td><code>&lt;body&gt;</code></td>
+          <td>Isi yang terlihat: teks, gambar, tombol, dan seterusnya.</td>
+          <td>Ya.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Mengapa <code>lang="id"</code> penting?</strong>
+      Pembaca layar memilih pelafalan yang tepat, mesin pencari tahu bahasa
+      halaman, dan browser bisa menawarkan terjemahan dengan benar. Ganti
+      menjadi <code>en</code> hanya jika isi halaman memang bahasa Inggris.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> head vs body</h2>
+
+    <p>
+      Bayangkan buku: <code>head</code> adalah halaman identitas (judul, penulis,
+      ISBN), sedangkan <code>body</code> adalah isi bab yang dibaca.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu">
+        <h3><code>&lt;head&gt;</code></h3>
+        <p>Tidak tampil di area halaman. Isinya: judul tab, encoding,
+          deskripsi, favicon, CSS, dan metadata.</p>
+      </div>
+      <div class="kartu">
+        <h3><code>&lt;body&gt;</code></h3>
+        <p>Tampil di layar. Isinya: heading, paragraf, gambar, list, tabel,
+          form, dan elemen interaktif.</p>
+      </div>
+    </div>
+
+    <p>
+      Kesalahan pemula yang paling sering: menaruh <code>&lt;h1&gt;</code> di
+      dalam <code>&lt;head&gt;</code>, atau menaruh <code>&lt;title&gt;</code>
+      di dalam <code>&lt;body&gt;</code>. Browser modern biasanya
+      “memindahkan” elemen yang salah tempat, tetapi hasilnya tidak bisa
+      diprediksi dan HTML-nya tidak valid.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Apa yang kamu lihat sekarang</p>
+      <p style="margin:0">
+        Teks ini ada di dalam <code>&lt;body&gt;</code>. Coba lihat judul tab
+        browser: tulisan “Materi 02 — Struktur Dokumen HTML” berasal dari
+        <code>&lt;title&gt;</code> di dalam <code>&lt;head&gt;</code>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Isi head: title, meta, link, script</h2>
+
+    <h3><code>title</code></h3>
+    <p>
+      Judul halaman. Muncul di tab browser, riwayat, bookmark, dan hasil
+      pencarian. Setiap halaman sebaiknya punya judul yang unik dan deskriptif.
+    </p>
+    <div class="kode">
+      <div class="kode-judul">title yang baik</div>
+<pre><code>&lt;title&gt;Kopi Nusantara — Menu &amp; Lokasi&lt;/title&gt;</code></pre>
+    </div>
+
+    <h3><code>meta charset</code></h3>
+    <p>
+      Menentukan encoding karakter. <code>utf-8</code> mendukung hampir semua
+      bahasa dan emoji. Letakkan di awal <code>head</code> agar browser tahu
+      cara membaca sisa file.
+    </p>
+
+    <h3><code>meta name="viewport"</code></h3>
+    <p>
+      Membuat halaman mengikuti lebar layar perangkat. Tanpa ini, halaman
+      terlihat kecil dan harus di-zoom di ponsel.
+    </p>
+
+    <h3><code>meta name="description"</code></h3>
+    <p>
+      Ringkasan halaman untuk mesin pencari (tidak tampil di halaman).
+      Panjang ideal sekitar 120–160 karakter.
+    </p>
+
+    <h3><code>link</code> dan <code>script</code></h3>
+    <p>
+      <code>link</code> menghubungkan sumber daya eksternal seperti CSS dan
+      favicon. <code>script</code> memuat JavaScript; atribut
+      <code>defer</code> menunda eksekusi sampai HTML selesai dibaca.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">head yang lengkap</div>
+<pre><code>&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Profil Saya — Web Pribadi&lt;/title&gt;
+  &lt;meta name="description" content="Portofolio dan tulisan seorang pemula HTML."&gt;
+  &lt;link rel="icon" href="assets/favicon.svg" type="image/svg+xml"&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Urutan bukan sekadar gaya</strong>
+      <code>charset</code> sebaiknya muncul dalam 1024 byte pertama file.
+      Menaruhnya setelah banyak elemen lain bisa membuat karakter non-ASCII
+      (seperti <code>é</code> atau emoji) salah baca.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Anatomi elemen: tag, atribut, isi</h2>
+
+    <p>
+      Perhatikan satu elemen lengkap berikut:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">anatomi elemen</div>
+<pre><code>&lt;a href="kontak.html" target="_blank"&gt;Hubungi saya&lt;/a&gt;
+ |  |                |              |  |             |
+ |  |                |              |  |             +-- tag penutup
+ |  |                |              |  +---------------- isi elemen
+ |  |                |              +------------------- nilai atribut
+ |  |                +---------------------------------- atribut
+ |  +--------------------------------------------------- nama tag pembuka
+ +------------------------------------------------------ tanda awal tag</code></pre>
+    </div>
+
+    <table>
+      <caption>Istilah dalam elemen</caption>
+      <thead>
+        <tr><th scope="col">Istilah</th><th scope="col">Contoh</th><th scope="col">Penjelasan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tag pembuka</td><td><code>&lt;p&gt;</code></td><td>Menandai awal elemen.</td></tr>
+        <tr><td>Tag penutup</td><td><code>&lt;/p&gt;</code></td><td>Menandai akhir elemen; ada garis miring.</td></tr>
+        <tr><td>Atribut</td><td><code>href</code></td><td>Informasi tambahan pada tag pembuka.</td></tr>
+        <tr><td>Nilai atribut</td><td><code>"kontak.html"</code></td><td>Ditulis dalam tanda kutip.</td></tr>
+        <tr><td>Isi elemen</td><td><code>Hubungi saya</code></td><td>Teks atau elemen lain di antara tag.</td></tr>
+        <tr><td>Elemen anak</td><td><code>&lt;p&gt;&lt;strong&gt;...&lt;/strong&gt;&lt;/p&gt;</code></td><td>Elemen di dalam elemen lain.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Atribut: nama, nilai, dan tanda kutip</h3>
+    <ul>
+      <li>Gunakan tanda kutip ganda: <code>class="kartu"</code>.</li>
+      <li>Beberapa atribut boleh ada di satu tag, dipisah spasi.</li>
+      <li>Nama atribut huruf kecil; nilai mengikuti aturan masing-masing.</li>
+      <li>Atribut boolean cukup ditulis namanya: <code>required</code>,
+        <code>disabled</code>, <code>checked</code>.</li>
+      <li><code>class</code> boleh berisi beberapa nilai dipisah spasi;
+        <code>id</code> harus unik dalam satu halaman.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Elemen dengan beberapa atribut</p>
+      <p>
+        <a href="#bagian-4" title="Contoh atribut title">Arahkan kursor ke
+        tautan ini</a> untuk melihat tooltip dari atribut <code>title</code>.
+      </p>
+      <p style="margin:0">
+        <abbr title="HyperText Markup Language">HTML</abbr> juga memakai
+        atribut <code>title</code> agar singkatan bisa dijelaskan.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Elemen void dan aturan nesting</h2>
+
+    <p>
+      Sebagian elemen tidak punya isi, sehingga tidak butuh tag penutup.
+      Ini disebut <strong>void element</strong> (elemen kosong).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">void element yang sering dipakai</div>
+<pre><code>&lt;meta charset="utf-8"&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;img src="foto.jpg" alt="Foto profil"&gt;
+&lt;br&gt;
+&lt;hr&gt;
+&lt;input type="email" name="email"&gt;</code></pre>
+    </div>
+
+    <p>
+      Menulis <code>&lt;br /&gt;</code> juga diterima, tetapi gaya modern HTML
+      cukup <code>&lt;br&gt;</code>. Yang <strong>tidak boleh</strong> adalah
+      memberi tag penutup pada elemen void, seperti
+      <code>&lt;img&gt;&lt;/img&gt;</code>.
+    </p>
+
+    <h3>Nesting: elemen di dalam elemen</h3>
+    <p>
+      Elemen harus ditutup dengan urutan terbalik (<em>last in, first out</em>),
+      seperti tanda kurung.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu baik">
+        <h3>Benar</h3>
+        <div class="kode" style="margin:.5rem 0 0">
+<pre><code>&lt;p&gt;
+  Ini &lt;strong&gt;penting&lt;/strong&gt;.
+&lt;/p&gt;</code></pre>
+        </div>
+      </div>
+      <div class="kartu buruk">
+        <h3>Salah</h3>
+        <div class="kode" style="margin:.5rem 0 0">
+<pre><code>&lt;p&gt;
+  Ini &lt;strong&gt;penting.
+&lt;/p&gt;&lt;/strong&gt;</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <p>
+      Ada juga aturan <strong>model konten</strong>: elemen tertentu hanya boleh
+      berisi elemen tertentu. Contoh penting: <code>&lt;p&gt;</code> tidak boleh
+      berisi <code>&lt;div&gt;</code> atau <code>&lt;h2&gt;</code>. Browser akan
+      menutup paragraf secara otomatis, dan struktur yang kamu lihat di
+      DevTools bisa berbeda dari yang kamu tulis.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh nesting yang valid</p>
+      <p>
+        Paragraf ini berisi <strong>teks tebal</strong>,
+        <em>teks miring</em>, dan <code>potongan kode</code>.
+      </p>
+      <blockquote style="margin:0">
+        <p>Kutipan boleh berisi paragraf, dan paragraf boleh berisi
+          <mark>penanda</mark>.</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Komentar dan spasi</h2>
+
+    <h3>Komentar</h3>
+    <p>
+      Komentar untuk manusia, bukan browser. Tidak tampil di halaman dan tidak
+      memengaruhi tampilan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">komentar HTML</div>
+<pre><code>&lt;!-- Ini catatan untuk pengembang, tidak terlihat pengunjung --&gt;
+&lt;p&gt;Teks yang terlihat.&lt;/p&gt;
+&lt;!--
+  Komentar bisa beberapa baris.
+  Jangan menaruh komentar HTML di depan doctype.
+--&gt;</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan simpan rahasia di komentar</strong>
+      Siapa pun bisa membuka <kbd>Ctrl</kbd> + <kbd>U</kbd> dan membaca
+      komentar. Password, token, atau alamat internal di komentar adalah
+      kebocoran data.
+    </aside>
+
+    <h3>Spasi dan baris baru</h3>
+    <p>
+      HTML merangkum banyak spasi/baris baru menjadi satu spasi saat dirender.
+      Ini disebut <em>whitespace collapsing</em>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">spasi berlebih</div>
+<pre><code>&lt;p&gt;Halo      dunia,
+ini         satu paragraf.&lt;/p&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil render</p>
+      <p>Halo      dunia,
+ini         satu paragraf.</p>
+      <p style="margin-bottom:0">Ingin baris baru di tengah paragraf? Gunakan
+        <code>&lt;br&gt;</code>, bukan Enter berulang-ulang.</p>
+    </div>
+
+    <p>
+      Indentasi (2 atau 4 spasi) tetap penting untuk keterbacaan kode, meskipun
+      tidak memengaruhi tampilan. Pilih satu gaya dan konsisten.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <table>
+      <caption>Gejala dan penyebab</caption>
+      <thead>
+        <tr><th scope="col">Gejala</th><th scope="col">Penyebab umum</th><th scope="col">Perbaikan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Halaman tanpa gaya sama sekali</td>
+          <td>Path CSS salah atau lupa <code>&lt;link&gt;</code></td>
+          <td>Cek Network di DevTools; pastikan path relatif benar</td>
+        </tr>
+        <tr>
+          <td>Judul tab menampilkan nama file</td>
+          <td>Tidak ada <code>&lt;title&gt;</code></td>
+          <td>Tambahkan <code>&lt;title&gt;</code> di <code>head</code></td>
+        </tr>
+        <tr>
+          <td>Karakter aneh seperti <code>Ã©</code></td>
+          <td>Encoding tidak dideklarasikan atau file disimpan bukan UTF-8</td>
+          <td>Tambahkan <code>&lt;meta charset="utf-8"&gt;</code>, simpan sebagai UTF-8</td>
+        </tr>
+        <tr>
+          <td>Paragraf terpotong</td>
+          <td>Nesting tidak valid, misalnya <code>&lt;p&gt;</code> berisi <code>&lt;div&gt;</code></td>
+          <td>Periksa di Elements; ubah elemen dalam agar sesuai aturan</td>
+        </tr>
+        <tr>
+          <td>Halaman kecil di ponsel</td>
+          <td>Lupa meta viewport</td>
+          <td>Tambahkan <code>&lt;meta name="viewport" ...&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Isi tidak muncul</td>
+          <td>Tag belum ditutup atau konten berada di <code>head</code></td>
+          <td>Tutup tag dengan urutan benar; pindahkan isi ke <code>body</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Cara cepat memeriksa</strong>
+      Buka <a href="https://validator.w3.org/#validate_by_upload">validator.w3.org</a>,
+      unggah file HTML-mu, lalu baca kesalahan pertama dari atas. Perbaiki satu
+      per satu — jangan mengejar semua sekaligus.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis ulang kerangka dokumen minimal dari memori (tanpa melihat), lalu
+        bandingkan dengan materi. Berapa bagian yang terlewat?
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan-02.html</code>. Isi <code>head</code> dengan
+        <code>charset</code>, <code>viewport</code>, <code>title</code>, dan
+        <code>description</code>. Isi <code>body</code> dengan satu
+        <code>h1</code> dan dua paragraf.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ganti <code>lang="id"</code> menjadi <code>lang="en"</code> dan ubah
+        satu paragraf ke bahasa Inggris. Jelaskan mengapa atribut itu penting.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Perbaiki potongan ini agar valid:
+        <div class="kode" style="margin:.5rem 0">
+<pre><code>&lt;p&gt;Halo &lt;strong&gt;dunia&lt;/p&gt;&lt;/strong&gt;
+&lt;img src="foto.jpg"&gt;&lt;/img&gt;</code></pre>
+        </div>
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan komentar banner di atas file latihanmu berisi nama, tanggal,
+        dan tujuan halaman. Pastikan komentar berada setelah doctype.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman yang memiliki dua paragraf, masing-masing berisi
+        <code>strong</code>, <code>em</code>, dan <code>code</code>. Lalu
+        validasi di W3C. Perbaiki semua error sampai lolos.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="01_cara_kerja_web.html">&larr; Materi 01: Cara Kerja Web</a>
+    <a href="03_heading_paragraf.html">Materi 03: Heading &amp; Paragraf &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 02 · Struktur Dokumen HTML · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

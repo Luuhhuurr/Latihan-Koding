@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 18 - FLOAT DAN CLEARFIX
+  =============================================================================
+
+  PRASYARAT : materi 09 (display) dan materi 10 (position)
+  ESTIMASI  : 50 menit
+  FILE      : 02_layout/18_float_clearfix.html
+
+  PETA BAGIAN:
+    1. Float: apa itu dan cara kerjanya
+    2. floated kiri, kanan, dan teks yang membungkus
+    3. Properti clear: membatalkan efek float
+    4. Masalah:wadah float ikut menyusut
+    5. clearfix: pseudo-element untuk membenahi
+    6. Kenapa flexbox dan grid lebih baik
+    +  Latihan
+
+  CATATAN:
+    Float bukan untuk menyusun layoutmodern. Float lahir untukQUERY gambar
+    dalam teks, dan karena itu perilakunya "melayang" bukan "menempatkan".
+    Yang paling sering bikin bingung: elemen yang di-float lepas dari aliran
+    dokumen, sehingga wadahnya tidak ikut grow.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 18 — Float &amp; Clearfix</title>
+  <meta name="description" content="Materi CSS 18: cara kerja float, teks yang membungkus elemen melayang, properti clear, masalah wadah yang menyusut, teknik clearfix, dan perbandingannya dengan flexbox serta grid.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 18 --- */
+    .demo-18-kotak {
+      border: 2px dashed #7c8db5;
+      border-radius: 10px;
+      padding: .8rem;
+      background: #fff;
+      font-size: .9rem;
+      line-height: 1.55;
+    }
+    .demo-18-gambar {
+      width: 92px;
+      height: 92px;
+      background: linear-gradient(135deg, #4f46e5, #0e7490);
+      border-radius: 8px;
+    }
+    .demo-18-teks {
+      margin: 0 0 .6rem;
+    }
+    .demo-18-teks-akhir {
+      margin: 0;
+    }
+
+    /* tanpa penanganan apa pun: teks terakhir melebar penuh ke bawah
+       elemen yang melayang, dan wadah ikut menyusut */
+    .demo-18-mentasang .demo-18-gambar {
+      float: left;
+      margin: 0 .8rem .4rem 0;
+    }
+
+    /* pseudo-element clearfix: wadah dibuat memuat elemen melayang */
+    .demo-18-clearfix::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+
+    /* perbandingan dua sisi: satu jadi rusak, satu jadi rapi */
+    .demo-18-banding {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .9rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .demo-18-banding {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* penanda yang menunjuk bagian yang meluber */
+    .demo-18-penanda {
+      background: #fef2f2;
+      border-left: 3px solid #b91c1c;
+      padding: .5rem .6rem;
+      font-size: .82rem;
+      color: #7f1d1d;
+      border-radius: 0 8px 8px 0;
+    }
+    .demo-18-penanda-ok {
+      background: #ecfdf5;
+      border-left-color: #0f766e;
+      color: #115e59;
+    }
+
+    /* demo Indonesia: melayang kiri dan kanan bersebelahan */
+    .demo-18-berpasangan {
+      border: 2px solid #7c8db5;
+      border-radius: 10px;
+      padding: .8rem;
+      background: #fff;
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+    .demo-18-kiri {
+      float: left;
+      width: 88px;
+      height: 72px;
+      background: linear-gradient(135deg, #0e7490, #4f46e5);
+      border-radius: 8px;
+      color: #fff;
+      font-size: .74rem;
+      display: grid;
+      place-items: center;
+      margin: 0 .7rem .4rem 0;
+    }
+    .demo-18-kanan {
+      float: right;
+      width: 88px;
+      height: 72px;
+      background: linear-gradient(135deg, #b45309, #b91c1c);
+      border-radius: 8px;
+      color: #fff;
+      font-size: .74rem;
+      display: grid;
+      place-items: center;
+      margin: 0 0 .4rem .7rem;
+    }
+    .demo-18-bawah {
+      clear: both;
+      margin-top: .7rem;
+      padding: .5rem .6rem;
+      background: #eef0ff;
+      border-radius: 8px;
+      font-size: .82rem;
+      color: #312e81;
+    }
+
+    /* demo alternatif modern: flexbox menghasilkan hasil yang sama
+       tanpa perlu clearfix sama sekali */
+    .demo-18-modern {
+      display: flex;
+      gap: .8rem;
+      align-items: flex-start;
+      border: 2px solid #7c8db5;
+      border-radius: 10px;
+      padding: .8rem;
+      background: #fff;
+      font-size: .9rem;
+      line-height: 1.55;
+    }
+    .demo-18-modern-gambar {
+      flex: 0 0 92px;
+      height: 92px;
+      background: linear-gradient(135deg, #4f46e5, #0e7490);
+      border-radius: 8px;
+    }
+    .demo-18-modern p {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 18</p>
+    <h1>Float &amp; Clearfix</h1>
+    <p class="ringkas">
+      Float membuat elemen "melayang" ke sisi kiri atau kanan sambil
+      membiarkan teks di sekitarnya membungkusinya. Karena elemen yang
+      melayang keluar dari aliran dokumen, wadahnya sendiri tidak ikut
+      memuat isinya. Clearfix adalah caraurou untuk menutup celah itu,
+      dan Flexbox atau Grid kini bisa menggantikan perannya sepenuhnya.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula–menengah</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 09 (display), materi 10 (position)</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Float: apa itu dan cara kerjanya</a></li>
+      <li><a href="#bagian-2">Melayang ke kiri, ke kanan, dan teks yang membungkus</a></li>
+      <li><a href="#bagian-3">Properti clear: membatalkan efek float</a></li>
+      <li><a href="#bagian-4">Masalah: wadah float ikut menyusut</a></li>
+      <li><a href="#bagian-5">Clearfix: pseudo-element untuk membenahi</a></li>
+      <li><a href="#bagian-6">Kenapa Flexbox dan Grid lebih baik</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan apa yang terjadi pada elemen yang diberi <code>float</code> dan pada teks di sekitarnya.</li>
+      <li>Menggunakan <code>float</code> dan <code>clear</code> untuk menyisipkan gambar di dalam paragraf.</li>
+      <li>Mengenali gejala wadah yang menyusut dan bisa menjelaskan penyebabnya.</li>
+      <li>Menulis aturan clearfix dengan pseudo-element dan memilih kapan masih perlu dipakai.</li>
+      <li>Merombak sebuah contoh layout float menjadi Flexbox atau Grid.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Float: apa itu dan cara kerjanya</h2>
+
+    <p>
+      Dalam dokumen normal, setiap elemen <em>block</em> membentuk baris
+      baru dan mengisi lebar induknya. Float mengubah aturan itu: elemen
+      yang diberi <code>float</code> diambil keluar dari aliran tersebut
+      dan placed di sisi kiri atau kanan induknya, sementara teks di
+      sekitarnya adjusts untuk membungkusnya.
+    </p>
+
+    <p>
+      Kata kuncinya "dibungkus". Float bukan membuat kotak melayang di
+      udara seperti <code>position: absolute</code>. Yang terjadi adalah
+      teks menyusut ke sisi yang tersisa, seperti air mengalir di sekitar
+      batu yang ditenggelamkan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk paling umum</div>
+<pre><code>.gambar {
+  float: left;
+  margin: 0 1rem .5rem 0;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Nilai yang bisa dipakai pada properti float</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nilai</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>left</code></td>
+          <td>Melayang ke sisi kiri, teks membungkus di sebelah kanannya.</td>
+        </tr>
+        <tr>
+          <td><code>right</code></td>
+          <td>Melayang ke sisi kanan, teks membungkus di sebelah kirinya.</td>
+        </tr>
+        <tr>
+          <td><code>none</code></td>
+          <td>Nilai bawaan. Elemen kembali ke aliran dokumen biasa.</td>
+        </tr>
+        <tr>
+          <td><code>inline-start</code> / <code>inline-end</code></td>
+          <td>Ikuti arah menulis teks, jadi otomatis berubah saat halaman
+            memakai mode tulisan kanan-ke-kiri.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Float bukan untuk menyusun layout</strong>
+      Float dirancang untuk menyisipkan gambar atau kutipan di dalam
+      running text</em>, bukan untuk membuat kolom atau baris. Mulai
+      materi 11 kamu sudah punya Flexbox, yang menangani \'menyusun\' jauh
+      lebih mudah. Materi ini tetap penting karena float masih dipakai
+      di banyak situs lama dan perlu dipelihara.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Melayang ke kiri, ke kanan, dan teks yang membungkus</h2>
+
+    <p>
+      Saat elemen melayang, tinggi elemen itu dihapus dari perhitungan
+      tinggi induk. Teks yang mengikutinya pun&rsquo;s adjusted secara
+      otomatis. Kalau elemen yang melayang terlalu lebar, satu baris teks
+      bisaEven tidak muat sama sekali, dan baris itu melompat ke bawah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">dua elemen melayang bersebelahan</div>
+<pre><code>.kiri  { float: left;  width: 120px; }
+.kanan { float: right; width: 120px; }</code></pre>
+    </div>
+
+    <p>
+      Dua elemen yang melayang ke arah berbeda akan saling mendorong:
+      yang melayang lebih dulu akananni occupies sudut, dan yang berikutnya
+      Flows ke bawah kalau tidak ada ruang.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Dua elemen melayang: satu ke kiri, satu ke kanan</p>
+      <div class="demo-18-berpasangan">
+        <div class="demo-18-kiri">kiri</div>
+        <div class="demo-18-kanan">kanan</div>
+        <p style="margin:0">
+          Teks di antara keduanya mengisi ruang yang tersisa di tengah.
+          Perhatikan bahwa kedua kotak melayang mengambil tinggi sendiri,
+          sedangkan teks di bawahnya mulai setelah keduanya. Baris paling
+          bawah elemen ini memakai <code>clear: both</code> supaya tidak
+          ada teks yang ikut tersesat ke samping.
+        </p>
+        <div class="demo-18-bawah">
+          Elemen ini memakai <code>clear: both</code>, jadi ia selalu
+          mulai di bawah kedua elemen yang melayang.
+        </div>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Lebar melayang yang kelewat besar bikin baris kosong</strong>
+      Kalau lebar elemen yang melayang sudah melebihi lebar induknya,
+      teks tidak punya tempat untuk membungkus dan seluruh paragraf
+      terdorong ke bawah. Gejalanya=&nbsp;jarak kosong yang aneh di
+      bagian atas paragraf.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Properti clear: membatalkan efek float</h2>
+
+    <p>
+      <code>clear</code> dipakai pada elemen yang ingin "mulai di bawah"
+      elemen yang melayang. Elemen dengan <code>clear</code> yang cocok
+      akan turun melewati float yang berada di atasnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">memaksa elemen turun ke bawah elemen melayang</div>
+<pre><code>.footer {
+  clear: both;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Nilai yang bisa dipakai pada properti clear</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nilai</th>
+          <th scope="col">Perilaku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>left</code></td>
+          <td>Turun melewati float yang melayang ke kiri.</td>
+        </tr>
+        <tr>
+          <td><code>right</code></td>
+          <td>Turun melewati float yang melayang ke kanan.</td>
+        </tr>
+        <tr>
+          <td><code>both</code></td>
+          <td>Turun melewati keduanya. Paling sering dipakai.</td>
+        </tr>
+        <tr>
+          <td><code>none</code></td>
+          <td>Nilai bawaan, tidak melakukan apa pun.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Cara membakura efek float di browser lama adalah menyisipkan elemen
+      kosong yang diberi <code>clear</code>. Cara itu menambah elemen
+      yang tidak perlu, dan itulah salah satu alasan teknik
+      <code>clearfix</code> populer.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cara lama: elemen kosong sebagai pengusir</div>
+<pre><code>&lt;div class="kartu"&gt;
+  &lt;img src="gambar.jpg" alt="" class="kiri"&gt;
+  &lt;p&gt;Teks paragraf…&lt;/p&gt;
+  &lt;div style="clear: both"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Clear tidak menghapus float, hanya mengalahkannya</strong>
+      Elemen yang melayang tetap melayang. Yang dilakukan <code>clear</code>
+      adalah membuat elemen berikutnya turun ke bawahnya. Kalau floated
+      elemennya masih ada di sisi kiri, elemen itu akan terlihat
+      menonjol melewati batas baris.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Masalah: wadah float ikut menyusut</h2>
+
+    <p>
+      Ini masalah paling penting dari materi ini. Karena elemen yang
+      melayang dikeluarkan dari aliran dokumen, contributions\nya terhadap
+      tinggi induk dihitung sebagai nol. Akibatnya, wadah yang hanya
+      berisi elemen melayang akan memiliki tinggi sama dengan isi
+      non-float-nya saja, sering kali <code>0px</code>.
+    </p>
+
+    <p>
+      Gejalanya mudah dikenali: latar belakang atau garis bawah wadah
+      terpotong, sehingga elemen yang melayang terlihat "meluber" keluar
+      dari kotaknya.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Bandingkan wadah tanpa penanganan dan wadah yang sudah dibenahi</p>
+      <div class="demo-18-banding">
+
+        <div>
+          <p style="margin:0 0 .4rem;font-weight:700;font-size:.86rem">Tanpa penanganan</p>
+          <div class="demo-18-kotak demo-18-mentasang">
+            <div class="demo-18-gambar"></div>
+            <p class="demo-18-teks">
+              Teks paragraf ini membungkus kotak ungu. Kotak itu melayang
+              ke kiri sehingga baris-baris pertama menyempit ke sisinya.
+            </p>
+            <p class="demo-18-teks-akhir">
+              Paragraf penutup. Karena melayang keluar dari aliran, baris
+              ini memakai lebar penuh dan began melompat ke bawah kotak
+              gambar.
+            </p>
+          </div>
+          <p class="demo-18-penanda" style="margin:.5rem 0 0">
+            Wadah ini menyusut: garis abu-abunya memotong kotak gambar,
+            dan paragraf terakhir melebar melewati sisa ruang.
+          </p>
+        </div>
+
+        <div>
+          <p style="margin:0 0 .4rem;font-weight:700;font-size:.86rem">Dengan clearfix</p>
+          <div class="demo-18-kotak demo-18-mentasang demo-18-clearfix">
+            <div class="demo-18-gambar"></div>
+            <p class="demo-18-teks">
+              Teks paragraf ini membungkus kotak ungu. Kotak itu melayang
+              ke kiri sehingga baris-baris pertama menyempit ke sisinya.
+            </p>
+            <p class="demo-18-teks-akhir">
+              Paragraf penutup. Paragraf ini masih boleh melebar penuh,
+              karena tidak ada lagi elemen melayang di sebelah kanannya.
+            </p>
+          </div>
+          <p class="demo-18-penanda demo-18-penanda-ok" style="margin:.5rem 0 0">
+            Wadah ini ikut memuat kotak gambar, jadi garisnya rapi dan
+            paragraf terakhir memakai lebar penuh seperti seharusnya.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Gejala lain: elemen berikutnya naik ke atas</strong>
+      Kalau wadah floated\to&apos; punya tinggi, elemen setelahnya bisa naik
+      ke samping dan melayang di atas konten yang seharusnya di bawahnya.
+      Kalau kamu melihat konten yang "menempel" di sudut halaman, cek
+      apakah ada float di atasnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Clearfix: pseudo-element untuk membenahi</h2>
+
+    <p>
+      <code>clearfix</code> adalah nama informal untuk pola CSS yang
+      membuat wadah memuat elemen-elemen yang melayang. Ide dasarnya
+      sederhana: tambahkan satu elemen pseudo di akhir wadah, beri
+      <code>clear: both</code>, lalu jangan munculkan isinya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola clearfix klasik</div>
+<pre><code>.wadah {
+  /* opsional: memicu BFC agar float di dalam tidak keluar */
+  display: flow-root;
+}
+
+.wadah::after {
+  content: "";
+  display: block;
+  clear: both;
+}</code></pre>
+    </div>
+
+    <p>
+      <code>::after</code> membuat browser membuat elemen semu sebagai
+      anak terakhir dari wadah. Karena elemen itu diberi
+      <code>clear: both</code>, ia turun ke bawah semua elemen yang
+      melayang, dan tinggi wadah ikut memuatnya. Isinya sengaja dikosongkan
+      supaya tidak terlihat.
+    </p>
+
+    <h3>Versi modern: display: flow-root</h3>
+    <p>
+      CSS modern punya cara yang lebih ringkas. Properti
+      <code>display: flow-root</code> membuat elemen menjadi konteks
+      format baru, yaitu lingkungan tempat float dihitung sebagai
+      bagian dari tinggi induk. Tidak ada pseudo-element, tidak ada
+      elemen tambahan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">mengganti clearfix dengan satu baris</div>
+<pre><code>.wadah {
+  display: flow-root;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Perbandingan cara membenahi wadah float</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cara</th>
+          <th scope="col">Kelebihan</th>
+          <th scope="col">Kekurangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Elemen kosong + <code>clear</code></td>
+          <td>Bekerja di browser sangat lama.</td>
+          <td>Menambah elemen yang tidak berarti; sulit dibaca.</td>
+        </tr>
+        <tr>
+          <td><code>::after</code> + <code>clear</code></td>
+          <td>Tanpa elemen tambahan; jadi pola baku.</td>
+          <td>Perlu pseudo-element,-awalnya membingungkan.</td>
+        </tr>
+        <tr>
+          <td><code>display: flow-root</code></td>
+          <td>Satu baris, tanpa pseudo-element.</td>
+          <td>Tidak didukung browser lama.</td>
+        </tr>
+        <tr>
+          <td>Flexbox atau Grid</td>
+          <td>Masalah float sama sekali tidak muncul.</td>
+          <td>Perlu menulis ulang struktur layout.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Kalau bisa, jangan pakai clearfix sama sekali</strong>
+     -clearfix exists sebagai \'obat\' untuk layout yang salah sejak awal.
+      Kalau elemen yang melayang sebenarnya meant untuk jadi kolom, pakai
+      Flexbox. Kalau meant untuk jadi grid kartu, pakai CSS Grid.
+      Clearfix baru layak dipakai pada teks yang memang perlu membungkus
+      gambar.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Kenapa Flexbox dan Grid lebih baik</h2>
+
+    <p>
+      Float menyelesaikan masalah yang salah: mencoba menyusun layout
+      dengan alat yang tidak dibuat untuk itu. Akibatnya, banyak aturan
+      sampingan yang harus ditambahkan, dan setiap aturan sampingan itu
+      bisa bertabrakan dengan yang lain.
+    </p>
+
+    <p>
+      Flexbox dan Grid membangun layout dari atas ke bawah secara
+      terstruktur. Tinggi wadah dihitung otomatis, urutan elemen bisa
+      diatur tanpa mengubah HTML, dan tidak ada elemen yang keluar dari
+      wadahnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">versi float: butuh dua aturan tambahan</div>
+<pre><code>.wadah { overflow: hidden; }        /* paksa pemotongan, bisa menyembunyikan isi */
+.kartu  { float: left; width: 48%; }  /* presisi lebar manual */</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">versi flexbox: cukup dua baris</div>
+<pre><code>.wadah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.kartu {
+  flex: 1 1 12rem;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil yang sama, ditulis dengan cara modern</p>
+      <div class="demo-18-modern">
+        <div class="demo-18-modern-gambar"></div>
+        <p>
+          Kotak biru di sebelah kiri memakai
+          <code>flex: 0 0 92px</code> supaya lebarnya tetap. Teks di
+          sebelah kanan otomatis mengisi ruang yang tersisa, dan wadahnya
+          sendiri tidak pernah menyusut. Tidak ada <code>float</code>,
+          tidak ada <code>clear</code>, tidak ada pseudo-element.
+        </p>
+      </div>
+    </div>
+
+    <h3>Ilustrasi risiko float yang harus diwaspadai</h3>
+    <p>
+      Salah satu masalah nyata float adalah elemen yang melayang dapat
+      menimpa konten lain yang tidak ikut di dalam wadahnya. Kalau sebuah
+      elemen melayang diberi <code>position: absolute</code> di atasnya,
+      hasilnya bisa melompat ke atas halaman.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">kombinasi yang sering mencelakai</div>
+<pre><code>.gambar {
+  float: left;
+  position: absolute;  /* jangan gabungkan seperti ini */
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan mengombinasikan float dengan position</strong>
+      floated elemen yang diberi <code>position: absolute</code> kehilangan
+      tempatnya di aliran dokumen dan bisa melompat ke sudut halaman.
+      Pilih salah satu: melayang dengan <code>float</code>, atau
+      ditempatkan dengan <code>position</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di folder
+      <code>latihan-18/</code>, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis satu aturan yang membuat gambar di dalam paragraf melayang
+        ke kiri dengan jarak 1 rem di sebelah kanannya. Jelaskan
+        bedanya <code>float: left</code> dengan
+        <code>position: absolute</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat dua elemen melayang, satu ke kiri dan satu ke kanan, di dalam
+        satu wadah. Tambahkan elemen terakhir yang memakai
+        <code>clear: both</code> sehingga ia mulai di bawah keduanya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ulangi soal sebelumnya, kali ini dengan teknik
+        <code>::after</code> + <code>clear: both</code>. Hitung berapa
+        elemen yang kamu tambahkan di HTML dan berapa yang bisa dihemat.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat wadah yang memuat satu gambar melayang dan tiga paragraf.
+        Tanpa memakai <code>clear</code> atau <code>clearfix</code>,
+        tunjukkan hasilnya, lalu perbaiki dengan
+        <code>display: flow-root</code>. Jelaskan apa yang berubah pada
+        tinggi wadah.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bangun tiga kartu berita yang tadinya disusun dengan float
+        menjadi layout Flexbox. Gunakan <code>flex-wrap</code> dan
+        <code>gap</code> sehingga kartu otomatis turun ke baris baru
+        pada layar sempit. Uji di lebar 360 piksel.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat satu halaman artikel yang memuat galeri gambar di dalam teks
+        sekaligus sidebar tetap. Gunakan float hanya untuk gambar di
+        dalam teks, dan Flexbox untuk sidebar. Jelaskan dengan kalimat
+       mu sendiri bagian mana yang akan rusak kalau float dipakai untuk
+        seluruh layout, dan kenapa.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="17_transisi_animasi.html">&larr; Materi 17: Transisi &amp; Animasi</a>
+    <a href="19_styling_form.html">Materi 19: Styling Form &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 18 · Float &amp; Clearfix · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

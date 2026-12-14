@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "judul": "Apa itu REST API",
+    "kategori": "dasar",
+    "ringkas": "REST adalah gaya arsitektur yang memakai HTTP untuk berpindah data antar program.",
+    "isi": "REST API memakai metode HTTP untuk menjelaskan maksud permintaan: GET untuk membaca, POST untuk menambah, PUT untuk mengubah, dan DELETE untuk menghapus."
+  },
+  {
+    "id": 2,
+    "judul": "Menjawab dengan JSON",
+    "kategori": "dasar",
+    "ringkas": "Format JSON ringan dan mudah dibaca oleh program maupun manusia.",
+    "isi": "Sebelum mengirim JSON, PHP harus memberi header Content-Type dengan nilai application/json supaya client tahu cara membacanya."
+  },
+  {
+    "id": 3,
+    "judul": "Kode status HTTP",
+    "kategori": "dasar",
+    "ringkas": "Kode status memberi tahu client apa yang terjadi pada server.",
+    "isi": "200 berarti berhasil, 201 berarti data baru dibuat, 400 berarti permintaan tidak valid, 404 berarti data tidak ditemukan, dan 500 berarti ada kesalahan di server."
+  },
+  {
+    "id": 4,
+    "judul": "Menyaring dengan query string",
+    "kategori": "javascript",
+    "ringkas": "Parameter query string dipakai untuk memfilter dan mencari data.",
+    "isi": "Contohnya permintaan dengan id=2 akan mengembalikan satu artikel, sedangkan permintaan dengan kategori=dasar akan mengembalikan semua artikel kategori tersebut."
+  },
+  {
+    "id": 5,
+    "judul": "Menganggil API dari browser",
+    "kategori": "javascript",
+    "ringkas": "Fungsi fetch membaca hasil dari endpoint JSON.",
+    "isi": "Saat memakai fetch dari halaman yang disajikan lewat file lokal, permintaan bisa gagal karena kebijakan keamanan peramban. Jalankan server PHP agar keduanya berada di origin yang sama."
+  }
+]

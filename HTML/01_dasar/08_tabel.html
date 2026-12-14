@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 08 - TABEL
+  =============================================================================
+
+  PRASYARAT : Materi 07
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/08_tabel.html
+
+  PETA BAGIAN:
+    1. Kapan memakai tabel (dan kapan tidak)
+    2. Struktur tabel yang lengkap
+    3. Header, scope, dan caption
+    4. colspan dan rowspan
+    5. Tabel data yang panjang
+    6. Tabel responsif
+    7. Kesalahan umum
+    +  Latihan
+
+  INTI:
+    Tabel HANYA untuk data yang berhubungan baris-kolom.
+    Tabel BUKAN alat tata letak halaman (itu tugas CSS).
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 08 — Tabel</title>
+  <meta name="description" content="Materi HTML 08: table, caption, thead, tbody, tfoot, th, td, scope, colspan, rowspan, dan tabel responsif.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 08</p>
+    <h1>Tabel</h1>
+    <p class="ringkas">
+      Tabel adalah salah satu struktur paling tua di HTML, dan yang paling
+      sering disalahgunakan. Pelajari struktur yang benar, lalu lihat bagaimana
+      tabel tetap terbaca di layar sempit.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: Materi 07</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kapan memakai tabel?</a></li>
+      <li><a href="#bagian-2">Struktur tabel</a></li>
+      <li><a href="#bagian-3">Header, scope, caption</a></li>
+      <li><a href="#bagian-4">colspan &amp; rowspan</a></li>
+      <li><a href="#bagian-5">Tabel panjang</a></li>
+      <li><a href="#bagian-6">Tabel responsif</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis tabel data yang lengkap dan valid.</li>
+      <li>Menghubungkan header dengan sel memakai <code>scope</code>.</li>
+      <li>Menggabungkan sel dengan <code>colspan</code>/<code>rowspan</code>.</li>
+      <li>Membedakan tabel data dan tabel tata letak.</li>
+      <li>Membuat tabel bisa digulir di layar sempit.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kapan memakai tabel (dan kapan tidak)</h2>
+
+    <p>
+      Gunakan tabel ketika data punya <strong>dua dimensi</strong>: setiap baris
+      adalah satu objek, setiap kolom adalah satu atribut.
+    </p>
+
+    <table>
+      <caption>Cocok untuk tabel</caption>
+      <thead>
+        <tr><th scope="col">Contoh</th><th scope="col">Mengapa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Jadwal pelajaran</td><td>Hari × jam.</td></tr>
+        <tr><td>Daftar harga</td><td>Produk × ukuran/harga.</td></tr>
+        <tr><td>Perbandingan paket</td><td>Fitur × paket.</td></tr>
+        <tr><td>Rekap nilai</td><td>Siswa × mata pelajaran.</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      <strong>Jangan</strong> memakai tabel untuk menyusun tata letak halaman
+      (misalnya kolom sidebar dan konten). Itu praktik era 2000-an yang
+      merusak aksesibilitas dan responsivitas. Gunakan CSS Grid/Flexbox.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Tanda kamu salah pakai tabel</strong>
+      Jika tidak ada hubungan baris–kolom yang bermakna, atau kamu memakai
+      tabel hanya agar dua blok berdampingan, itu bukan tabel data.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Struktur tabel yang lengkap</h2>
+
+    <div class="kode">
+      <div class="kode-judul">kerangka tabel</div>
+<pre><code>&lt;table&gt;
+  &lt;caption&gt;Daftar harga kopi&lt;/caption&gt;
+
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Produk&lt;/th&gt;
+      &lt;th scope="col"&gt;Ukuran&lt;/th&gt;
+      &lt;th scope="col"&gt;Harga&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Espresso&lt;/th&gt;
+      &lt;td&gt;30 ml&lt;/td&gt;
+      &lt;td&gt;Rp 18.000&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+
+  &lt;tfoot&gt;
+    &lt;tr&gt;
+      &lt;td colspan="2"&gt;Rata-rata&lt;/td&gt;
+      &lt;td&gt;Rp 22.000&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Istilah dalam tabel</caption>
+      <thead>
+        <tr><th scope="col">Elemen</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>table</code></td><td>Wadah seluruh tabel.</td></tr>
+        <tr><td><code>caption</code></td><td>Judul tabel; harus anak langsung <code>table</code>.</td></tr>
+        <tr><td><code>thead</code></td><td>Baris header.</td></tr>
+        <tr><td><code>tbody</code></td><td>Isi data.</td></tr>
+        <tr><td><code>tfoot</code></td><td>Ringkasan/kaki tabel.</td></tr>
+        <tr><td><code>tr</code></td><td>Satu baris (<em>table row</em>).</td></tr>
+        <tr><td><code>th</code></td><td>Sel header (<em>table header</em>).</td></tr>
+        <tr><td><code>td</code></td><td>Sel data (<em>table data</em>).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Hasil render</p>
+      <table style="margin-bottom:0">
+        <caption>Daftar harga kopi</caption>
+        <thead>
+          <tr>
+            <th scope="col">Produk</th>
+            <th scope="col">Ukuran</th>
+            <th scope="col">Harga</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Espresso</th>
+            <td>30 ml</td>
+            <td>Rp 18.000</td>
+          </tr>
+          <tr>
+            <th scope="row">Latte</th>
+            <td>240 ml</td>
+            <td>Rp 28.000</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Rata-rata</td>
+            <td>Rp 23.000</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p>
+      <code>thead</code>, <code>tbody</code>, dan <code>tfoot</code> sebenarnya
+      opsional: browser akan membuat <code>tbody</code> otomatis. Tetapi
+      menuliskannya membuat struktur eksplisit dan lebih mudah diatur CSS.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Header, scope, dan caption</h2>
+
+    <p>
+      Pembaca layar membacakan header yang tepat untuk setiap sel. Atribut
+      <code>scope</code> menjelaskan apakah header berlaku untuk kolom, baris,
+      atau kelompok.
+    </p>
+
+    <ul>
+      <li><code>scope="col"</code> — header di baris atas, berlaku untuk
+        seluruh kolom.</li>
+      <li><code>scope="row"</code> — header di kolom kiri, berlaku untuk
+        seluruh baris.</li>
+      <li><code>scope="colgroup"</code> / <code>"rowgroup"</code> — untuk
+        grup yang digabung.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Tabel dengan header baris dan kolom</p>
+      <table style="margin-bottom:0">
+        <caption>Nilai akhir semester</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nama</th>
+            <th scope="col">HTML</th>
+            <th scope="col">CSS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Ayu</th>
+            <td>90</td>
+            <td>85</td>
+          </tr>
+          <tr>
+            <th scope="row">Bima</th>
+            <td>78</td>
+            <td>92</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      <code>caption</code> memberi judul yang terhubung langsung ke tabel. Ini
+      lebih baik daripada menaruh <code>h3</code> di atas tabel tanpa hubungan
+      semantik.
+    </p>
+
+    <aside class="tips">
+      <strong>Jangan sembunyikan caption</strong>
+      Jika desain tidak menginginkan caption terlihat, sembunyikan dengan CSS
+      (teknik <em>visually hidden</em>), jangan dihapus. Pembaca layar tetap
+      membutuhkannya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> colspan dan rowspan</h2>
+
+    <p>
+      <code>colspan</code> menggabungkan sel ke samping (kolom),
+      <code>rowspan</code> menggabungkan sel ke bawah (baris). Nilainya adalah
+      jumlah sel yang digabung.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">jadwal dengan gabungan</div>
+<pre><code>&lt;tr&gt;
+  &lt;th scope="row"&gt;Senin&lt;/th&gt;
+  &lt;td colspan="2"&gt;Workshop HTML&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+  &lt;th scope="row"&gt;Selasa&lt;/th&gt;
+  &lt;td rowspan="2"&gt;Proyek&lt;/td&gt;
+  &lt;td&gt;Mentoring&lt;/td&gt;
+&lt;/tr&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil colspan dan rowspan</p>
+      <table style="margin-bottom:0">
+        <caption>Jadwal kelas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hari</th>
+            <th scope="col">Pagi</th>
+            <th scope="col">Siang</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Senin</th>
+            <td colspan="2">Workshop HTML (gabungan dua kolom)</td>
+          </tr>
+          <tr>
+            <th scope="row">Selasa</th>
+            <td rowspan="2">Proyek (gabungan dua baris)</td>
+            <td>Mentoring</td>
+          </tr>
+          <tr>
+            <th scope="row">Rabu</th>
+            <td>Presentasi</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Hitung jumlah sel dengan cermat. Jika sebuah baris punya
+      <code>rowspan="2"</code> dari baris sebelumnya, baris berikutnya harus
+      mengurangi satu <code>td</code>. Kesalahan di sini membuat tabel
+      “miring” dan sulit dibaca.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Tabel data yang panjang</h2>
+
+    <p>
+      Untuk tabel besar, bagi informasi menjadi bagian yang jelas dan
+      pertimbangkan:
+    </p>
+
+    <ul>
+      <li><strong>Urutan baris</strong> yang logis (tanggal, nama, harga).</li>
+      <li><strong>Header tetap terlihat</strong> saat menggulir — bisa dengan
+        CSS <code>position: sticky</code>.</li>
+      <li><strong>Angka rata kanan</strong> agar mudah dibandingkan (CSS).</li>
+      <li><strong>Zebra stripe</strong> tipis untuk membantu mata mengikuti
+        baris (CSS <code>:nth-child</code>).</li>
+      <li><strong>Ringkasan di <code>tfoot</code></strong> untuk total.</li>
+    </ul>
+
+    <p>
+      Jangan membuat tabel 50 kolom. Jika data terlalu lebar, pertimbangkan
+      memecahnya menjadi beberapa tabel atau tampilan detail per item.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Tabel responsif</h2>
+
+    <p>
+      Tabel lebar tidak bisa “dikecilkan” tanpa batas. Solusi paling aman:
+      bungkus dengan container yang bisa digulir horizontal.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">wrapper gulir</div>
+<pre><code>&lt;div style="overflow-x: auto;"&gt;
+  &lt;table&gt;
+    ...
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Tabel lebar di dalam wrapper (coba gulir)</p>
+      <div style="overflow-x:auto">
+        <table style="min-width:640px;margin-bottom:0">
+          <caption>Perbandingan paket (contoh lebar)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Fitur</th>
+              <th scope="col">Gratis</th>
+              <th scope="col">Personal</th>
+              <th scope="col">Bisnis</th>
+              <th scope="col">Enterprise</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Halaman</th><td>1</td><td>10</td><td>Tak terbatas</td><td>Tak terbatas</td></tr>
+            <tr><th scope="row">Domain sendiri</th><td>Tidak</td><td>Ya</td><td>Ya</td><td>Ya</td></tr>
+            <tr><th scope="row">Dukungan</th><td>Komunitas</td><td>Email</td><td>Prioritas</td><td>Dedicated</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Alternatif di layar sangat sempit</strong>
+      Beberapa desain mengubah tabel menjadi daftar kartu per baris memakai
+      CSS. Itu keputusan desain, bukan HTML. Struktur tabel tetap sama.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Memakai tabel untuk layout</strong> → gunakan CSS Grid/Flexbox.</li>
+      <li><strong>Tidak ada <code>th</code></strong> → semua sel menjadi
+        <code>td</code>, header hilang.</li>
+      <li><strong>Lupa <code>scope</code></strong> → pembaca layar menebak
+        hubungan header.</li>
+      <li><strong>Sel gabungan tidak dihitung</strong> → baris tidak sejajar.</li>
+      <li><strong>Menghapus <code>caption</code></strong> demi desain →
+        sembunyikan dengan CSS, jangan hapus.</li>
+      <li><strong>Tabel tanpa wrapper</strong> → merusak layout di ponsel.</li>
+      <li><strong>Data kosong memakai <code>&amp;nbsp;</code></strong> →
+        gunakan tanda “–” atau kosongkan dengan keterangan.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tabel 3×3 berisi jadwal harian dengan <code>caption</code> dan
+        <code>th</code> untuk hari dan jam.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tabel harga 3 produk × 2 ukuran. Tambahkan <code>tfoot</code>
+        berisi rata-rata harga.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat tabel jadwal dengan satu sel <code>colspan="3"</code> dan satu sel
+        <code>rowspan="2"</code>. Hitung ulang jumlah sel agar sejajar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan <code>scope="col"</code> dan <code>scope="row"</code> pada
+        tabel nilai. Jelaskan manfaatnya bagi pembaca layar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bungkus tabel lebar dengan <code>overflow-x: auto</code>. Uji di jendela
+        sempit dan pastikan tidak ada halaman yang ikut bergeser.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Daftar Nilai” berisi tabel 6 siswa × 5 mapel, header
+        kolom dan baris, caption, tfoot rata-rata, serta wrapper responsif.
+        Validasi di W3C.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="07_list.html">&larr; Materi 07: List</a>
+    <a href="09_div_span.html">Materi 09: div &amp; span &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 08 · Tabel · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 22 - PROYEK 2: DASHBOARD ADMIN
+  =============================================================================
+
+  PRASYARAT : materi 11 (flexbox), 12 (grid), 13 (responsive), 19 (position)
+  ESTIMASI  : 100 menit
+  FILE      : 03_proyek/22_proyek_dashboard.html
+
+  PETA BAGIAN:
+    1. Brief dan requirement proyek
+    2. Wireframe kasar (sebelum ada CSS)
+    3. Hasil akhir: dashboard yang jalan
+    4. Struktur HTML proyek
+    5. CSS lengkap proyek
+    6. Penjelasan CSS: property dan alasan nilainya
+    +  Latihan
+
+  CATATAN:
+    Semua kelas CSS proyek memakai awalan .dash / .dash-... supaya tidak
+    menabrak kelas halaman materi seperti .kartu atau .grid-2.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 22 — Proyek 2: Dashboard Admin</title>
+  <meta name="description" content="Materi CSS 03_proyek: membangun dashboard admin dengan CSS Grid area, sidebar sticky, kartu statistik, tabel data, dan layout responsif, lengkap dengan brief, wireframe, HTML/CSS jadi, dan penjelasan.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+
+  <!-- --- proyek 22: dashboard admin NusaData --- -->
+  <style>
+    /* =======================================================================
+       PROYEK 22 - CSS DASHBOARD ADMIN "NusaData"
+       ---------------------------------------------------------------------------
+       Semua selector diawali .dash supaya CSS proyek ini tidak memengaruhi
+       halaman materi ini, dan tidak menabrak kelas dari materi.css
+       (.kartu, .grid-2, .demo, .catatan, dan sejenisnya).
+
+       Urutan file:
+         1. Token warna dan reset lokal
+         2. Shell: grid area sidebar + header + konten
+         3. Topbar
+         4. Sidebar (position: sticky)
+         5. Kartu statistik
+         6. Panel, grafik batang, meter
+         7. Tabel data
+         8. Daftar aktivitas
+         9. Media query (sidebar jadi baris)
+       ======================================================================= */
+
+    .dash {
+      --d-bg: #f4f6fb;
+      --d-panel: #ffffff;
+      --d-ink: #101828;
+      --d-muted: #667085;
+      --d-line: #e4e7ec;
+      --d-brand: #4f46e5;
+      --d-brand-soft: #eef0ff;
+      --d-ok: #067647;
+      --d-ok-soft: #ecfdf3;
+      --d-warn: #b54708;
+      --d-warn-soft: #fffaeb;
+      --d-fail: #b42318;
+      --d-fail-soft: #fef3f2;
+      --d-side: #101828;
+      --d-side-ink: #cbd5e1;
+      --d-top-h: 58px;
+
+      margin: 1rem 0;
+      border: 1px solid var(--d-line);
+      border-radius: 18px;
+      background: var(--d-bg);
+      color: var(--d-ink);
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+
+    .dash *,
+    .dash *::before,
+    .dash *::after { box-sizing: border-box; }
+
+    .dash h3,
+    .dash h4 { margin: 0; line-height: 1.25; }
+
+    .dash p { margin: 0; }
+
+    .dash ul { margin: 0; padding: 0; list-style: none; }
+
+    .dash a { color: inherit; text-decoration: none; }
+
+    .dash input {
+      font: inherit;
+      color: inherit;
+      margin: 0;
+    }
+
+    /* 2. Shell: CSS Grid dengan area bernama ------------------------------- */
+    .dash-shell {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "topbar topbar"
+        "sidebar main";
+      border-radius: 18px;
+      /* PENTING: jangan pakai overflow:hidden di sini.
+         overflow yang bukan visible membuat elemen jadi "scroll container"
+         dan position:sticky di dalamnya ikut terkunci. */
+    }
+
+    /* 3. Topbar ------------------------------------------------------------ */
+    .dash-topbar {
+      grid-area: topbar;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      height: var(--d-top-h);
+      padding: 0 1.1rem;
+      background: var(--d-panel);
+      border-bottom: 1px solid var(--d-line);
+      border-radius: 18px 18px 0 0;
+    }
+
+    .dash-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .dash-brand .logo {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--d-brand);
+      color: #fff;
+      font-size: .85rem;
+    }
+
+    .dash-cari {
+      flex: 1 1 auto;
+      max-width: 320px;
+      padding: .45rem .7rem;
+      border: 1px solid var(--d-line);
+      border-radius: 10px;
+      background: var(--d-bg);
+      font-size: .88rem;
+    }
+
+    .dash-cari:focus {
+      outline: 2px solid var(--d-brand);
+      outline-offset: 1px;
+    }
+
+    .dash-akun {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .dash-akun .nama { font-size: .85rem; color: var(--d-muted); }
+
+    .dash-akun .avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--d-brand-soft);
+      color: var(--d-brand);
+      font-weight: 800;
+      font-size: .85rem;
+    }
+
+    /* 4. Sidebar ----------------------------------------------------------- */
+    .dash-sidebar {
+      grid-area: sidebar;
+      position: sticky;
+      /* top sedikit di bawah tinggi topbar supaya sidebar tidak tertutup */
+      top: var(--d-top-h);
+      align-self: start;
+      height: calc(100vh - var(--d-top-h));
+      overflow-y: auto;
+      padding: 1.1rem .9rem;
+      background: var(--d-side);
+      color: var(--d-side-ink);
+      border-radius: 0 0 0 18px;
+    }
+
+    .dash-nav-judul {
+      margin: 0 0 .4rem .55rem;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    .dash-nav-list { display: grid; gap: .15rem; }
+
+    .dash-nav-item {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .5rem .6rem;
+      border-radius: 9px;
+      font-size: .88rem;
+      font-weight: 600;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .dash-nav-item:hover { background: #1d2939; color: #fff; }
+
+    .dash-nav-item.is-active {
+      background: var(--d-brand);
+      color: #fff;
+    }
+
+    .dash-nav-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .7;
+    }
+
+    .dash-sidebar-kaki {
+      margin-top: 1.4rem;
+      padding: .8rem;
+      border-radius: 12px;
+      background: #1d2939;
+      font-size: .78rem;
+      color: #94a3b8;
+    }
+
+    .dash-sidebar-kaki b { display: block; color: #fff; font-size: .85rem; }
+
+    /* 5. Konten utama + kartu statistik ----------------------------------- */
+    .dash-main {
+      grid-area: main;
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      padding: 1.1rem;
+      min-width: 0;
+    }
+
+    .dash-panel {
+      background: var(--d-panel);
+      border: 1px solid var(--d-line);
+      border-radius: 14px;
+      padding: 1rem 1.1rem 1.15rem;
+      min-width: 0;
+    }
+
+    .dash-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .4rem .8rem;
+      margin-bottom: .85rem;
+    }
+
+    .dash-panel-head h3 { font-size: 1rem; }
+
+    .dash-periode {
+      font-size: .76rem;
+      color: var(--d-muted);
+      border: 1px solid var(--d-line);
+      border-radius: 999px;
+      padding: .15rem .6rem;
+    }
+
+    .dash-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: .8rem;
+    }
+
+    .dash-stat {
+      display: grid;
+      gap: .25rem;
+      padding: .85rem .95rem;
+      border: 1px solid var(--d-line);
+      border-radius: 12px;
+      background: var(--d-bg);
+    }
+
+    .dash-stat .label {
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--d-muted);
+    }
+
+    .dash-stat .nilai {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .dash-stat .delta {
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    .dash-stat .delta.up { color: var(--d-ok); }
+    .dash-stat .delta.down { color: var(--d-fail); }
+    .dash-stat .delta.flat { color: var(--d-muted); }
+
+    /* 6. Panel dua kolom + grafik batang ----------------------------------- */
+    .dash-split {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .dash-chart {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      align-items: end;
+      gap: .55rem;
+      height: 165px;
+      padding-top: .5rem;
+      border-bottom: 1px solid var(--d-line);
+    }
+
+    .dash-chart .bar {
+      height: calc(var(--v) * 1%);
+      min-height: 4px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, #818cf8, var(--d-brand));
+    }
+
+    .dash-chart .bar.peak { background: linear-gradient(180deg, #34d399, var(--d-ok)); }
+
+    .dash-chart-label {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: .55rem;
+      margin-top: .4rem;
+      font-size: .7rem;
+      color: var(--d-muted);
+      text-align: center;
+    }
+
+    .dash-meter-list { display: grid; gap: .85rem; }
+
+    .dash-meter-row { display: grid; gap: .3rem; }
+
+    .dash-meter-row .keterangan {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+    }
+
+    .dash-meter-row .keterangan span:last-child { color: var(--d-muted); }
+
+    .dash-meter {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--d-line);
+      overflow: hidden;
+    }
+
+    .dash-meter i {
+      display: block;
+      height: 100%;
+      width: var(--p);
+      border-radius: inherit;
+      background: var(--d-brand);
+    }
+
+    .dash-meter i.ok { background: var(--d-ok); }
+    .dash-meter i.warn { background: #f79009; }
+
+    /* 7. Tabel data -------------------------------------------------------- */
+    .dash-tabel-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--d-line);
+      border-radius: 12px;
+    }
+
+    .dash-tabel {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      min-width: 560px;
+    }
+
+    .dash-tabel th,
+    .dash-tabel td {
+      padding: .6rem .8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--d-line);
+      white-space: nowrap;
+    }
+
+    .dash-tabel thead th {
+      background: var(--d-bg);
+      font-size: .74rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--d-muted);
+    }
+
+    .dash-tabel tbody tr:last-child td { border-bottom: 0; }
+
+    .dash-tabel tbody tr:hover { background: #fafbff; }
+
+    .dash-tabel .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .dash-badge {
+      display: inline-block;
+      padding: .12rem .55rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .dash-badge.ok { background: var(--d-ok-soft); color: var(--d-ok); }
+    .dash-badge.warn { background: var(--d-warn-soft); color: var(--d-warn); }
+    .dash-badge.fail { background: var(--d-fail-soft); color: var(--d-fail); }
+
+    /* 8. Daftar aktivitas -------------------------------------------------- */
+    .dash-feed { display: grid; gap: .75rem; }
+
+    .dash-feed li {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: .65rem;
+      font-size: .86rem;
+    }
+
+    .dash-feed .titik {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--d-brand);
+    }
+
+    .dash-feed .titik.ok { background: var(--d-ok); }
+    .dash-feed .titik.warn { background: #f79009; }
+
+    .dash-feed .kapan { font-size: .74rem; color: var(--d-muted); }
+
+    /* 9. Media query: sidebar jadi baris horizontal ------------------------ */
+    @media (max-width: 900px) {
+      .dash-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "topbar"
+          "sidebar"
+          "main";
+      }
+
+      .dash-sidebar {
+        position: static;
+        height: auto;
+        border-radius: 0;
+        padding: .7rem .8rem;
+      }
+
+      .dash-nav-judul { display: none; }
+
+      /* Sidebar berubah jadi satu baris menu yang bisa dibungkus */
+      .dash-nav-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .3rem;
+      }
+
+      .dash-nav-item { padding: .4rem .65rem; font-size: .82rem; }
+
+      .dash-sidebar-kaki { display: none; }
+
+      .dash-split { grid-template-columns: minmax(0, 1fr); }
+
+      .dash-cari { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dash .dash-nav-item { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 03_proyek · Materi 22</p>
+    <h1>Proyek 2: Dashboard Admin</h1>
+    <p class="ringkas">
+      Dashboard adalah tempat semua angka penting berkumpul, jadi layoutnya
+      harus tetap terbaca di layar lebar maupun di ponsel. Di sini kita
+      merakit shell dashboard dengan CSS Grid area, sidebar lengket
+      (<code>position: sticky</code>), kartu statistik, dan tabel data.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 100 menit</li>
+      <li>Prasyarat: materi 11–13, 19</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Brief dan requirement</a></li>
+      <li><a href="#bagian-2">Wireframe kasar</a></li>
+      <li><a href="#bagian-3">Hasil akhir yang jalan</a></li>
+      <li><a href="#bagian-4">Struktur HTML proyek</a></li>
+      <li><a href="#bagian-5">CSS lengkap proyek</a></li>
+      <li><a href="#bagian-6">Penjelasan CSS</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menyusun layout multi-area dengan <code>grid-template-areas</code>.</li>
+      <li>Membuat sidebar lengket memakai <code>position: sticky</code> tanpa JavaScript.</li>
+      <li>Menyusun grid kartu statistik yang menyesuaikan lebar layar otomatis.</li>
+      <li>Merapikan tabel data supaya tetap terbaca di layar sempit.</li>
+      <li>Mengubah sidebar sidebar vertikal menjadi baris horizontal pada layar kecil.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Brief dan requirement proyek</h2>
+
+    <p>
+      Dashboard dipakai orang yang sedang bekerja, bukan orang yang sedang
+     quiries. Aturannya jelas: angka besar di atas, grafik di tengah, detail
+      yang bisa digulir di bawah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">brief-dashboard-nusadata.md</div>
+<pre><code>PRODUK   : NusaData - panel admin untuk toko online kecil
+PENGGUNA : staf operasional (1 orang, laptop 1366px, kadang ponsel)
+MISI     : tahu omzet hari ini, pesanan yang macet, dan stok menipis
+
+BLOK HALAMAN (urutan dari atas):
+  1. Topbar  : logo, pencarian, akun (k selalu di atas)
+  2. Sidebar : 6 menu + kartuupgrade, menempel saat halaman digulir
+  3. Konten  : 4 kartu statistik
+  4. Dua panel: grafik penjualan (lebar) + target (sempit)
+  5. Tabel   : 6 baris pesanan terakhir + status
+  6. Feed    : 4 aktivitas terbaru
+
+SYARAT TEKNIS:
+  - CSS murni, tanpa framework dan tanpa JavaScript
+  - 1 file HTML + 1 file CSS
+  - Sidebar tetap terlihat saat digulir (sticky)
+  - Di bawah 900px sidebar berubah jadi baris menu horizontal
+  - Tabel boleh digulir horizontal, halaman tidak boleh
+  - Semua warna dan ukuran berulang memakai custom property</code></pre>
+    </div>
+
+    <table>
+      <caption>Requirement yang bisa diuji</caption>
+      <thead>
+        <tr>
+          <th scope="col">Requirement</th>
+          <th scope="col">Cara mengujinya</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sidebar menempel saat digulir</td>
+          <td>Gulir halaman ke bawah; sidebar tetap terlihat di kiri.</td>
+        </tr>
+        <tr>
+          <td>Tidak ada scroll horizontal halaman</td>
+          <td>Perkecil ke 360px; tabel boleh bergulir, halaman tidak.</td>
+        </tr>
+        <tr>
+          <td>Kartu statistik berubah jumlah kolom</td>
+          <td>3–4 kartu per baris di laptop, 2 di tablet, 1 di ponsel.</td>
+        </tr>
+        <tr>
+          <td>Semua warna berasal dari token</td>
+          <td>Mencari hex warna langsung di luar blok token.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Dashboard bukan halaman pemasaran</strong>
+      Di landing page (materi 21) kita bebas pilih satu aksi utama. Di
+      dashboard, hierarki ditegakkan: apa yang paling sering dibuka staf
+      harus berada di atas dan paling mudah ditemukan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Wireframe kasar</h2>
+
+    <p>
+      Wireframe digambar lebih dulu supaya keputusan soal <strong>area</strong>
+      dibuat sebelum menulis <code>grid-template-areas</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">wireframe-dashboard.txt</div>
+<pre><code>+---------------------------------------------------------------+
+| [N] NusaData        [cari......]                 Rina  (R)    |  <- topbar
++---------------+-----------------------------------------------+
+| MENU          |  RINGKASAN                    [7 hari terakhir] |
+|  * Ringkasan  |  +--------+ +--------+ +--------+ +--------+ |
+|    Pesanan    |  |OMZET   | |PESANAN | |PENDING | |STOK    | |
+|    Produk     |  |Rp4,2jt | |128     | |9       | |3 tipis | |
+|    Pelanggan  |  |+12%    | |-4%     | |+2      | |-1      | |
+|    Laporan    |  +--------+ +--------+ +--------+ +--------+ |
+|    Pengaturan |                                               |
+|               |  +-----------------------------+ +--------+ |
+| +-----------+ |  | PENJUALAN 7 HARI           | | TARGET | |
+| | upgrade   | |  |  |  |  |  |  |  |         | | #####  | |
+| | paket Pro | |  |  |  |  |  |  |  |         | | ####   | |
+| +-----------+ |  |  |  |  |  |  |  |  |         | +--------+ |
+|               |  +-----------------------------+            |
+|               |  PESANAN TERBARU  (tabel 6 baris)          |
+|               |  | nama | item | total | status |            |
+|               |  +------------------------------------------+  |
+|               |  AKTIVITAS (4 baris)                        |
++---------------+-----------------------------------------------+
+
+LAYAR < 900px:
++---------------+
+| [N] NusaData  |              <- topbar tetap
++---------------+
+| Ringkasan Pesanan Produk ... |  <- sidebar jadi 1 baris
++---------------+
+| kartu statistik (1-2 kolom)  |
+| grafik (1 kolom)             |
+| tabel (gulir horizontal)      |
++---------------+</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Cara membaca wireframe ini</strong>
+      Kotak-kotak menunjukkan <em>area</em>, bukan tampilan akhir. Yang
+      penting dari wireframe: posisi sidebar, apa yang mengisi lebar
+      penuh, dan mana yang sempit.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Hasil akhir: dashboard yang jalan</h2>
+
+    <p>
+      Ini hasil akhir proyek. Buka file ini di browser, lalu perkecil
+      jendelanya melewati 900px untuk melihat sidebar berubah menjadi baris
+      menu horizontal.
+    </p>
+
+    <p class="demo-label">Hasil render asli — dashboard NusaData</p>
+
+    <div class="dash">
+      <div class="dash-shell">
+
+        <header class="dash-topbar">
+          <span class="dash-brand"><span class="logo">N</span> NusaData</span>
+          <input class="dash-cari" type="search" placeholder="Cari pesanan atau produk...">
+          <span class="dash-akun">
+            <span class="nama">Rina</span>
+            <span class="avatar">R</span>
+          </span>
+        </header>
+
+        <aside class="dash-sidebar">
+          <p class="dash-nav-judul">Menu</p>
+          <ul class="dash-nav-list">
+            <li><a class="dash-nav-item is-active" href="#ringkasan"><span class="dot"></span>Ringkasan</a></li>
+            <li><a class="dash-nav-item" href="#pesanan"><span class="dot"></span>Pesanan</a></li>
+            <li><a class="dash-nav-item" href="#produk"><span class="dot"></span>Produk</a></li>
+            <li><a class="dash-nav-item" href="#pelanggan"><span class="dot"></span>Pelanggan</a></li>
+            <li><a class="dash-nav-item" href="#laporan"><span class="dot"></span>Laporan</a></li>
+            <li><a class="dash-nav-item" href="#pengaturan"><span class="dot"></span>Pengaturan</a></li>
+          </ul>
+          <div class="dash-sidebar-kaki">
+            <b>Paket Pro</b>
+            Laporan lanjutan dan ekspor data.
+          </div>
+        </aside>
+
+        <div class="dash-main">
+
+          <section class="dash-panel" id="ringkasan">
+            <div class="dash-panel-head">
+              <h3>Ringkasan hari ini</h3>
+              <span class="dash-periode">7 hari terakhir</span>
+            </div>
+            <div class="dash-stat-grid">
+              <div class="dash-stat">
+                <span class="label">Omzet</span>
+                <span class="nilai">Rp4,2jt</span>
+                <span class="delta up">+12% dari minggu lalu</span>
+              </div>
+              <div class="dash-stat">
+                <span class="label">Pesanan</span>
+                <span class="nilai">128</span>
+                <span class="delta down">-4% dari minggu lalu</span>
+              </div>
+              <div class="dash-stat">
+                <span class="label">Menunggu</span>
+                <span class="nilai">9</span>
+                <span class="delta flat">+2 dari kemarin</span>
+              </div>
+              <div class="dash-stat">
+                <span class="label">Stok tipis</span>
+                <span class="nilai">3</span>
+                <span class="delta down">-1 dari kemarin</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="dash-split">
+            <section class="dash-panel">
+              <div class="dash-panel-head">
+                <h3>Penjualan 7 hari</h3>
+                <span class="dash-periode">dalam juta rupiah</span>
+              </div>
+              <div class="dash-chart">
+                <div class="bar" style="--v:42"></div>
+                <div class="bar" style="--v:58"></div>
+                <div class="bar" style="--v:47"></div>
+                <div class="bar" style="--v:71"></div>
+                <div class="bar" style="--v:63"></div>
+                <div class="bar" style="--v:88"></div>
+                <div class="bar peak" style="--v:76"></div>
+              </div>
+              <div class="dash-chart-label">
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span>
+                <span>Jum</span><span>Sab</span><span>Min</span>
+              </div>
+            </section>
+
+            <section class="dash-panel">
+              <div class="dash-panel-head">
+                <h3>Target bulanan</h3>
+              </div>
+              <div class="dash-meter-list">
+                <div class="dash-meter-row">
+                  <p class="keterangan"><span>Omzet</span><span>72%</span></p>
+                  <div class="dash-meter"><i style="--p:72%"></i></div>
+                </div>
+                <div class="dash-meter-row">
+                  <p class="keterangan"><span>Target pesanan</span><span>88%</span></p>
+                  <div class="dash-meter"><i class="ok" style="--p:88%"></i></div>
+                </div>
+                <div class="dash-meter-row">
+                  <p class="keterangan"><span>Ulangi beli</span><span>45%</span></p>
+                  <div class="dash-meter"><i class="warn" style="--p:45%"></i></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="dash-panel" id="pesanan">
+            <div class="dash-panel-head">
+              <h3>Pesanan terbaru</h3>
+              <span class="dash-periode">6 baris terbaru</span>
+            </div>
+            <div class="dash-tabel-wrap">
+              <table class="dash-tabel">
+                <caption class="demo-label">Pesanan terakhir masuk</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Pelanggan</th>
+                    <th scope="col">Produk</th>
+                    <th scope="col" class="num">Total</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Andi Saputra</td>
+                    <td>Kaos katun</td>
+                    <td class="num">Rp145.000</td>
+                    <td><span class="dash-badge ok">Selesai</span></td>
+                  </tr>
+                  <tr>
+                    <td>Siti Rahma</td>
+                    <td>Tas anyam + masker</td>
+                    <td class="num">Rp212.000</td>
+                    <td><span class="dash-badge warn">Diproses</span></td>
+                  </tr>
+                  <tr>
+                    <td>Budi Santoso</td>
+                    <td>Topi raid</td>
+                    <td class="num">Rp89.000</td>
+                    <td><span class="dash-badge fail">Batal</span></td>
+                  </tr>
+                  <tr>
+                    <td>Dewi Lestari</td>
+                    <td>Sepatu lari</td>
+                    <td class="num">Rp430.000</td>
+                    <td><span class="dash-badge ok">Selesai</span></td>
+                  </tr>
+                  <tr>
+                    <td>Fajar Nugroho</td>
+                    <td>Jam tangan</td>
+                    <td class="num">Rp375.000</td>
+                    <td><span class="dash-badge warn">Dikirim</span></td>
+                  </tr>
+                  <tr>
+                    <td>Maya Puspita</td>
+                    <td>Buku fiksi</td>
+                    <td class="num">Rp98.000</td>
+                    <td><span class="dash-badge fail">Menunggu bayar</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="dash-panel">
+            <div class="dash-panel-head">
+              <h3>Aktivitas terbaru</h3>
+            </div>
+            <ul class="dash-feed">
+              <li>
+                <span class="titik ok"></span>
+                <span>Pesanan <strong>#1042</strong> dibayar lewat transfer</span>
+                <span class="kapan">4 menit lalu</span>
+              </li>
+              <li>
+                <span class="titik warn"></span>
+                <span>Stok <strong>Kaos katun</strong> tinggal 4 pcs</span>
+                <span class="kapan">22 menit lalu</span>
+              </li>
+              <li>
+                <span class="titik"></span>
+                <span>Pesanan <strong>#1041</strong> dikirim ke Bandung</span>
+                <span class="kapan">1 jam lalu</span>
+              </li>
+              <li>
+                <span class="titik ok"></span>
+                <span>Pelanggan baru <strong>Rani</strong> mendaftar</span>
+                <span class="kapan">3 jam lalu</span>
+              </li>
+            </ul>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Coba sekarang</strong>
+      <ul style="margin:.35rem 0 0">
+        <li>Gulir halaman: sidebar tetap menempel di kiri, topbar tetap di atas.</li>
+        <li>Perkecil jendela melewati 900px: sidebar berubah jadi satu baris menu.</li>
+        <li>Geser tabel ke kanan: tabel bergulir sendiri, halaman tetap diam.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Struktur HTML proyek</h2>
+
+    <p>
+      Hebat <code>grid-template-areas</code>, HTML dashboard bisa tetap
+      sederhana. Perhatikan bahwa elemennya disusun sesuai urutan yang
+      dilihat pengguna: topbar, sidebar, lalu konten.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;div class="dash"&gt;
+  &lt;div class="dash-shell"&gt;
+
+    &lt;header class="dash-topbar"&gt;
+      &lt;span class="dash-brand"&gt;&lt;span class="logo"&gt;N&lt;/span&gt; NusaData&lt;/span&gt;
+      &lt;input class="dash-cari" type="search" placeholder="Cari pesanan..."&gt;
+      &lt;span class="dash-akun"&gt;
+        &lt;span class="nama"&gt;Rina&lt;/span&gt;
+        &lt;span class="avatar"&gt;R&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/header&gt;
+
+    &lt;aside class="dash-sidebar"&gt;
+      &lt;p class="dash-nav-judul"&gt;Menu&lt;/p&gt;
+      &lt;ul class="dash-nav-list"&gt;
+        &lt;li&gt;&lt;a class="dash-nav-item is-active" href="#ringkasan"&gt;&lt;span class="dot"&gt;&lt;/span&gt;Ringkasan&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a class="dash-nav-item" href="#pesanan"&gt;Pesanan&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;div class="dash-sidebar-kaki"&gt;&lt;b&gt;Paket Pro&lt;/b&gt;Laporan lanjutan.&lt;/div&gt;
+    &lt;/aside&gt;
+
+    &lt;div class="dash-main"&gt;
+      &lt;section class="dash-panel" id="ringkasan"&gt;
+        &lt;div class="dash-panel-head"&gt;&lt;h3&gt;Ringkasan hari ini&lt;/h3&gt;&lt;/div&gt;
+        &lt;div class="dash-stat-grid"&gt;
+          &lt;div class="dash-stat"&gt;
+            &lt;span class="label"&gt;Omzet&lt;/span&gt;
+            &lt;span class="nilai"&gt;Rp4,2jt&lt;/span&gt;
+            &lt;span class="delta up"&gt;+12%&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;div class="dash-split"&gt;
+        &lt;section class="dash-panel"&gt;&lt;!-- grafik --&gt;&lt;/section&gt;
+        &lt;section class="dash-panel"&gt;&lt;!-- target --&gt;&lt;/section&gt;
+      &lt;/div&gt;
+
+      &lt;section class="dash-panel" id="pesanan"&gt;
+        &lt;div class="dash-tabel-wrap"&gt;
+          &lt;table class="dash-tabel"&gt;
+            &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Pelanggan&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+            &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Andi Saputra&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+          &lt;/table&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <p>Tiga keputusan struktur yang perlu dicatat:</p>
+    <ul>
+      <li><strong>Shell memakai satu pembungkus</strong>
+        (<code>.dash-shell</code>) sebagai elemen grid. Semua anak langsungnya
+        adalah area grid, jadi penempatan area cukup dengan
+        <code>grid-area</code>, bukan dengan urutan HTML.</li>
+      <li><strong>Menu memakai daftar</strong> (<code>&lt;ul&gt;</code> +
+        <code>&lt;li&gt;</code>), bukan <code>&lt;div&gt;</code> bertumpuk.
+        Pembaca layar membacakan "daftar 6 item" dengan benar.</li>
+      <li><strong>Tabel dibungkus satu div</strong>
+        (<code>.dash-tabel-wrap</code>) yang gunanya hanya sebagai wadah
+        scroll. Tanpa pembungkus, tabel yang lebar memaksa seluruh halaman
+        ikut bergulir horizontal.</li>
+    </ul>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai <code>&lt;main&gt;</code> di dalam halaman materi</strong>
+      Halaman materi ini sudah punya satu <code>&lt;main class="wrap"&gt;</code>.
+      Di proyek aslinya, area konten boleh memakai <code>&lt;main&gt;</code>,
+      tapi di dalam demo materi kita memakai <code>&lt;div class="dash-main"&gt;</code>
+      supaya tidak ada dua elemen <code>main</code> dalam satu dokumen.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> CSS lengkap proyek</h2>
+
+    <p>
+      Simpan blok ini sebagai <code>style.css</code> di folder yang sama
+      dengan <code>index.html</code>. Bagian yang paling penting ada di
+      <code>.dash-shell</code>, <code>.dash-sidebar</code>, dan
+      <code>@media</code> terakhir.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">style.css</div>
+<pre><code>/* ===== 1. Token ===== */
+.dash {
+  --d-bg: #f4f6fb;
+  --d-panel: #ffffff;
+  --d-ink: #101828;
+  --d-muted: #667085;
+  --d-line: #e4e7ec;
+  --d-brand: #4f46e5;
+  --d-ok: #067647;
+  --d-fail: #b42318;
+  --d-side: #101828;
+  --d-top-h: 58px;
+}
+.dash *, .dash *::before, .dash *::after { box-sizing: border-box; }
+
+/* ===== 2. Shell: area grid ===== */
+.dash-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "topbar topbar"
+    "sidebar main";
+}
+
+/* ===== 3. Topbar ===== */
+.dash-topbar {
+  grid-area: topbar;
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 1rem;
+  height: var(--d-top-h);
+  padding: 0 1.1rem;
+  background: var(--d-panel);
+  border-bottom: 1px solid var(--d-line);
+}
+.dash-cari {
+  flex: 1 1 auto; max-width: 320px;
+  padding: .45rem .7rem;
+  border: 1px solid var(--d-line); border-radius: 10px;
+  background: var(--d-bg); font-size: .88rem;
+}
+
+/* ===== 4. Sidebar sticky ===== */
+.dash-sidebar {
+  grid-area: sidebar;
+  position: sticky;
+  top: var(--d-top-h);
+  align-self: start;
+  height: calc(100vh - var(--d-top-h));
+  overflow-y: auto;
+  padding: 1.1rem .9rem;
+  background: var(--d-side);
+  color: #cbd5e1;
+}
+.dash-nav-item {
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem .6rem; border-radius: 9px;
+  font-size: .88rem; font-weight: 600;
+}
+.dash-nav-item.is-active { background: var(--d-brand); color: #fff; }
+
+/* ===== 5. Kartu statistik ===== */
+.dash-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: .8rem;
+}
+.dash-stat {
+  display: grid; gap: .25rem;
+  padding: .85rem .95rem;
+  border: 1px solid var(--d-line);
+  border-radius: 12px;
+  background: var(--d-bg);
+}
+.dash-stat .nilai { font-size: 1.55rem; font-weight: 800; }
+.dash-stat .delta.up { color: var(--d-ok); }
+.dash-stat .delta.down { color: var(--d-fail); }
+
+/* ===== 6. Grafik batang ===== */
+.dash-chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: end;
+  gap: .55rem;
+  height: 165px;
+}
+.dash-chart .bar {
+  height: calc(var(--v) * 1%);
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #818cf8, var(--d-brand));
+}
+
+/* ===== 7. Meter ===== */
+.dash-meter { height: 8px; border-radius: 999px; background: var(--d-line); overflow: hidden; }
+.dash-meter i { display: block; height: 100%; width: var(--p); background: var(--d-brand); }
+
+/* ===== 8. Tabel ===== */
+.dash-tabel-wrap { overflow-x: auto; }
+.dash-tabel { width: 100%; border-collapse: collapse; min-width: 560px; }
+.dash-tabel th, .dash-tabel td {
+  padding: .6rem .8rem; text-align: left;
+  border-bottom: 1px solid var(--d-line); white-space: nowrap;
+}
+.dash-tabel .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ===== 9. Responsif ===== */
+@media (max-width: 900px) {
+  .dash-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "topbar" "sidebar" "main";
+  }
+  .dash-sidebar { position: static; height: auto; }
+  .dash-nav-list { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .dash-split { grid-template-columns: minmax(0, 1fr); }
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa CSS proyek memakai awalan <code>.dash</code></strong>
+      Pada halaman materi ini, CSS proyek dan CSS halaman berada di satu
+      file. Awalan kelas membuat batas keduanya jelas: <code>.dash</code>
+      hanya berlaku di dalam proyek dan tidak pernah menabrak
+      <code>.kartu</code> atau <code>.grid-2</code> milik halaman materi.
+      Pada proyek asli, blok ini dipindah ke <code>style.css</code> dan
+      awalan itu boleh dibuang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Penjelasan CSS: property dan alasannya</h2>
+
+    <h3>Grid area</h3>
+    <p>
+      Layout dashboard punya tiga area tetap: topbar melintang penuh,
+      sidebar di kiri, konten di kanan. Menyebutkan area dengan
+      <code>grid-template-areas</code> membuatHubungan positionalias
+      eksplisit, dan mengubah susunan cukup mengedit satu blok CSS.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">area grid</div>
+<pre><code>grid-template-columns: 236px minmax(0, 1fr);
+grid-template-rows: auto 1fr;
+grid-template-areas:
+  "topbar topbar"
+  "sidebar main";</code></pre>
+    </div>
+
+    <table>
+      <caption>Property utama dan alasan nilainya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Property</th>
+          <th scope="col">Nilai di proyek</th>
+          <th scope="col">Kenapa nilai itu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>grid-template-areas</code></td>
+          <td>tiga area bernama</td>
+          <td>Menempatkan sidebar dan topbar tanpa bergantung pada urutan
+            HTML. Ganti urutan di sini, tampilan berubah, HTML tetap valid.</td>
+        </tr>
+        <tr>
+          <td><code>minmax(0, 1fr)</code></td>
+          <td>kolom konten</td>
+          <td>Kolom konten boleh menyusut sampai nol. Tanpa
+            <code>minmax(0, ...)</code>, konten lebar seperti tabel bisa
+            memaksa kolom melebar dan muncul scroll horizontal di halaman.</td>
+        </tr>
+        <tr>
+          <td><code>grid-template-rows</code></td>
+          <td><code>auto 1fr</code></td>
+          <td>Baris pertama setinggi kebutuhan topbar; baris kedua mengisi
+            sisa tinggi supaya konten menempel di atas.</td>
+        </tr>
+        <tr>
+          <td><code>position: sticky</code></td>
+          <td>di sidebar</td>
+          <td>Sidebar tetap terlihat saat digulir, tapi tetap mengalir
+            normal di dokumen. Berbeda dengan
+            <code>position: fixed</code>, yang melepas sidebar dari alur
+            halaman.</td>
+        </tr>
+        <tr>
+          <td><code>top</code> pada sticky</td>
+          <td><code>var(--d-top-h)</code></td>
+          <td>Offset sticky sejajar tinggi topbar, sehingga sidebar berhenti
+            tepat di bawah topbar dan tidak pernah tertutupnya.</td>
+        </tr>
+        <tr>
+          <td><code>align-self: start</code></td>
+          <td>di sidebar</td>
+          <td>Tanpa ini, sidebar ikut diregangkan setinggi baris grid.
+            Sticky memerlukan tinggi elemen sendiri, bukan tinggi baris.</td>
+        </tr>
+        <tr>
+          <td><code>height: calc(100vh - ...)</code></td>
+          <td>sidebar</td>
+          <td>Menu panjang tetap bisa digulir sendiri lewat
+            <code>overflow-y: auto</code> tanpa membuat halaman ikut
+            memanjang.</td>
+        </tr>
+        <tr>
+          <td><code>z-index</code></td>
+          <td>20 pada topbar</td>
+          <td>Menettelapkan topbar di atas sidebar yang menumpuk saat
+            digulir.</td>
+        </tr>
+        <tr>
+          <td><code>repeat(auto-fit, minmax(160px, 1fr))</code></td>
+          <td>grid kartu statistik</td>
+          <td>Jumlah kolom menyesuaikan ruang yang ada. Tanpa media query,
+            kartu berubah sendiri dari 4 ke 2 ke 1 kolom.</td>
+        </tr>
+        <tr>
+          <td><code>gap</code></td>
+          <td><code>.8rem</code></td>
+          <td>Jarak antar kartu tanpa <code>margin</code> yang bisa
+            menumpuk di baris terakhir.</td>
+        </tr>
+        <tr>
+          <td><code>align-items: end</code></td>
+          <td>di grafik batang</td>
+          <td>Batang menempel di garis dasar, tinggi batang menunjukkan
+            nilai. Tanpa ini semua batang meregang penuh.</td>
+        </tr>
+        <tr>
+          <td><code>height: calc(var(--v) * 1%)</code></td>
+          <td>di batang</td>
+          <td>Tinggi batang diambil dari custom property per elemen, jadi
+            data bisa diubah dari HTML tanpa menyentuh CSS.</td>
+        </tr>
+        <tr>
+          <td><code>overflow-x: auto</code></td>
+          <td>di pembungkus tabel</td>
+          <td>Membatasi area scroll hanya pada tabel. Halaman tetap
+            selebar layar, tabel yang melebar bergulir sendiri.</td>
+        </tr>
+        <tr>
+          <td><code>min-width</code> pada tabel</td>
+          <td><code>560px</code></td>
+          <td>Menjaga tabel tetap terbaca: kalau dipaksa sempit, teksnya
+            berdesakan. Tabel boleh bergulir, tapi jangan sampai sempit.</td>
+        </tr>
+        <tr>
+          <td><code>white-space: nowrap</code></td>
+          <td>sel tabel</td>
+          <td>Menjaga isi sel tidak terpotong ke dua baris saat tabel
+            digulir horizontal.</td>
+        </tr>
+        <tr>
+          <td><code>font-variant-numeric: tabular-nums</code></td>
+          <td>kolom nominal</td>
+          <td>Angka memakai lebar digit seragam sehingga kolom nominal rata
+            rapi dan mudah dibandingkan.</td>
+        </tr>
+        <tr>
+          <td><code>display: grid</code> pada feed</td>
+          <td><code>.dash-feed</code></td>
+          <td>Membuat tiap baris jadi grid tiga kolom (titik, teks, waktu)
+            tanpa perlu <code>float</code> atau <code>clear</code>.</td>
+        </tr>
+        <tr>
+          <td><code>@media (max-width: 900px)</code></td>
+          <td>satu breakpoint</td>
+          <td>Satu titik henti untuk tiga perubahan sekaligus: layout area,
+            posisi sidebar, dan jumlah kolom panel.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Kesalahan klasik: <code>overflow</code> mematikan <code>sticky</code></strong>
+      Kalau ada elemen induk dengan <code>overflow: hidden</code>,
+      <code>auto</code>, atau <code>scroll</code>, elemen itu menjadi
+      "scroll container" dan <code>position: sticky</code> di dalamnya
+      ikut terkunci. Karena itu <code>.dash-shell</code> sengaja
+      <strong>tidak</strong> memakai <code>overflow: hidden</code> despite
+      punya <code>border-radius</code>.
+    </aside>
+
+    <h3>Urutan cascade di dalam proyek</h3>
+    <ol>
+      <li><code>.dash .dash-nav-item</code> — aturan dasar menu.</li>
+      <li><code>.dash .dash-nav-item:hover</code> — pseudo-class menambah
+        satu tingkat, jadi menang atas aturan dasar.</li>
+      <li><code>.dash .dash-nav-item.is-active</code> — dua kelas, menang
+        atas aturan dasar, dan tetap kalah dari
+        <code>:hover</code> saat kursor diarahkan ke item aktif.</li>
+    </ol>
+    <p>
+      Karena itu tidak ada satu pun <code>!important</code> di proyek ini.
+      Kalau kamu butuh <code>!important</code>, biasanya masalahnya ada di
+      struktur HTML atau di urutan penulisan file.
+    </p>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan di file baru, jangan mengedit file materi ini. Setiap tugas
+      punya tingkat kesulitan berbeda.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat folder <code>dashboard-nusadata</code> berisi
+        <code>index.html</code> dan <code>style.css</code>. Tulis ulang
+        struktur HTML dashboard di atas (topbar, sidebar, kartu statistik,
+        panel, tabel, feed) tanpa menyalin CSS sama sekali. Pastikan isi
+        halaman masih terbaca sebelum ada CSS.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Bangun shell dengan <code>display: grid</code> dan
+        <code>grid-template-areas</code>: topbar melintang atas, sidebar
+        kiri, konten kanan. Jelaskan apa yang berubah kalau
+        <code>grid-area</code> dihapus dari masing-masing anak.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat sidebar <strong>sticky</strong>: menempel saat digulir, berhenti
+        tepat di bawah topbar, dan punya <code>overflow-y: auto</code> agar
+        menu panjang tetap bisa digulir sendiri.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat grid <strong>kartu statistik</strong> yang otomatis berubah
+        jumlah kolomnya: 4 di layar lebar, 2 di tablet, 1 di ponsel. Uji
+        dengan mengecilkan jendela, bukan dengan menebak nilai
+        <code>px</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat <strong>grafik batang</strong> 7 hari dari elemen
+        <code>&lt;div&gt;</code> biasa, tanpa gambar dan tanpa JavaScript.
+        Gunakan custom property per batang supaya tinggi tiap batang bisa
+        diubah dari HTML.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Susun <strong>tabel pesanan</strong> yang bisa digulir horizontal di
+        dalam panelnya, tetapi halaman utama tidak ikut bergulir. Jelaskan
+        kenapa pembungkus tabel memakai
+        <code>overflow-x: auto</code> dan kenapa tabelnya juga memakai
+        <code>min-width</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan <strong>status badge</strong> pada kolom status (selesai,
+        diproses, batal) memakai tiga warna berbeda, dan tambahkan efek
+        hover pada baris tabel dengan durasi transisi di bawah 200ms.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat <strong>versi ponsel</strong> yang benar-benar berbeda: di
+        bawah 900px sidebar berubah menjadi baris menu horizontal yang
+        bisa dibungkus, topbar menyisakan logo dan akun saja, dan tabel
+        penuh digantikan oleh daftar kartu ringkas.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Refactor seluruh CSS proyekmu: pindahkan semua warna, radius, dan
+        ukuran ke custom property di <code>.dash</code>. Ubah seluruh tema
+        warna dengan mengedit sepuluh baris. Jelaskan kenapa ini lebih
+        mudah dirawat daripada mencari-cari hex code.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="21_proyek_landing_page.html">Materi 21: Landing Page</a>
+    <a href="23_proyek_katalog.html">Materi 23: Katalog Produk &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 22 · Proyek 2: Dashboard Admin · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

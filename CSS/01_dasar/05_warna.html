@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 05 - WARNA
+  =============================================================================
+
+  PRASYARAT : materi 04 (cascade dan spesifisitas)
+  ESTIMASI  : 35 menit
+  FILE      : 01_dasar/05_warna.html
+
+  PETA BAGIAN:
+    1. Warna bawaan dan hex
+    2. rgb() dan rgba()
+    3. hsl() dan hsla()
+    4. currentColor dan transparansi
+    5. opacity versus alpha
+    6. Format warna modern
+    +  Latihan
+
+  CATATAN:
+    Menyusun palet bukan sekadar mengetik hex. Nilai hex yang sama
+    bisa ditulis beberapa cara, dan memilih format yang tepat
+    membuat warna mudah disunting.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 05 — Warna</title>
+  <meta name="description" content="Materi CSS 05: format warna hex, rgb dan rgba, hsl dan hsla, currentColor, transparansi, perbedaan opacity dan alpha, serta format warna modern seperti color-mix dan oklch.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 05 --- */
+    .demo-05-palet {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: .6rem;
+      margin-bottom: .8rem;
+    }
+
+    .demo-05-swatch {
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      transition: transform .12s ease;
+    }
+
+    .demo-05-swatch:hover {
+      transform: translateY(-2px);
+      border-color: #4f46e5;
+    }
+
+    .demo-05-warna {
+      height: 3.2rem;
+    }
+
+    .demo-05-label {
+      padding: .4rem .55rem;
+      font-family: ui-monospace, monospace;
+      font-size: .8rem;
+      color: #334155;
+      background: #fff;
+    }
+
+    .demo-05-status {
+      margin: 0;
+      font-size: .9rem;
+      color: #334155;
+      min-height: 1.5rem;
+    }
+
+    .demo-05-kotak {
+      padding: .9rem 1rem;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      margin-bottom: .6rem;
+      font-size: .95rem;
+    }
+
+    .demo-05-ember {
+      background: rgb(220 38 38);
+      color: #fff;
+    }
+
+    .demo-05-ember-soft {
+      background: rgba(220 38 38, .25);
+      color: #7f1d1d;
+    }
+
+    .demo-05-teks-warna {
+      color: #b91c1c;
+    }
+
+    .demo-05-hsl {
+      background: hsl(210, 80%, 96%);
+      color: hsl(215, 45%, 25%);
+      border-color: hsl(210, 60%, 85%);
+    }
+
+    .demo-05-current {
+      color: #7c3aed;
+      border-color: #c4b5fd;
+    }
+
+    .demo-05-current strong {
+      color: currentColor;
+    }
+
+    .demo-05-gradien {
+      height: 3rem;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #4f46e5, #0e7490);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .demo-05-opas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      align-items: flex-start;
+    }
+
+    .demo-05-kolom {
+      flex: 1 1 220px;
+    }
+
+    .demo-05-lapis {
+      height: 3.4rem;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: .9rem;
+    }
+
+    .demo-05-kolom:last-child .demo-05-lapis {
+      background: #4f46e5;
+      color: #fff;
+      opacity: .45;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 05</p>
+    <h1>Warna</h1>
+    <p class="ringkas">
+      CSS punya beberapa cara menulis warna yang setara hasilnya.
+      Materi ini membandingkan format hex, rgb, hsl, dan alpha,
+      lalu menunjukkan cara menyusun palet yang mudah disunting
+      dan cara warna itu berinteraksi dengan transparansi.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: materi 04</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Warna bawaan dan hex</a></li>
+      <li><a href="#bagian-2">rgb() dan rgba()</a></li>
+      <li><a href="#bagian-3">hsl() dan hsla()</a></li>
+      <li><a href="#bagian-4">currentColor dan transparansi</a></li>
+      <li><a href="#bagian-5">opacity versus alpha</a></li>
+      <li><a href="#bagian-6">Format warna modern</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis warna dalam format hex dan nama warna bawaan.</li>
+      <li>Menggunakan <code>rgb()</code> dan <code>hsl()</code> beserta nilai alpha-nya.</li>
+      <li>Menentukan kapan sebaiknya memakai format warna yang mana.</li>
+      <li>Memahami perbedaan <code>opacity</code> dengan nilai alpha pada satu warna.</li>
+      <li>Menyusun palet warna yang bisa disunting dengan mudah.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Warna bawaan dan hex</h2>
+
+    <p>
+      Cara paling sederhana memberi warna adalah menulis nama
+      warnanya langsung, misalnya <code>red</code> atau
+      <code>tomato</code>. Browser mengenali sekitar 140 nama warna
+      bawaan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">warna.css</div>
+<pre><code>p {
+  color: crimson;
+  background-color: tomato;
+}</code></pre>
+    </div>
+
+    <p>
+      Nama warna praktis untuk Earnings cepat, tapi tidak cocok
+      untuk menyusun desain yang konsisten, karena nama tidak
+      pernah menunjukkan nilai warna secara pasti.
+    </p>
+
+    <h3>Format hex</h3>
+    <p>
+      Format hex menulis warna sebagai tiga pasangan angka heksa
+      yang masing-masing mewakili kanal merah, hijau, dan biru.
+      Setiap pasangan nilainya dari <code>00</code> sampai
+      <code>ff</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hex.css</div>
+<pre><code>#4f46e5   /* ungu, 6 digit penuh */
+#4f46     /* sama seperti #4f46ee, digit terakhir diulang */
+#e5e     /* sama seperti #ee55e5 */</code></pre>
+    </div>
+
+    <table>
+      <caption>Contoh nilai hex</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kode</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>#000000</code></td><td>Hitam penuh</td></tr>
+        <tr><td><code>#ffffff</code></td><td>Putih penuh</td></tr>
+        <tr><td><code>#4f46e5</code></td><td>Biru ungu sedang</td></tr>
+        <tr><td><code>#f43f5e</code></td><td>Merah muda menyala</td></tr>
+        <tr><td><code>#0e7490</code></td><td>Biru kehijauan tua</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Kenapa hex sering jadi pilihan utama</strong>
+      Hex pendek, mudah disalin, dan bisa dipakai sebagai variabel
+      warna di dalam <code>:root</code>. Satu-satunya kelemahannya
+      adalah kamu harus menebak nilai kanal yang sedang diubah
+      kecuali memakai pemilih warna.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> rgb() dan rgba()</h2>
+
+    <p>
+      Format <code>rgb()</code> menulis warna sebagai tiga angka
+      dari 0 sampai 255 yang mewakili kanal merah, hijau, dan biru.
+      Angka kedua boleh ditulis sebagai persentase.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">rgb.css</div>
+<pre><code>p {
+  color: rgb(79, 70, 229);
+  background: rgb(79 70 229 / 40%);
+}</code></pre>
+    </div>
+
+    <p>
+      Ada dua bentuk penulisan. Bentuk lama memakai koma dan
+      alpha ditulis sebagai argumen keempat di <code>rgba()</code>.
+      Bentuk modern memakai spasi dan garis miring untuk alpha.
+      Bentuk modern lebih fleksibel karena alpha boleh berupa
+      persentase dan warnanya boleh dis mixes dengan warna lain.
+    </p>
+
+    <table>
+      <caption>Bentuk penulisan warna modern</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bentuk</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Lama</td>
+          <td><code>rgb(79, 70, 229)</code></td>
+          <td>Warna buram</td>
+        </tr>
+        <tr>
+          <td>Lama dengan alpha</td>
+          <td><code>rgba(79, 70, 229, 0.4)</code></td>
+          <td>Alpha 0 sampai 1</td>
+        </tr>
+        <tr>
+          <td>Modern</td>
+          <td><code>rgb(79 70 229)</code></td>
+          <td>Sama hasilnya dengan bentuk lama</td>
+        </tr>
+        <tr>
+          <td>Modern dengan alpha</td>
+          <td><code>rgb(79 70 229 / 40%)</code></td>
+          <td>Alpha boleh persen</td>
+        </tr>
+        <tr>
+          <td>Modern relatif</td>
+          <td><code>rgb(79 70 229 / 0.4)</code></td>
+          <td>Campuran dua bentuk</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Warna buram dan semi transparan</p>
+      <div class="demo-05-kotak demo-05-ember">
+        Warna buram. Latar merah pekat dengan teks putih.
+      </div>
+      <div class="demo-05-kotak demo-05-ember-soft" style="margin-bottom:0">
+        Warna semi transparan. Latar merah 25 persen, teks merah tua.
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Kapan memakai rgb</strong>
+      Saat warnanya berasal dari desain atau dari alat visual yang
+      memberi angka kanal. Untuk warna yang kamu susun sendiri
+      berdasarkanrelations hue dan saturasi, <code>hsl()</code>
+      jauh lebih enak dibaca.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> hsl() dan hsla()</h2>
+
+    <p>
+      Format <code>hsl()</code> menulis warna dari tiga komponen
+      yang menggambarkan perabodynya: hue, saturation, dan
+      lightness.
+    </p>
+
+    <table>
+      <caption>Komponen hsl</caption>
+      <thead>
+        <tr>
+          <th scope="col">Komponen</th>
+          <th scope="col">Nilai</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Hue</td>
+          <td>0 sampai 360 (derajat)</td>
+          <td>Posisi pada lingkaran warna</td>
+        </tr>
+        <tr>
+          <td>Saturation</td>
+          <td>0% sampai 100%</td>
+          <td>Seberapa kuat warnanya, 0% berarti abu-abu</td>
+        </tr>
+        <tr>
+          <td>Lightness</td>
+          <td>0% sampai 100%</td>
+          <td>Seberapa terang atau gelap warnanya</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">hsl.css</div>
+<pre><code>/* biru pucat, teks biru tua, garis biru muda */
+.demo-05-hsl {
+  background: hsl(210, 80%, 96%);
+  color: hsl(215, 45%, 25%);
+  border-color: hsl(210, 60%, 85%);
+}
+
+/* warna yang sama, ditulis dengan alpha */
+.demo-05-hsl-2 {
+  background: hsl(210 80% 96% / 0.8);
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Satu warna, beberapa tingkat</p>
+      <div class="demo-05-kotak demo-05-hsl" style="margin-bottom:.6rem">
+        Hue 210, saturation 80 persen, lightness 96 persen.
+      </div>
+      <div class="demo-05-kotak" style="background:hsl(210,80%,90%);color:hsl(215,45%,25%);border-color:hsl(210,60%,85%);margin-bottom:.6rem">
+        Hue 210, saturation 80 persen, lightness 90 persen.
+      </div>
+      <div class="demo-05-kotak" style="background:hsl(210,80%,84%);color:hsl(215,45%,25%);border-color:hsl(210,60%,85%);margin-bottom:0">
+        Hue 210, saturation 80 persen, lightness 84 persen.
+      </div>
+    </div>
+
+    <p>
+      Emberh bertiga di atas memakai hue dan saturation yang sama,
+      hanya lightness yang diubah. Persis seperti inilah cara
+      kamu membuat skala warna yang seragam: satu hue, satu
+      saturation, lalu lightness yangvaries.
+    </p>
+
+    <aside class="tips">
+      <strong>Skala warna yang mudah disunting</strong>
+      Simpan hue dan saturation sebagai variabel, lalu tulis
+      lightness berbeda untuk setiap tingkat. Dengan begitu, ketika
+      kamu ingin mengganti warna accent seluruh halaman, cukup
+      ubah satu nilai.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> currentColor dan transparansi</h2>
+
+    <p>
+      Ada satu nilai warna khusus bernama <code>currentColor</code>.
+      Nilainya berarti "warna teks elemen itu sendiri". Kalau kamu
+      menulis <code>color: purple</code> lalu
+      <code>border-color: currentColor</code>, garisnya ikut jadi
+      ungu tanpa perlu mengetik ulang kodenya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">current.css</div>
+<pre><code>.demo-05-current {
+  color: #7c3aed;
+  border: 2px solid currentColor;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">currentColor ikut warna teks</p>
+      <div class="demo-05-kotak demo-05-current" style="margin-bottom:0">
+        Teks di dalam kotak ini <strong>tebal</strong> dan warnanya
+        sama dengan warna teks biasa.
+      </div>
+    </div>
+
+    <p>
+      Nilai <code>transparent</code> berbeda dari
+      <code>currentColor</code>. <code>transparent</code> berarti
+      benar-benar tidak ada warna, sementara
+      <code>currentColor</code> berarti warna yang sedang dipakai.
+      <code>transparent</code> sering dipakai untuk overriding
+      warna bawaan tombol atau tautan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">transparent.css</div>
+<pre><code>a {
+  color: #4f46e5;
+}
+
+a:hover {
+  color: #7c3aed;
+  background: transparent;
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa currentColor berguna</strong>
+      Dengan <code>currentColor</code>, satu aturan cukup untuk
+      semua keadaan. Kalau warna teks diubah di tempat lain,
+      garis, ikon, dan bayangan yang memakai
+      <code>currentColor</code> ikut menyesuaikan tanpa perlu
+      disentuh.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> opacity versus alpha</h2>
+
+    <p>
+      Ada dua cara membuat elemen terlihat tembus pandang, dan
+      hasilnya berbeda.
+    </p>
+
+    <table>
+      <caption>Perbandingan opacity dan alpha</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col"><code>opacity</code></th>
+          <th scope="col">Nilai alpha pada warna</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Yang ikut transparan</td>
+          <td>Seluruh elemen beserta isinya</td>
+          <td>Hanya lapisan warna itu sendiri</td>
+        </tr>
+        <tr>
+          <td>Menyentuh teks</td>
+          <td>Ya, teks ikut pudar</td>
+          <td>Tidak, teks tetap pekat</td>
+        </tr>
+        <tr>
+          <td>Properti</td>
+          <td><code>opacity: 0.5</code></td>
+          <td><code>background: rgba(0,0,0,.5)</code></td>
+        </tr>
+        <tr>
+          <td>Perbaikan umum</td>
+          <td>Tidak ada, teks ikut buram</td>
+          <td>Ganti warna teksnya secara terpisah</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Tembus pandang elemen vs tembus pandang warna</p>
+      <div class="demo-05-opas">
+        <div class="demo-05-kolom">
+          <p style="margin:.2rem 0 .4rem;font-size:.88rem">
+            <strong>Opacity</strong>: seluruh kotak ikut pudar,
+            termasuk teksnya.
+          </p>
+          <div class="demo-05-lapis" style="background:#4f46e5;color:#fff;opacity:.45">
+            Teks ikut pudar
+          </div>
+        </div>
+        <div class="demo-05-kolom">
+          <p style="margin:.2rem 0 .4rem;font-size:.88rem">
+            <strong>Alpha pada warna</strong>: hanya latar yang
+            tembus, teks tetap pekat.
+          </p>
+          <div class="demo-05-lapis" style="background:rgb(79 70 229 / 45%);color:#1e1b4b">
+            Teks tetap pekat
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan samakan keduanya</strong>
+      Kalau kamu ingin tombol dengan latar transparan tapi teks
+      tetap terbaca, jangan pakai <code>opacity</code>. Pakai
+      warna dengan alpha. <code>opacity</code> membuat teks ikut
+      buram dan sering menurunkan keterbacaan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Format warna modern</h2>
+
+    <p>
+      Format yang lebih baru menambah beberapa cara menulis warna
+      yang membantu saat kamu menyusun sistem warna, bukan sekadar
+      menulis satu warna.
+    </p>
+
+    <h3>color-mix</h3>
+    <p>
+      <code>color-mix()</code> mencampur dua warna dengan
+      persentase tertentu. Ini berguna untuk membuat variasi
+      warna tanpa menulis hex baru.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">campur.css</div>
+<pre><code>:root {
+  --accent: #4f46e5;
+}
+
+/* warna accent yang lebih pucat */
+.demo-05-campur {
+  background: color-mix(in srgb, var(--accent) 20%, white);
+  border-color: color-mix(in srgb, var(--accent) 40%, white);
+}</code></pre>
+    </div>
+
+    <h3>oklch dan lab</h3>
+    <p>
+      Format <code>oklch()</code> dan <code>lab()</code> bekerja
+      di ruang warna yang dirancang untuk menyerupai mata manusia,
+      sehingga perubahan lightness terasa lebih alami. Nilainya
+      bisa ditulis dengan <code>var()</code> sehingga palet
+      mudah disunting.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">oklch.css</div>
+<pre><code>:root {
+  --biru: oklch(0.55 0.2 264);
+  --biru-terang: oklch(0.95 0.04 264);
+}</code></pre>
+    </div>
+
+    <h3>Gradien</h3>
+    <p>
+      Gradien bukan format warna tunggal, tapi cara menyambungkan
+      beberapa warna. <code>linear-gradient</code> menyambungkan
+      warna sepanjang satu arah, <code>radial-gradient</code>
+      menyambungkannya dari pusat ke luar.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Gradien dua warna</p>
+      <div class="demo-05-gradien">linear-gradient</div>
+    </div>
+
+    <aside class="tips">
+      <strong>Urutan belajar yang masuk akal</strong>
+      Kuasai hex dulu, lalu rgb untuk mengetik nilai dari alat
+      desain, lalu hsl untuk menyusun skala warna. Format yang
+      lebih baru bisa kamu pakai nanti saat kamu mulai membangun
+      sistem warna yang bisa diganti dengan tema.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu sendiri,
+      bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis satu warna yang sama dalam tiga format: hex, rgb, dan
+        hsl. Pastikan hasilnya identik di browser, lalu tuliskan
+        nilai kanal rgb dan nilai hue hsl dari warna itu.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga kotak dengan warna latar yang sama: satu memakai
+        <code>opacity</code>, satu memakai alpha, satu penuh.
+        Jelaskan apa yang terjadi pada teks masing-masing.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Berikan sebuah tautan yang warnanya berubah saat kursor
+        berada di atasnya, lalu pakai <code>currentColor</code>
+        supaya garis bawahnya ikut berubah warna.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Susun palet lima warna dari satu hue menggunakan hsl:
+        satu warna paling gelap untuk teks, satu warna accent, dan
+        tiga warna latar. Tulis semuanya sebagai variabel di
+        dalam <code>:root</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Pakai <code>color-mix()</code> untuk membuat dua variasi
+        warna accent: satu versi muda untuk latar tombol
+        sekunder, satu versi lebih gelap untuk batas. Jangan
+        menulis hex baru secara manual.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun komponen tombol yang punya empat keadaan: diam,
+        saat kursor di atasnya, saat ditekan, dan saat dinonaktifkan.
+        Semua warna harus diturunkan dari satu variabel accent
+        dengan <code>color-mix</code> atau hsl, dan teks harus
+        tetap terbaca pada setiap keadaan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="04_cascade_spesifisitas.html">Materi 04: Cascade &amp; Spesifisitas</a>
+    <a href="06_tipografi.html">Materi 06: Tipografi &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 05 · Warna · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var palet = [
+      { hex: '#4f46e5', nama: 'Ungu accent' },
+      { hex: '#0e7490', nama: 'Biru kehijauan' },
+      { hex: '#b45309', nama: 'Amber' },
+      { hex: '#b91c1c', nama: 'Merah' },
+      { hex: '#0f766e', nama: 'Tosca' },
+      { hex: '#1e293b', nama: 'Biru tua teks' },
+      { hex: '#64748b', nama: 'Abu-abu' },
+      { hex: '#e2e8f0', nama: 'Abu-abu muda' }
+    ];
+
+    var wadah = document.getElementById('demo-05-palet');
+    var status = document.getElementById('demo-05-status');
+
+    palet.forEach(function (warna) {
+      var tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.className = 'demo-05-swatch';
+      tombol.innerHTML =
+        '<span class="demo-05-warna" style="background:' + warna.hex + '"></span>' +
+        '<span class="demo-05-label">' + warna.hex + '</span>';
+      tombol.setAttribute('aria-label', 'Salin ' + warna.hex);
+
+      tombol.addEventListener('click', function () {
+        var teks = warna.nama + ' ' + warna.hex + ' tersalin ke papan klip.';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(warna.hex);
+          status.textContent = teks;
+        } else {
+          status.textContent = 'Warna ' + warna.hex + ' (' + warna.nama + '). Salin manual dari kotak.';
+        }
+      });
+
+      wadah.appendChild(tombol);
+    });
+
+    status.textContent = 'Klik salah satu kotak untuk menyalin nilai hex-nya.';
+  })();
+</script>
+
+</body>
+</html>

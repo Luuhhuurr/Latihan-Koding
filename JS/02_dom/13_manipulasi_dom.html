@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 13 - MANIPULASI DOM
+  =============================================================================
+
+  PRASYARAT : materi 11 (mengenal DOM), materi 12 (event)
+  ESTIMASI  : 50 menit
+  FILE      : 02_dom/13_manipulasi_dom.html
+
+  PETA BAGIAN:
+    1. Membuat elemen baru
+    2. Menyisipkan elemen ke dalam DOM
+    3. Memindahkan dan menghapus elemen
+    4. Fragment dan kloning elemen
+    5. Mengelola class dan atribut data
+    6. Merender daftar dinamis dari data
+    +  Latihan
+
+  CATATAN:
+    Materi 11 teaches cara MEMBACA DOM. Materi ini teaches cara MEMBUAT dan
+    mengubahnya. Hati dengan innerHTML: powerful tapi bisa jadi celah XSS.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 13 &mdash; Manipulasi DOM</title>
+  <meta name="description" content="Materi JS 13: membuat elemen, menyisipkan, memindahkan, menghapus, kloning, mengelola class dan dataset, serta merender daftar dinamis dari array data.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS &middot; 02_dom &middot; Materi 13</p>
+    <h1>Manipulasi DOM</h1>
+    <p class="ringkas">
+      Di materi sebelumnya kamu belajar membaca DOM. Sekarang kamu belajar
+      membangunnya: membuat elemen, menempelkannya ke halaman, mengubah
+      class dan atribut, serta merender daftar dari data JavaScript.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula lanjut</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 11 &amp; 12</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Membuat elemen baru</a></li>
+      <li><a href="#bagian-2">Menyisipkan elemen ke dalam DOM</a></li>
+      <li><a href="#bagian-3">Memindahkan dan menghapus elemen</a></li>
+      <li><a href="#bagian-4">Fragment dan kloning elemen</a></li>
+      <li><a href="#bagian-5">Mengelola class dan atribut data</a></li>
+      <li><a href="#bagian-6">Merender daftar dinamis dari data</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat elemen baru dengan <code>document.createElement</code> dan
+        mengisinya dengan teks.</li>
+      <li>Menyisipkan elemen di posisi yang tepat memakai
+        <code>append</code>, <code>prepend</code>, <code>before</code>, dan
+        <code>after</code>.</li>
+      <li>Memindahkan elemen tanpa membuat duplikat dan menghapus elemen
+        dengan <code>remove</code> serta <code>replaceWith</code>.</li>
+      <li>Menggunakan <code>DocumentFragment</code> agar beberapa elemen bisa
+        ditambahkan sekaligus.</li>
+      <li>Mengelola status aktif elemen lewat <code>classList</code> dan
+        <code>dataset</code>.</li>
+      <li>Merender daftar dari array data dan memastikan semuanya sinkron dengan
+        sumber datanya.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Membuat elemen baru</h2>
+
+    <p>
+      Untuk membuat elemen kamu butuh dua langkah: bikin elemennya, lalu
+      isi elemen itu dengan teks atau elemen lain. Dua langkah itu hampir
+      selalu muncul bersama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membuat elemen dan mengisinya</div>
+<pre><code>const paragraf = document.createElement("p");
+paragraf.textContent = "Halo, saya baru dibuat.";
+
+const judul = document.createElement("h3");
+judul.className = "judul-kecil";
+
+const kotak = document.createElement("div");
+kotak.append(judul, paragraf);   // append menerima banyak elemen</code></pre>
+    </div>
+
+    <table>
+      <caption>Metode pembuatan dan pengisian elemen</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metode</th>
+          <th scope="col">Untuk apa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>document.createElement("p")</code></td><td>Membuat elemen baru.</td></tr>
+        <tr><td><code>el.textContent = "..."</code></td><td>Mengisi teks (aman dari XSS).</td></tr>
+        <tr><td><code>el.innerHTML = "..."</code></td><td>Mengisi dengan markup HTML.</td></tr>
+        <tr><td><code>document.createTextNode("...")</code></td><td>Membuat node teks tanpa tag.</td></tr>
+        <tr><td><code>document.createDocumentFragment()</code></td><td>Wadah sementara untuk banyak elemen.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Elemen yang dibuat belum tampil</strong>
+      <code>createElement</code> hanya membuat objek di memori. Dia belum
+      terhubung ke halaman, jadi layar masih kosong. Baru setelah elemen itu
+      disisipkan (bagian 2) barulah mata orang bisa melihatnya.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — membuat elemen</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol untuk membuat satu kartu baru. Perhatikan kartu lama
+        tetap utuh, dan yang baru muncul di bawahnya.
+      </p>
+      <div id="wadah-kartu" class="grid-2">
+        <div class="kartu">
+          <h3>Kartu asli</h3>
+          <p>Saya ada di file HTML sejak awal.</p>
+        </div>
+      </div>
+      <p style="margin:.8rem 0 .4rem">
+        <input type="text" id="input-judul-kartu" placeholder="Judul kartu baru" value="Kartu baru" aria-label="Judul kartu baru">
+      </p>
+      <button type="button" id="btn-buat-kartu">Buat kartu baru</button>
+      <button type="button" id="btn-buat-teks">Buat node teks saja</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output1">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Menyisipkan elemen ke dalam DOM</h2>
+
+    <p>
+      Elemen yang sudah dibuat bisa disisipkan di beberapa posisi. Modern
+      DOM punya metode yang nama metodenya menjelaskan posisinya, jadi
+      tidak perlu menghitung argumen.
+    </p>
+
+    <table>
+      <caption>Metode penyisipan elemen</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metode</th>
+          <th scope="col">Elemen baru diletakkan di</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>induk.append(el)</code></td><td>akhir, sebagai anak terakhir</td></tr>
+        <tr><td><code>induk.prepend(el)</code></td><td>awal, sebagai anak pertama</td></tr>
+        <tr><td><code>el.before(baru)</code></td><td>tepat sebelum <code>el</code></td></tr>
+        <tr><td><code>el.after(baru)</code></td><td>tepat setelah <code>el</code></td></tr>
+        <tr><td><code>el.replaceWith(baru)</code></td><td>menggantikan <code>el</code></td></tr>
+        <tr><td><code>induk.appendChild(el)</code></td><td>versi lama, hanya satu elemen</td></tr>
+        <tr><td><code>induk.insertBefore(el, acuan)</code></td><td>versi lama, perlu elemen acuan</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">menyisipkan di berbagai posisi</div>
+<pre><code>const li = document.createElement("li");
+li.textContent = "Item baru";
+
+daftar.append(li);        // item baru jadi yang terakhir
+daftar.prepend(li);       // item baru jadi yang pertama
+daftar.firstElementChild.before(li);   // sebelum anak pertama
+daftar.lastElementChild.after(li);     // setelah anak terakhir</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>append, prepend, before, after bisa menerima banyak elemen</strong>
+      <code>daftar.append(a, b, c)</code> memasukkan tiga sekaligus, dan
+      elemen teks juga boleh: <code>daftar.append(" teks polos ")</code>
+      akan membuat node teks baru.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — posisi penyisipan</p>
+      <p style="margin-bottom:.5rem">
+        Daftar ini punya tiga item. Coba tiap tombol untuk melihat di mana
+        item baru diletakkan.
+      </p>
+      <ul id="daftar-posisi">
+        <li class="item">Item A</li>
+        <li class="item">Item B</li>
+        <li class="item">Item C</li>
+      </ul>
+      <button type="button" id="btn-append">append</button>
+      <button type="button" id="btn-prepend">prepend</button>
+      <button type="button" id="btn-before">before anak pertama</button>
+      <button type="button" id="btn-after">after anak terakhir</button>
+      <button type="button" id="btn-reset-daftar">Reset daftar</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output2">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Memindahkan dan menghapus elemen</h2>
+
+    <p>
+      Menarik elemen ke tempat lain itu mudah: pakai <code>append</code>
+      lagi. Elemen yang sudah ada di DOM akan <strong>berpindah</strong>,
+      bukan diduplikasi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">memindahkan dan menghapus</div>
+<pre><code>// pindah: tidak jadi dua, hanya pindah tempat
+wadahB.append(kartu);
+
+// hapus satu elemen
+kartu.remove();
+
+// hapus semua anak sekaligus
+wadah.replaceChildren();
+
+// ganti elemen ini dengan yang lain
+kartu.replaceWith(kartuBaru);
+
+// hapus berdasarkan isi (jarang dipakai, tapi berguna)
+daftar.querySelectorAll(".item").forEach(function (el) {
+  el.remove();
+});</code></pre>
+    </div>
+
+    <p>
+      Perhatikan <code>replaceChildren()</code>: ia menghapus semua anak lalu
+      menggantinya dengan isi baru. Ini cara paling aman untuk merender ulang
+      daftar, asalkan kamu remember untuk membangun elemen baru (bukan
+      memakai string HTML).
+    </p>
+
+    <aside class="peringatan">
+      <strong>Hati-hati dengan <code>innerHTML = ""</code></strong>
+      Menghapus isi dengan <code>innerHTML = ""</code> membuang semua
+      elemen anak sekaligus, termasuk event listener yang menempel di
+      mereka. Untuk merender ulang daftar, <code>replaceChildren()</code>
+      lebih jelas maksudnya.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — pindah dan hapus</p>
+      <p style="margin-bottom:.5rem">
+        Kotak kiri adalah "lemari", kotak kanan adalah "rak". Pindahkan kartu
+        bolak-balik, lalu hapus kartu yang dipilih.
+      </p>
+      <div class="grid-2">
+        <div>
+          <p><strong>Lemari</strong></p>
+          <div id="lemari" class="grid-2">
+            <div class="kartu" data-id="k1"><h3>Kartu A</h3><p>Klik untuk dipilih.</p></div>
+            <div class="kartu" data-id="k2"><h3>Kartu B</h3><p>Klik untuk dipilih.</p></div>
+          </div>
+        </div>
+        <div>
+          <p><strong>Rak</strong></p>
+          <div id="rak" class="grid-2">
+            <div class="kartu" data-id="k3"><h3>Kartu C</h3><p>Klik untuk dipilih.</p></div>
+          </div>
+        </div>
+      </div>
+      <p style="margin:.8rem 0 .4rem">
+        <button type="button" id="btn-pindah">Pindahkan kartu terakhir ke rak</button>
+        <button type="button" id="btn-hapus-terpilih">Hapus kartu terpilih</button>
+        <button type="button" id="btn-hapus-semua">Kosongkan semua</button>
+      </p>
+      <p id="status-pindah" style="font-weight:600"></p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output3">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Fragment dan kloning elemen</h2>
+
+    <p>
+      Kalau kamu menambah lima elemen satu per satu, browser akan
+      merender ulang lima kali. <code>DocumentFragment</code> adalah wadah
+      sementara: kamu isi dulu, baru satu kali sisipkan ke halaman.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membuat banyak elemen sekaligus</div>
+<pre><code>const fragment = document.createDocumentFragment();
+
+for (const nama of ["Ana", "Budi", "Citra"]) {
+  const li = document.createElement("li");
+  li.textContent = nama;
+  fragment.append(li);      // belum menyentuh halaman
+}
+
+daftar.append(fragment);    // satu kali render saja</code></pre>
+    </div>
+
+    <p>
+      <strong>Kloning</strong> dipakai saat kamu ingin menyalin struktur
+      elemen yang sudah jadi, misalnya baris tabel yang strukturnya sudah
+      benar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">kloning elemen</div>
+<pre><code>const salinan = template.cloneNode(true);  // true = ikut kloning anak-anaknya
+salinan.querySelector(".nama").textContent = "Nama Baru";</code></pre>
+    </div>
+
+    <table>
+      <caption>Perbedaan <code>cloneNode(false)</code> dan <code>cloneNode(true)</code></caption>
+      <thead>
+        <tr>
+          <th scope="col">Argumen</th>
+          <th scope="col">Yang ikut tersalin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>false</code></td><td>Hanya elemennya, tanpa isi dan tanpa anak.</td></tr>
+        <tr><td><code>true</code></td><td>Elemen beserta seluruh isi dan anak-anaknya.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Demo — fragment dan kloning</p>
+      <p style="margin-bottom:.5rem">
+        Tombol pertama membuat lima <code>&lt;li&gt;</code> sekaligus lewat
+        fragment. Tombol kedua mengkloning baris pertama.
+      </p>
+      <ul id="daftar-fragment"></ul>
+      <button type="button" id="btn-fragment">Tambah 5 item via fragment</button>
+      <button type="button" id="btn-kloning">Kloning item pertama</button>
+      <button type="button" id="btn-bersih">Bersihkan daftar</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output4">Tekan tombol di atas.</pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Fragment otomatis terkosong</strong>
+      Setelah <code>daftar.append(fragment)</code>, isi fragment pindah ke
+      halaman dan fragment itu sendiri kembali kosong. Kalau kamu cek
+      <code>fragment.children.length</code> sesudahnya, hasilnya nol.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Mengelola class dan atribut data</h2>
+
+    <p>
+      Elemen biasanya punya beberapa "keadaan": aktif, nonaktif, error.
+      Keadaan itu paling rapi disimpan sebagai <strong>class</strong>, bukan
+      sebagai banyak atribut terpisah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">classList</div>
+<pre><code>const el = document.querySelector(".kartu");
+
+el.classList.add("aktif");       // tambah
+el.classList.remove("aktif");    // hapus
+el.classList.toggle("aktif");    // toggle (baca dari script)
+el.classList.contains("aktif");  // cek, hasilnya boolean
+el.classList.replace("lama", "baru");
+
+el.className = "kartu baru";     // menimpa semua class sekaligus</code></pre>
+    </div>
+
+    <p>
+      Untuk data yang menempel pada elemen, gunakan atribut
+      <code>data-*</code>. Di JavaScript objeknya diakses lewat
+      <code>dataset</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">dataset</div>
+<pre><code>el.dataset.id = "42";          // -&gt; atribut data-id="42"
+el.dataset.namaPengguna = "Budi"; // -&gt; data-nama-pengguna="Budi"
+
+const id = el.dataset.id;         // baca nilainya (string)</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Semua nilai dari <code>dataset</code> adalah string</strong>
+      <code>el.dataset.jumlah = 42</code> dibaca kembali sebagai
+      <code>"42"</code>, bukan <code>42</code>. Kalau butuh angka, ubah
+      dengan <code>Number(el.dataset.jumlah)</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — class dan dataset</p>
+      <p style="margin-bottom:.5rem">
+        Kotak di bawah punya beberapa state. Klik tombol untuk mengganti
+        class, dan isi <code>data-</code> untuk melihat nilainya dibaca
+        balik.
+      </p>
+      <div id="kotak-state" class="kartu" data-id="1" data-status="baru">
+        <h3>Kotak status</h3>
+        <p id="teks-state">Status saat ini: baru</p>
+      </div>
+      <p style="margin:.8rem 0 .4rem">
+        <button type="button" id="btn-toggle-aktif">toggle class "aktif"</button>
+        <button type="button" id="btn-status">Ganti status (baru/lama/aktif)</button>
+      </p>
+      <p style="margin:.6rem 0 .4rem">
+        <input type="text" id="input-data" placeholder="isi data-user untuk ditambahkan" aria-label="Nilai data baru">
+        <button type="button" id="btn-set-data">Set data-user</button>
+      </p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output5">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Merender daftar dinamis dari data</h2>
+
+    <p>
+      Pola yang paling sering dipakai di aplikasi nyata: kamu menyimpan data
+      dalam array JavaScript, lalu merender array itu menjadi elemen DOM.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola render dasar</div>
+<pre><code>const tugas = [
+  { id: 1, judul: "Belajar DOM", selesai: false },
+  { id: 2, judul: "Manipulasi DOM", selesai: true }
+];
+
+const daftar = document.getElementById("daftar-tugas");
+
+function render() {
+  daftar.replaceChildren();
+
+  for (const t of tugas) {
+    const li = document.createElement("li");
+    li.className = t.selesai ? "selesai" : "";
+
+    const judul = document.createElement("span");
+    judul.textContent = t.judul;
+    judul.dataset.id = String(t.id);
+
+    li.append(judul);
+    daftar.append(li);
+  }
+}
+
+render();</code></pre>
+    </div>
+
+    <p>
+      Perhatikan polanya: satu fungsi <code>render()</code> yang selalu
+      membangun ulang daftar dari sumber data. Jadi kamu tidak pernah
+      mengubah DOM "santai-santai" di banyak tempat sekaligus, yang
+      rawan membuat tampilan dan data tidak sinkron.
+    </p>
+
+    <aside class="catatan">
+      <strong>Selalu render ulang dari sumber data</strong>
+      Alternatif yang sering dipakai: ubah satu elemen secara manual setiap
+      kali ada aksi. Cara itu cepat tapi gampang basi &mdash; tampilan dan
+      data jadi tidak sinkron. Dengan fungsi <code>render()</code> tunggal,
+      tampilan selalu mengikuti data.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — daftar tugas dari array</p>
+      <p style="margin-bottom:.5rem">
+        Tambah tugas baru, tandai selesai, hapus, lalu urutkan. Semua
+        perubahan terlihat langsung di daftar.
+      </p>
+      <p style="margin:.6rem 0 .4rem">
+        <input type="text" id="input-tugas" placeholder="Judul tugas baru" aria-label="Judul tugas baru">
+        <button type="button" id="btn-tambah-tugas">Tambah</button>
+      </p>
+      <ul id="daftar-tugas"></ul>
+      <p style="margin:.7rem 0 .4rem">
+        <button type="button" id="btn-selesai">Tandai selesai yang dipilih</button>
+        <button type="button" id="btn-hapus-terpilih">Hapus yang dipilih</button>
+        <button type="button" id="btn-urut">Urutkan judul</button>
+      </p>
+      <p id="info-tugas" style="font-weight:600"></p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output6">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan-13.html</code> berisi satu
+        <code>&lt;ul id="daftar"&gt;</code> kosong. Tambahkan tombol yang
+        membuat dan menyisipkan satu <code>&lt;li&gt;</code> berisi teks
+        dari <code>&lt;input&gt;</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan tombol "Tambah 5 item sekaligus" yang memakai
+        <code>DocumentFragment</code>. Cetak jumlah anak daftar sebelum dan
+        sesudahnya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Setiap <code>&lt;li&gt;</code> punya tombol "Hapus". Kliking tombol
+        itu harus menghapus <code>&lt;li&gt;</code> itu saja, bukan seluruh
+        daftar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat dua <code>&lt;div&gt;</code> (satu "kiri", satu "kanan") dan
+        tombol yang memindahkan elemen dari kiri ke kanan dan sebaliknya.
+        Pastikan tidak ada elemen yang terduplikasi.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Terapkan <code>classList</code> pada setiap item: item yang
+        "dipilih" diberi class <code>dipilih</code>, dan class itu
+        dilepas saat item lain dipilih.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Simpan data item di <code>dataset</code> (misalnya
+        <code>data-id</code>), lalu baca kembali <code>data-id</code>
+        itu saat item diklik. Tampilkan id yang diklik.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun mini-aplikasi daftar belanja: array berisi
+        <code>{nama, harga, jumlah}</code>, fungsi <code>render()</code>
+        tunggal, tombol tambah, tombol hapus per baris, dan total harga
+        yang dihitung ulang setiap render.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="12_event.html">&larr; Materi 12: Event</a>
+    <a href="14_form_validasi.html">Materi 14: Form &amp; Validasi &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 13 &middot; Manipulasi DOM &middot; Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 13 - Manipulasi DOM
+   ------------------------------------------------------------------ */
+
+/* ---------- Bagian 1: membuat elemen ---------- */
+
+const wadahKartu = document.getElementById("wadah-kartu");
+const inputJudulKartu = document.getElementById("input-judul-kartu");
+const output1 = document.getElementById("output1");
+
+document.getElementById("btn-buat-kartu").addEventListener("click", function () {
+  const judul = document.createElement("h3");
+  judul.textContent = inputJudulKartu.value;
+
+  const paragraf = document.createElement("p");
+  paragraf.textContent = "Dibuat lewat createElement.";
+
+  const kartu = document.createElement("div");
+  kartu.className = "kartu";
+  kartu.append(judul, paragraf);
+
+  wadahKartu.append(kartu);
+
+  const baris = [];
+  baris.push("Kartu baru dibuat.");
+  baris.push("tag      : " + kartu.tagName);
+  baris.push("class    : " + kartu.className);
+  baris.push("jumlah kartu di wadah: " + wadahKartu.children.length);
+  baris.push("node teks pertama: " + JSON.stringify(paragraf.firstChild.nodeValue));
+  output1.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+document.getElementById("btn-buat-teks").addEventListener("click", function () {
+  const nodeTeks = document.createTextNode("Ini node teks murni, tanpa tag.");
+  const p = document.createElement("p");
+  p.append(nodeTeks);
+  wadahKartu.append(p);
+
+  const baris = [];
+  baris.push("nodeType nodeTeks : " + nodeTeks.nodeType);
+  baris.push("nodeName nodeTeks : " + nodeTeks.nodeName);
+  baris.push("nodeValue         : " + JSON.stringify(nodeTeks.nodeValue));
+  output1.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+/* ---------- Bagian 2: menyisipkan ---------- */
+
+const daftarPosisi = document.getElementById("daftar-posisi");
+const output2 = document.getElementById("output2");
+const daftarPosisiAwal = daftarPosisi.innerHTML;
+let counterPosisi = 0;
+
+function itemBaru() {
+  counterPosisi = counterPosisi + 1;
+  const li = document.createElement("li");
+  li.className = "item";
+  li.textContent = "Item baru " + counterPosisi;
+  return li;
+}
+
+function catatPosisi(keterangan) {
+  const isi = Array.from(daftarPosisi.children).map(function (li) {
+    return li.textContent;
+  });
+  const baris = [];
+  baris.push(keterangan);
+  baris.push("isi daftar: " + isi.join(" | "));
+  baris.push("jumlah item: " + daftarPosisi.children.length);
+  output2.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+}
+
+document.getElementById("btn-append").addEventListener("click", function () {
+  daftarPosisi.append(itemBaru());
+  catatPosisi("append -> item baru jadi anak terakhir.");
+});
+
+document.getElementById("btn-prepend").addEventListener("click", function () {
+  daftarPosisi.prepend(itemBaru());
+  catatPosisi("prepend -> item baru jadi anak pertama.");
+});
+
+document.getElementById("btn-before").addEventListener("click", function () {
+  const anakPertama = daftarPosisi.firstElementChild;
+  if (anakPertama === null) {
+    catatPosisi("Daftar kosong, tidak ada anak pertama.");
+    return;
+  }
+  anakPertama.before(itemBaru());
+  catatPosisi("before -> item baru diletakkan sebelum anak pertama.");
+});
+
+document.getElementById("btn-after").addEventListener("click", function () {
+  const anakTerakhir = daftarPosisi.lastElementChild;
+  if (anakTerakhir === null) {
+    catatPosisi("Daftar kosong, tidak ada anak terakhir.");
+    return;
+  }
+  anakTerakhir.after(itemBaru());
+  catatPosisi("after -> item baru diletakkan setelah anak terakhir.");
+});
+
+document.getElementById("btn-reset-daftar").addEventListener("click", function () {
+  daftarPosisi.innerHTML = daftarPosisiAwal;
+  counterPosisi = 0;
+  catatPosisi("Daftar dikembalikan ke kondisi awal.");
+});
+
+/* ---------- Bagian 3: memindah dan menghapus ---------- */
+
+const lemari = document.getElementById("lemari");
+const rak = document.getElementById("rak");
+const output3 = document.getElementById("output3");
+const statusPindah = document.getElementById("status-pindah");
+let terpilih = null;
+
+for (const kartu of document.querySelectorAll("#lemari .kartu, #rak .kartu")) {
+  kartu.addEventListener("click", function () {
+    for (const k of document.querySelectorAll(".kartu")) {
+      k.style.outline = "";
+    }
+    kartu.style.outline = "3px solid #f59e0b";
+    terpilih = kartu;
+    statusPindah.textContent = "Terpilih: " + kartu.querySelector("h3").textContent;
+  });
+}
+
+document.getElementById("btn-pindah").addEventListener("click", function () {
+  const asal = lemari.children.length > 0 ? lemari : rak;
+  const tujuan = asal === lemari ? rak : lemari;
+  const anakTerakhir = asal.lastElementChild;
+  if (anakTerakhir === undefined) {
+    output3.textContent = "Tidak ada elemen untuk dipindahkan.";
+    return;
+  }
+  tujuan.append(anakTerakhir);
+
+  const baris = [];
+  baris.push("Elemen dipindahkan, bukan disalin.");
+  baris.push("jumlah anak lemari : " + lemari.children.length);
+  baris.push("jumlah anak rak    : " + rak.children.length);
+  baris.push("total elemen kartu : " + document.querySelectorAll(".kartu").length);
+  output3.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+document.getElementById("btn-hapus-terpilih").addEventListener("click", function () {
+  if (terpilih === null) {
+    output3.textContent = "Belum ada kartu yang dipilih.";
+    return;
+  }
+  const nama = terpilih.querySelector("h3").textContent;
+  terpilih.remove();
+  terpilih = null;
+  statusPindah.textContent = "";
+  output3.textContent = "Kartu dihapus: " + nama +
+    "\njumlah kartu tersisa: " + document.querySelectorAll(".kartu").length;
+});
+
+document.getElementById("btn-hapus-semua").addEventListener("click", function () {
+  lemari.replaceChildren();
+  rak.replaceChildren();
+  terpilih = null;
+  statusPindah.textContent = "";
+  output3.textContent = "Semua isi lemari dan rak dikosongkan.";
+});
+
+/* ---------- Bagian 4: fragment dan kloning ---------- */
+
+const daftarFragment = document.getElementById("daftar-fragment");
+const output4 = document.getElementById("output4");
+
+document.getElementById("btn-fragment").addEventListener("click", function () {
+  const fragment = document.createDocumentFragment();
+  const names = ["Ana", "Budi", "Citra", "Dewi", "Eko"];
+
+  for (const nama of names) {
+    const li = document.createElement("li");
+    li.textContent = nama;
+    fragment.append(li);
+  }
+
+  const isiFragment = fragment.children.length;
+  daftarFragment.append(fragment);
+
+  const baris = [];
+  baris.push("Jumlah anak fragment sebelum disisipkan : " + isiFragment);
+  baris.push("Jumlah anak fragment sesudah disisipkan : " + fragment.children.length);
+  baris.push("Jumlah anak daftar sekarang             : " + daftarFragment.children.length);
+  output4.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+document.getElementById("btn-kloning").addEventListener("click", function () {
+  const pertama = daftarFragment.firstElementChild;
+  if (pertama === null) {
+    output4.textContent = "Daftar masih kosong. Tambahkan item dulu.";
+    return;
+  }
+  const salinan = pertama.cloneNode(true);
+  salinan.textContent = "Salinan dari: " + pertama.textContent;
+  daftarFragment.append(salinan);
+  output4.textContent = "Kloning selesai. Jumlah item: " +
+    daftarFragment.children.length + ". cloneNode(true) ikut menyalin anak.";
+});
+
+document.getElementById("btn-bersih").addEventListener("click", function () {
+  daftarFragment.replaceChildren();
+  output4.textContent = "Daftar dikosongkan dengan replaceChildren().";
+});
+
+/* ---------- Bagian 5: class dan dataset ---------- */
+
+const kotakState = document.getElementById("kotak-state");
+const teksState = document.getElementById("teks-state");
+const output5 = document.getElementById("output5");
+const inputData = document.getElementById("input-data");
+
+function tulisState() {
+  const baris = [];
+  baris.push("className       : " + JSON.stringify(kotakState.className));
+  baris.push("classList       : " + Array.from(kotakState.classList).join(", "));
+  baris.push("mengandung aktif: " + kotakState.classList.contains("aktif"));
+  baris.push("dataset.id      : " + JSON.stringify(kotakState.dataset.id));
+  baris.push("dataset.status  : " + JSON.stringify(kotakState.dataset.status));
+  baris.push("dataset.user    : " + JSON.stringify(kotakState.dataset.user));
+  baris.push("isi <p>        : " + teksState.textContent);
+  output5.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+}
+
+document.getElementById("btn-toggle-aktif").addEventListener("click", function () {
+  kotakState.classList.toggle("aktif");
+  kotakState.style.outline = kotakState.classList.contains("aktif")
+    ? "3px solid #16a34a" : "";
+  tulisState();
+});
+
+document.getElementById("btn-status").addEventListener("click", function () {
+  const statusSekarang = kotakState.dataset.status;
+  const berikutnya = statusSekarang === "baru" ? "lama"
+    : (statusSekarang === "lama" ? "aktif" : "baru");
+  kotakState.dataset.status = berikutnya;
+  teksState.textContent = "Status saat ini: " + berikutnya;
+  tulisState();
+});
+
+document.getElementById("btn-set-data").addEventListener("click", function () {
+  kotakState.dataset.user = inputData.value;
+  tulisState();
+});
+
+/* ---------- Bagian 6: merender daftar dari data ---------- */
+
+const daftarTugas = document.getElementById("daftar-tugas");
+const inputTugas = document.getElementById("input-tugas");
+const infoTugas = document.getElementById("info-tugas");
+const output6 = document.getElementById("output6");
+
+let tugas = [
+  { id: 1, judul: "Belajar DOM", selesai: false },
+  { id: 2, judul: "Manipulasi DOM", selesai: true },
+  { id: 3, judul: "Latihan materi 13", selesai: false }
+];
+let idTugasBerikutnya = 4;
+let tugasTerpilih = null;
+
+function renderTugas() {
+  daftarTugas.replaceChildren();
+
+  for (const t of tugas) {
+    const li = document.createElement("li");
+    li.className = t.selesai ? "selesai" : "";
+    if (t.id === tugasTerpilih) {
+      li.classList.add("dipilih");
+    }
+    li.dataset.id = String(t.id);
+
+    const judul = document.createElement("span");
+    judul.textContent = t.judul;
+    judul.dataset.id = String(t.id);
+
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.textContent = "pilih";
+    tombol.dataset.id = String(t.id);
+
+    li.append(judul, tombol);
+    daftarTugas.append(li);
+  }
+
+  const selesai = tugas.filter(function (t) { return t.selesai; }).length;
+  infoTugas.textContent = "Total " + tugas.length + " tugas, " +
+    selesai + " selesai, " + (tugas.length - selesai) + " belum.";
+
+  const baris = [];
+  baris.push("Jumlah tugas: " + tugas.length);
+  baris.push("Selesai     : " + selesai);
+  baris.push("Belum       : " + (tugas.length - selesai));
+  baris.push("");
+  baris.push("Sumber data (array tugas):");
+  for (const t of tugas) {
+    baris.push("- id=" + t.id + " | " + t.judul + " | selesai=" + t.selesai);
+  }
+  output6.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+}
+
+daftarTugas.addEventListener("click", function (event) {
+  const target = event.target.closest("[data-id]");
+  if (target === null) {
+    return;
+  }
+  const id = Number(target.dataset.id);
+  if (Number.isNaN(id)) {
+    return;
+  }
+  tugasTerpilih = id;
+  renderTugas();
+});
+
+document.getElementById("btn-tambah-tugas").addEventListener("click", function () {
+  const judul = inputTugas.value.trim();
+  if (judul === "") {
+    output6.textContent = "Judul tugas tidak boleh kosong.";
+    return;
+  }
+  tugas.push({ id: idTugasBerikutnya, judul: judul, selesai: false });
+  idTugasBerikutnya = idTugasBerikutnya + 1;
+  inputTugas.value = "";
+  renderTugas();
+});
+
+document.getElementById("btn-selesai").addEventListener("click", function () {
+  if (tugasTerpilih === null) {
+    output6.textContent = "Pilih tugas dulu (klik tombol 'pilih').";
+    return;
+  }
+  for (const t of tugas) {
+    if (t.id === tugasTerpilih) {
+      t.selesai = !t.selesai;
+    }
+  }
+  renderTugas();
+});
+
+document.getElementById("btn-hapus-terpilih").addEventListener("click", function () {
+  if (tugasTerpilih === null) {
+    output6.textContent = "Pilih tugas dulu (klik tombol 'pilih').";
+    return;
+  }
+  tugas = tugas.filter(function (t) { return t.id !== tugasTerpilih; });
+  tugasTerpilih = null;
+  renderTugas();
+});
+
+document.getElementById("btn-urut").addEventListener("click", function () {
+  tugas.sort(function (a, b) {
+    return a.judul.localeCompare(b.judul, "id");
+  });
+  renderTugas();
+});
+
+renderTugas();
+</script>
+
+</body>
+</html>

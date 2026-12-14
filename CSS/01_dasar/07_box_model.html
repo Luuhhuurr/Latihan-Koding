@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 07 - BOX MODEL
+  =============================================================================
+
+  PRASYARAT : materi 06 (tipografi)
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/07_box_model.html
+
+  PETA BAGIAN:
+    1. Empat lapis dalam satu elemen
+    2. Content, padding, dan border
+    3. Margin dan ruang di luar
+    4. Ukuran elemen: width dan height
+    5. box-sizing
+    6. Menggambar box model sendiri
+    +  Latihan
+
+  CATATAN:
+    Hampir semua jarak yang kamu lihat di halaman web berasal dari
+    satu konsep: box model. Empat lapis itu — content, padding,
+    border, margin — menjelaskan kenapa dua elemen yang sama bisa
+    punya lebar berbeda hanya karena satu punya padding.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 07 — Box Model</title>
+  <meta name="description" content="Materi CSS 07: box model, empat lapis content padding border margin,|width dan height, properti box-sizing, dan cara menggambar box model sendiri.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 07 --- */
+    .demo-07-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-07-panel {
+      flex: 1 1 210px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-07-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-07-tumpuk {
+      border: 2px solid #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      font-size: .95rem;
+    }
+
+    .demo-07-konten {
+      background: #fff;
+      border: 1px solid #a5b4fc;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: .85rem;
+    }
+
+    .demo-07-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-07-visual {
+      padding: 14px;
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(45deg, #f1f5f9 0 8px, #e2e8f0 8px 16px);
+    }
+
+    .demo-07-visual .demo-07-tumpuk {
+      margin: 0 auto;
+      max-width: 260px;
+    }
+
+    .demo-07-legenda {
+      display: grid;
+      gap: .35rem;
+      margin: .8rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: .82rem;
+    }
+
+    .demo-07-legenda li {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .demo-07-kotak-warna {
+      width: 1rem;
+      height: 1rem;
+      border-radius: 3px;
+      border: 1px solid #94a3b8;
+      flex: 0 0 auto;
+    }
+
+    .demo-07-kotak-warna[data-lapisan="content"] { background: #fff; }
+    .demo-07-kotak-warna[data-lapisan="padding"] { background: #dbeafe; }
+    .demo-07-kotak-warna[data-lapisan="border"] { background: #a5b4fc; }
+    .demo-07-kotak-warna[data-lapisan="margin"] { background: #fecdd3; }
+
+    .demo-07-banding {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      align-items: flex-start;
+    }
+
+    .demo-07-kotak {
+      border: 2px solid #0f766e;
+      background: #f0fdfa;
+      padding: 1rem;
+      color: #134e4a;
+      font-size: .9rem;
+      width: 160px;
+    }
+
+    .demo-07-kotak[data-box="content"] { box-sizing: content-box; }
+    .demo-07-kotak[data-box="border"] { box-sizing: border-box; }
+
+    .demo-07-kotak span {
+      display: block;
+      font-size: .78rem;
+      color: #0f766e;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 07</p>
+    <h1>Box Model</h1>
+    <p class="ringkas">
+      Setiap elemen di halaman dianggap sebagai kotak berlapis.
+      Materi ini membongkar keempat lapis itu — content, padding,
+      border, dan margin — lalu menjelaskan kenapa ukuran yang
+      kamu lihat di layar sering berbeda dari angka yang kamu tulis.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 06</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Empat lapis dalam satu elemen</a></li>
+      <li><a href="#bagian-2">Content, padding, dan border</a></li>
+      <li><a href="#bagian-3">Margin dan ruang di luar</a></li>
+      <li><a href="#bagian-4">Ukuran elemen: width dan height</a></li>
+      <li><a href="#bagian-5">box-sizing</a></li>
+      <li><a href="#bagian-6">Menggambar box model sendiri</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan keempat lapis box model dengan bahasa sendiri.</li>
+      <li>Menentukan ruang di dalam dan di luar elemen dengan benar.</li>
+      <li>Menghitung lebar total elemen dari beberapa nilai yang berbeda.</li>
+      <li>Menjelaskan kenapa <code>box-sizing</code> mengubah perhitungan ukuran.</li>
+      <li>Menggambar sendiri box model sebuah elemen untuk debugging.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Empat lapis dalam satu elemen</h2>
+
+    <p>
+      Browser tidak melihat elemen sebagai kotak kosong yang polos.
+      Setiap elemen punya empat lapis yang tersusun berlapis, dari
+      yang paling dalam ke yang paling luar.
+    </p>
+
+    <table>
+      <caption>Empat lapis box model</caption>
+      <thead>
+        <tr>
+          <th scope="col">Lapis</th>
+          <th scope="col">Apa isinya</th>
+          <th scope="col">Properti yang mengaturnya</th>
+          <th scope="col">Mempengaruhi ukuran luar?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Content</strong></td>
+          <td>Isi elemen: teks, gambar, anak elemen</td>
+          <td><code>width</code>, <code>height</code></td>
+          <td>Ya</td>
+        </tr>
+        <tr>
+          <td><strong>Padding</strong></td>
+          <td>Ruang antara isi dan garis border</td>
+          <td><code>padding</code></td>
+          <td>Ya</td>
+        </tr>
+        <tr>
+          <td><strong>Border</strong></td>
+          <td>Garis yang membingkai elemen</td>
+          <td><code>border</code></td>
+          <td>Ya</td>
+        </tr>
+        <tr>
+          <td><strong>Margin</strong></td>
+          <td>Ruang kosong di luar border</td>
+          <td><code>margin</code></td>
+          <td>Tidak</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">box-model.css</div>
+<pre><code>.kartu {
+  width: 200px;        /* content  */
+  padding: 16px;      /* di dalam */
+  border: 2px solid #333;
+  margin: 12px;        /* di luar  */
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Empat lapis, satu elemen</p>
+      <div class="demo-07-visual">
+        <div class="demo-07-tumpuk">
+          <div class="demo-07-konten">
+            Ini isi elemennya. Area putih di tengah adalah
+            <strong>content</strong>.
+          </div>
+        </div>
+      </div>
+      <ul class="demo-07-legenda">
+        <li><span class="demo-07-kotak-warna" data-lapisan="content"></span> content — isi elemen</li>
+        <li><span class="demo-07-kotak-warna" data-lapisan="padding"></span> padding — ruang dalam</li>
+        <li><span class="demo-07-kotak-warna" data-lapisan="border"></span> border — garis pembatas</li>
+        <li><span class="demo-07-kotak-warna" data-lapisan="margin"></span> margin — ruang luar</li>
+      </ul>
+      <p class="demo-07-keterangan">
+        Latar belang-belang di luar kotak biru adalah area
+        <code>margin</code>. Area biru muda di dalam border adalah
+        <code>padding</code>.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Analoginya</strong>
+      Bayangkan sebuah bingkisan foto: ruang kosong di dalam
+      bingkai itu <code>padding</code>, bingkai itu sendiri
+      <code>border</code>, dan jarak antara bingkai dengan
+      bingkai lain di rak itu <code>margin</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Content, padding, dan border</h2>
+
+    <p>
+      Tiga lapis pertama mengatur apa yang terjadi di dalam elemen.
+      <code>padding</code> memberi jarak antara isi dan border,
+      sedangkan <code>border</code> menggambar garis di sekeliling
+      elemen.
+    </p>
+
+    <h3>Padding</h3>
+    <p>
+      <code>padding</code> bisa ditulis satu nilai untuk keempat
+      sisi, dua nilai untuk atas-bawah dan kiri-kanan, tiga
+      nilai, atau empat nilai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">padding.css</div>
+<pre><code>/* semua sisi sama */
+padding: 10px;
+
+/* atas-bawah, kiri-kanan */
+padding: 10px 20px;
+
+/* atas, kiri-kanan, bawah */
+padding: 10px 20px 5px;
+
+/* atas, kanan, bawah, kiri */
+padding: 10px 20px 5px 0;</code></pre>
+    </div>
+
+    <p>
+      Urutan itu berputar searah jarum jam mulai dari atas. Cara
+      yang paling aman adalah selalu menulis keempat nilai
+      eksplisit kalau kamu memangAdmiral soal detail, atau pakai
+      satu nilai kalau memang ingin seragam.
+    </p>
+
+    <h3>Border</h3>
+    <p>
+      <code>border</code> punya tiga bagian: gaya garis
+      (<code>style</code>), ketebalan (<code>width</code>), dan
+      warna (<code>color</code>). Kalau satu saja tidak ditulis,
+      yang dianggap sebagai nilai awal.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">border.css</div>
+<pre><code>border: 1px solid #cbd5e1;   /* tipis, solid, abu-abu */
+border: 2px dashed #4f46e5;  /* tebal, putus-putus, ungu */
+border: none;                /* tanpa garis sama sekali */</code></pre>
+    </div>
+
+    <table>
+      <caption>Nilai border-style yang tersedia</caption>
+      <thead>
+        <tr><th scope="col">Nilai</th><th scope="col">Tampilan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>none</code></td><td>Tidak ada garis</td></tr>
+        <tr><td><code>solid</code></td><td>Garis penuh</td></tr>
+        <tr><td><code>dashed</code></td><td>Garis putus-putus</td></tr>
+        <tr><td><code>dotted</code></td><td>Titik-titik</td></tr>
+        <tr><td><code>double</code></td><td>Garis ganda</td></tr>
+        <tr><td><code>groove</code></td><td>Seperti cekungan</td></tr>
+        <tr><td><code>ridge</code></td><td>Seperti tonjolan</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Padding dan border yang berbeda</p>
+      <div class="demo-07-lajur">
+        <div class="demo-07-panel">
+          <p class="demo-07-judul">padding: 4px, border solid</p>
+          <div class="demo-07-tumpuk" style="padding:4px;border-style:solid;border-color:#64748b">
+            Isi
+          </div>
+        </div>
+        <div class="demo-07-panel">
+          <p class="demo-07-judul">padding: 16px, border dashed</p>
+          <div class="demo-07-tumpuk" style="padding:16px;border-style:dashed;border-color:#4f46e5">
+            Isi
+          </div>
+        </div>
+        <div class="demo-07-panel">
+          <p class="demo-07-judul">padding: 24px, border double</p>
+          <div class="demo-07-tumpuk" style="padding:24px;border-style:double;border-color:#0f766e">
+            Isi
+          </div>
+        </div>
+      </div>
+      <p class="demo-07-keterangan">
+        Ketiganya punya isi yang sama persis, tapi lebar totalnya
+        berbeda karena <code>padding</code> dan
+        <code>border</code> ikut dihitung.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Border tanpa isi</strong>
+      Kalau kamu ingin membuat kotak yang hanya garis tanpa teks,
+      gunakan <code>&lt;div&gt;</code> kosong dan beri
+      <code>height</code> atau <code>min-height</code>. Kalau
+      <code>height</code> tidak ditulis, div kosong itu punya
+      tinggi nol dan garisnya tidak terlihat.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Margin dan ruang di luar</h2>
+
+    <p>
+      <code>margin</code> berbeda dari <code>padding</code> dalam
+      satu hal penting: margin tidak pernah masuk ke dalam elemen.
+      Margin selalu ada di luar border dan tidak memengaruhi
+      ukuran elemen itu sendiri.
+    </p>
+
+    <table>
+      <caption>Perbandingan padding dan margin</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Padding</th>
+          <th scope="col">Margin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Letak</td><td>Di dalam border</td><td>Di luar border</td></tr>
+        <tr><td>Menaikkan ukuran elemen</td><td>Ya</td><td>Tidak</td></tr>
+        <tr><td>Latarnya ikut berwarna</td><td>Ya</td><td>Tidak</td></tr>
+        <tr><td>Memengaruhi jarak antar elemen</td><td>Tidak langsung</td><td>Ya</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Margin juga ditulis dengan bentuk shorthand yang sama
+      seperti padding. Nilai negatif diizinkan, dan itu memang
+      berguna untuk menarik elemen keluar dari alirannya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">margin.css</div>
+<pre><code>margin: 0 auto;        /* kiri dan kanan sama, hasilnya di tengah */
+margin: -10px 0;       /* atas-bawah -10px, kiri-kanan 0 */
+margin: 20px 0 0 0;    /* atas 20px, sisi lain 0 */</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa <code>margin: 0 auto</code> membuat elemen ke tengah</strong>
+      <code>auto</code> berarti "beri sisa ruang yang ada". Karena
+      sisa ruang dibagi rata ke kiri dan kanan, hasilnya terlihat
+      seperti elemennya bergeser ke tengah.
+    </aside>
+
+    <h3>Margin collapse</h3>
+    <p>
+      Dua margin vertikal yang bersebelahan tidak dijumlahkan.
+      Yang lebih besar yang dipakai, dan yang lebih kecil
+      Metabolism hilang. Ini terjadi karena kedua margin itu
+      saling bertumpuk di ruang yang sama.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Margin yang bertumpuk</p>
+      <div class="demo-07-tumpuk" style="margin-bottom:40px">
+        Elemen pertama, margin bawah 40px
+      </div>
+      <div class="demo-07-tumpuk" style="margin-top:20px">
+        Elemen kedua, margin atas 20px
+      </div>
+      <p class="demo-07-keterangan">
+        Jarak di antara keduanya adalah 40px, bukan 60px. Margin
+        bawah 40px dan margin atas 20px saling menimpa.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Horizonontal tidak collapse</strong>
+      Margin collapse hanya terjadi pada arah vertikal.
+      Dua elemen bersebelahan ke kanan dan kiri tetap
+      menjumlahkan jaraknya seperti biasa.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Ukuran elemen: width dan height</h2>
+
+    <p>
+      Hal yang sering membuat orang bingung: <code>width</code>
+      pada <code>content-box</code> hanya mengatur lebar
+      <strong>isi</strong>, bukan lebar total yang terlihat di
+      layar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">lebar-total.css</div>
+<pre><code>.kartu {
+  width: 200px;        /* content */
+  padding: 20px;       /* + 40px */
+  border: 2px solid #333;  /* + 4px */
+}
+
+/* lebar total di layar = 200 + 40 + 4 = 244px */</code></pre>
+    </div>
+
+    <p>
+      Perhitungan yang sama berlaku untuk arah vertikal juga:
+      tinggi total = <code>height</code> + <code>padding</code>
+      atas-bawah + <code>border</code> atas-bawah.
+      <code>margin</code> tidak masuk hitungan karena berada di
+      luar elemen.
+    </p>
+
+    <table>
+      <caption>Cara mengubah ukuran elemen</caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>width: 200px</code></td><td>Lebar isi 200px</td></tr>
+        <tr><td><code>min-width</code></td><td>Lebar minimum, boleh melebar</td></tr>
+        <tr><td><code>max-width</code></td><td>Lebar maksimum, tidak boleh lebih</td></tr>
+        <tr><td><code>height: 100px</code></td><td>Tinggi isi 100px</td></tr>
+        <tr><td><code>min-height</code></td><td>Tinggi minimum</td></tr>
+        <tr><td><code>max-height</code></td><td>Tinggi maksimum</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">min-dan-max.css</div>
+<pre><code>/* boleh melebar mengikuti teks, tapi tidak lebih dari 400px */
+.kartu {
+  max-width: 400px;
+  width: 100%;
+}</code></pre>
+    </div>
+
+    <p>
+      <code>width: 100%</code> berarti "selebar wadahnya",
+      sedangkan <code>max-width: 400px</code> menghentikan
+      pertumbuhannya. Kombinasi dua ini adalah pola paling umum
+      untuk membuat konten yang nyaman dibaca di layar lebar
+      tetapi tetap responsif di layar sempit.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> box-sizing</h2>
+
+    <p>
+      <code>box-sizing</code> mengubah cara browser menghitung
+      ukuran. Dengan <code>content-box</code> (nilai bawaan),
+      <code>width</code> hanya berlaku untuk content. Dengan
+      <code>border-box</code>, <code>width</code> berlaku untuk
+      seluruh kotak sampai border.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">box-sizing.css</div>
+<pre><code>/* bawaan browser */
+.kartu-a { box-sizing: content-box; }
+
+/* width = 160px sudah termasuk padding dan border */
+.kartu-b { box-sizing: border-box; }</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Dua kotak, angka width sama</p>
+      <div class="demo-07-banding">
+        <div class="demo-07-kotak" data-box="content">
+          <strong>content-box</strong>
+          <span>width 160px + padding 16px + border 4px = 180px total</span>
+        </div>
+        <div class="demo-07-kotak" data-box="border">
+          <strong>border-box</strong>
+          <span>width 160px sudah termasuk padding dan border</span>
+        </div>
+      </div>
+      <p class="demo-07-keterangan">
+        Kotak kedua terlihat lebih sempit padahal angka
+        <code>width</code>-nya sama.
+      </p>
+    </div>
+
+    <p>
+      Modern ini hampir semua orang mengubahnya secara global supaya
+      pengukuran jauh lebih mudah diprediksi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">reset.css</div>
+<pre><code>*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Kenapa ini dianggap standar</strong>
+      Dengan <code>border-box</code>, nilai <code>width</code>
+      selalu sama dengan apa yang terlihat di layar. Tidak ada
+      lagi tebak-tebasan soal berapa total lebarnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menggambar box model sendiri</h2>
+
+    <p>
+      Cara paling cepat memahami box model adalah menghitung
+      sendiri. Ambil satu elemen yang ukurannya kamu tahu, lalu
+      tambahkan semua lapis yang ada.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">hitung-diri.css</div>
+<pre><code>.kartu {
+  width: 300px;
+  padding: 24px;
+  border: 3px solid #4f46e5;
+  margin: 16px;
+}
+
+/* content  = 300
+   + padding = 24 + 24 = 48
+   + border  = 3 + 3   = 6
+   --------------------------------
+   total    = 354px
+   (margin 16px di luar, tidak dihitung) */</code></pre>
+    </div>
+
+    <p>
+      Cara yang sama berlaku kalau elemen itu memakai
+      <code>border-box</code>:<code>content</code>-nya yang
+      mengecil, bukan ukuran totalnya.
+    </p>
+
+    <aside class="catatan">
+      <strong>Kapan ini berguna</strong>
+      Saat sebuah elemen melebar dari yang kamu perkirakan, jangan
+      langsung curiga <code>width</code>-nya salah. Cek dulu
+      apakah ada <code>padding</code> atau <code>border</code>
+      yang menambah lebar di luar perkiraanmu.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat kotak dengan <code>width: 200px</code>,
+        <code>padding: 10px</code>, dan <code>border: 2px solid</code>.
+        Hitung sendiri lebar totalnya, lalu ukur dengan DevTools
+        untuk memastikan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah <code>box-sizing</code> elemen itu menjadi
+        <code>border-box</code>. Jelaskan apa yang berubah pada
+        lebar totalnya dan mengapa.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat dua paragraf bersebelahan dengan
+        <code>margin-bottom: 30px</code> dan
+        <code>margin-top: 10px</code>. Jelaskan kenapa jarak
+        di antaranya 30px, bukan 40px.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat tombol dengan <code>padding</code> vertikal dan
+        horizontal berbeda, lalu pakai <code>margin: 0 auto</code>
+        untuk menaruhnya di tengah. Jelaskan peran masing-masing
+        properti terhadap posisi tombol.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat kartu yang lebarnya maksimal 420px tapi mengisi
+        seluruh lebar wadahnya di layar sempit. Jelaskan
+        bagaimana dua properti itu bekerja bersama.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tanpa memakai DevTools, hitung lebar total sebuah
+        elemen yang memakai <code>border-box</code> dengan
+        <code>width: 250px</code>, <code>padding: 15px</code>,
+        dan <code>border: 3px</code>. Lalu ubah
+        <code>box-sizing</code>-nya ke <code>content-box</code>
+        dan hitung ulang. Tulis selisihnya dan jelaskan dari
+        lapis mana selisih itu berasal.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="06_tipografi.html">Materi 06: Tipografi</a>
+    <a href="08_margin_padding_border.html">Materi 08: Margin, Padding, Border &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 07 · Box Model · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

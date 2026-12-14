@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 14 - FORM DAN VALIDASI
+  =============================================================================
+
+  PRASYARAT : materi 11 (DOM), materi 12 (event), materi 13 (manipulasi DOM)
+  ESTIMASI  : 50 menit
+  FILE      : 02_dom/14_form_validasi.html
+
+  PETA BAGIAN:
+    1. Anatomi form dan cara mengambil nilainya
+    2. Validasi bawaan browser
+    3. Membaca status validitas tiap field
+    4. Validasi kustom dan pesan error
+    5. Menangkap dan mencegah submit
+    6. Menyaring input sebelum disimpan
+    +  Latihan
+
+  CATATAN:
+    Validasi di browser hanya untuk kenyamanan. Validasi sungguhan harus
+    diulang di server, karena request bisa dibuat tanpa melewati form.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 14 &mdash; Form &amp; Validasi</title>
+  <meta name="description" content="Materi JS 14: mengambil nilai form, validasi bawaan browser, constraint validation API, pesan error per field, mencegah submit, dan menyaring input pengguna.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS &middot; 02_dom &middot; Materi 14</p>
+    <h1>Form &amp; Validasi</h1>
+    <p class="ringkas">
+      Form adalah tempat pengguna memasukkan data ke aplikasi. Materi ini
+      menunjukkan cara membaca nilainya, memakai validasi bawaan browser,
+      menambah pesan error sendiri, dan menyaring input sebelum dipakai.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula lanjut</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 11, 12, 13</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Anatomi form dan cara mengambil nilainya</a></li>
+      <li><a href="#bagian-2">Validasi bawaan browser</a></li>
+      <li><a href="#bagian-3">Membaca status validitas tiap field</a></li>
+      <li><a href="#bagian-4">Validasi kustom dan pesan error</a></li>
+      <li><a href="#bagian-5">Menangkap dan mencegah submit</a></li>
+      <li><a href="#bagian-6">Menyaring input sebelum disimpan</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Mengambil nilai elemen form dengan <code>.value</code> dan
+        <code>FormData</code>.</li>
+      <li>Menyebutkan atribut validasi bawaan browser seperti
+        <code>required</code>, <code>type</code>, <code>pattern</code>, dan
+        <code>minlength</code>.</li>
+      <li>Memeriksa validitas sebuah field dengan
+        <code>checkValidity()</code> dan membaca objek
+        <code>validity</code>.</li>
+      <li>Menulis aturan validasi kustom dengan
+        <code>setCustomValidity</code>.</li>
+      <li>Menangkap event <code>submit</code> dan mencegahnya dengan
+        <code>preventDefault</code>.</li>
+      <li>Menyaring input pengguna: memangkas spasi, membersihkan tag, dan
+        mengubah tipe data.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Anatomi form dan cara mengambil nilainya</h2>
+
+    <p>
+      Suatu form adalah elemen <code>&lt;form&gt;</code> yang berisi
+      elemen-elemen input. Semua elemen di dalamnya bisa diambil nilainya
+      sekaligus lewat objek <code>FormData</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membaca form</div>
+<pre><code>const form = document.getElementById("form-pendaftaran");
+
+// per field
+const nama = form.elements.nama.value;
+const umur = form.elements.umur.value;   // selalu string
+
+// semua field sekaligus
+const data = new FormData(form);
+data.get("nama");        // "Budi"
+data.get("hobi");       // nilai pertama dari checkbox bernama sama
+data.getAll("hobi");    // semua nilai checkbox</code></pre>
+    </div>
+
+    <p>
+      Dua hal penting: <code>form.elements</code> adalah koleksi elemen
+      yang bisa diakses dengan nama (atau indeks), dan <strong>semua
+      nilai dari form adalah string</strong>, termasuk angka dan checkbox.
+    </p>
+
+    <table>
+      <caption>Cara berbeda membaca nilai field</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cara</th>
+          <th scope="col">Cocok untuk</th>
+          <th scope="col">Tipe hasil</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>el.value</code></td><td>Satu field tertentu</td><td>String</td></tr>
+        <tr><td><code>form.elements.nama.value</code></td><td>Satu field lewat form</td><td>String</td></tr>
+        <tr><td><code>new FormData(form).get("nama")</code></td><td>Satu field dari kumpulan</td><td>String atau File</td></tr>
+        <tr><td><code>new FormData(form).getAll("hobi")</code></td><td>Checkbox atau select banyak</td><td>Array</td></tr>
+        <tr><td><code>el.checked</code></td><td>Checkbox dan radio</td><td>Boolean</td></tr>
+        <tr><td><code>el.selectedIndex</code></td><td>Select</td><td>Number</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Atribut <code>name</code> itu wajib</strong>
+      Elemen input yang tidak punya atribut <code>name</code> tidak akan
+      ikut masuk ke <code>FormData</code> dan tidak bisa dibaca lewat
+      <code>form.elements.nama</code>. Nome it selalu ada.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — membaca isi form</p>
+      <p style="margin-bottom:.5rem">
+        Isi form di bawah, lalu tekan tombol untuk membaca semua isinya.
+        Perhatikan tipe datanya.
+      </p>
+      <form id="form-baca">
+        <fieldset>
+          <legend>Data contoh</legend>
+          <p>
+            <label for="baca-nama">Nama</label>
+            <input type="text" id="baca-nama" name="nama" value="Budi">
+          </p>
+          <p>
+            <label for="baca-umur">Umur</label>
+            <input type="number" id="baca-umur" name="umur" value="20">
+          </p>
+          <p>
+            <label for="baca-kota">Kota</label>
+            <select id="baca-kota" name="kota">
+              <option value="jakarta">Jakarta</option>
+              <option value="bandung" selected>Bandung</option>
+            </select>
+          </p>
+          <p>
+            <label for="baca-hobi">Hobi</label>
+            <input type="checkbox" id="baca-hobi" name="hobi" value="memasak" checked>
+            <input type="checkbox" id="baca-hobi2" name="hobi" value="membaca">
+            <input type="checkbox" id="baca-hobi3" name="hobi" value="sepakbola">
+          </p>
+          <button type="button" id="btn-baca-form">Baca isi form</button>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output1">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Validasi bawaan browser</h2>
+
+    <p>
+      Browser sudah punya mesin validasi sendiri. Kamu cukup menambahkan
+      atribut pada elemen input, dan browser yang memutuskan apakah isi
+      form boleh dikirim.
+    </p>
+
+    <table>
+      <caption>Atribut validasi bawaan yang paling sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Atribut</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>required</code></td><td>Wajib diisi</td><td><code>&lt;input required&gt;</code></td></tr>
+        <tr><td><code>type</code></td><td>Menentukan jenis data dan tombol yang muncul</td><td><code>email</code>, <code>number</code>, <code>tel</code>, <code>date</code></td></tr>
+        <tr><td><code>min</code> / <code>max</code></td><td>Batas angka dan tanggal</td><td><code>min="1" max="10"</code></td></tr>
+        <tr><td><code>minlength</code> / <code>maxlength</code></td><td>Batas jumlah karakter</td><td><code>minlength="3"</code></td></tr>
+        <tr><td><code>pattern</code></td><td>Pola teks (regex)</td><td><code>pattern="[0-9]{3}-[0-9]{4}"</code></td></tr>
+        <tr><td><code>step</code></td><td>Kenaikan nilai <code>number</code></td><td><code>step="5"</code></td></tr>
+        <tr><td><code>placeholder</code></td><td>Contoh isi, bukan nilai</td><td><code>placeholder="08xx"</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">contoh field dengan validasi bawaan</div>
+<pre><code>&lt;input type="email" name="email" required&gt;
+&lt;input type="number" name="umur" min="17" max="60" required&gt;
+&lt;input type="text" name="kode" pattern="[A-Z]{3}-[0-9]{3}" required&gt;</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Pesan error bawaan bisa ditulis sendiri</strong>
+      Tambahkan atribut <code>title</code> pada input. Browser akan
+      menampilkan teks itu sebagai pesan error (dalam bahasa yang kamu
+      tulis). Contoh:
+      <code>&lt;input name="umur" type="number" min="17" title="Umur minimal 17 tahun"&gt;</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — validasi bawaan</p>
+      <p style="margin-bottom:.5rem">
+        Isi field di bawah dengan data yang tidak valid (misalnya email
+        tanpa <code>@</code>), lalu tekan tombol submit dan lihat apa yang
+        dilakukan browser.
+      </p>
+      <form id="form-bawaan">
+        <fieldset>
+          <legend>Contoh validasi bawaan</legend>
+          <p>
+            <label for="bawaan-email">Email</label>
+            <input type="email" id="bawaan-email" name="email" required title="Masukkan email yang valid, contoh: nama@contoh.com">
+          </p>
+          <p>
+            <label for="bawaan-umur">Umur</label>
+            <input type="number" id="bawaan-umur" name="umur" min="17" max="60" required title="Umur harus antara 17 dan 60">
+          </p>
+          <p>
+            <label for="bawaan-kode">Kode</label>
+            <input type="text" id="bawaan-kode" name="kode" pattern="[A-Z]{3}-[0-9]{3}" required title="Kode format ABC-123">
+          </p>
+          <button type="submit">Kirim (validasi bawaan)</button>
+        </fieldset>
+      </form>
+      <p id="status-bawaan" style="font-weight:600"></p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output2">Tekan tombol submit di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Membaca status validitas tiap field</h2>
+
+    <p>
+      Setiap elemen form punya objek <code>validity</code> yang menyatakan
+      apakah isinya bermasalah, dan jika bermasalah, apa masalahnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">memeriksa validitas field</div>
+<pre><code>const input = document.getElementById("email");
+
+input.checkValidity();   // true / false
+input.reportValidity();  // sama seperti checkValidity, tapi muncul bubble browser
+
+if (!input.validity.valid) {
+  if (input.validity.valueMissing) {
+    // kolom kosong
+  } else if (input.validity.typeMismatch) {
+    // format tidak cocok dengan type
+  } else if (input.validity.rangeUnderflow) {
+    // nilai terlalu kecil
+  }
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Properti pada <code>validity</code></caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>valid</code></td><td>True kalau tidak ada masalah.</td></tr>
+        <tr><td><code>valueMissing</code></td><td>Wajib diisi tapi kosong.</td></tr>
+        <tr><td><code>typeMismatch</code></td><td>Format tidak cocok dengan <code>type</code>.</td></tr>
+        <tr><td><code>rangeUnderflow</code> / <code>rangeOverflow</code></td><td>Di luar batas <code>min</code>/<code>max</code>.</td></tr>
+        <tr><td><code>tooShort</code> / <code>tooLong</code></td><td>Di luar <code>minlength</code>/<code>maxlength</code>.</td></tr>
+        <tr><td><code>patternMismatch</code></td><td>Tidak cocok dengan <code>pattern</code>.</td></tr>
+        <tr><td><code>customError</code></td><td>Ada pesan error buatan sendiri.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong><code>validity</code> itu hanya-baca</strong>
+      Kamu bisa membaca seluruh propertinya, tapi tidak bisa mengubahnya.
+      Untuk memasang pesan sendiri, pakailah
+      <code>setCustomValidity</code> (bagian 4).
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — memeriksa validitas</p>
+      <p style="margin-bottom:.5rem">
+        Isi field mana saja, lalu tekan tombol periksa. Yang tidak valid
+        akan ditandai merah dan alasannya ditulis di bawah.
+      </p>
+      <p>
+        <label for="periksa-nama">Nama (wajib, minimal 3 karakter)</label>
+        <input type="text" id="periksa-nama" minlength="3" required>
+      </p>
+      <p>
+        <label for="periksa-email">Email</label>
+        <input type="email" id="periksa-email">
+      </p>
+      <p>
+        <label for="periksa-umur">Umur (17 sampai 60)</label>
+        <input type="number" id="periksa-umur" min="17" max="60">
+      </p>
+      <button type="button" id="btn-periksa">Periksa validitas</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output3">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Validasi kustom dan pesan error</h2>
+
+    <p>
+      Beberapa aturan tidak bisa ditulis dengan atribut HTML, misalnya
+      "password harus mengandung angka" atau "nomor HP harus dimulai 08".
+      Untuk itu kamu menulis aturan sendiri dalam JavaScript.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">validasi kustom</div>
+<pre><code>const password = document.getElementById("password");
+
+function periksaPassword() {
+  const nilai = password.value;
+
+  // reset pesan lama dulu, lalu pasang yang baru
+  password.setCustomValidity("");
+
+  if (nilai.length &gt; 0 &amp;&amp; nilai.length &lt; 8) {
+    password.setCustomValidity("Password minimal 8 karakter.");
+  } else if (nilai.length &gt; 0 &amp;&amp; !/[0-9]/.test(nilai)) {
+    password.setCustomValidity("Password harus mengandung angka.");
+  }
+}
+
+password.addEventListener("input", periksaPassword);</code></pre>
+    </div>
+
+    <p>
+      Ada satu hal penting: <code>setCustomValidity</code> <strong>mengganti</strong>
+      pesan sebelumnya, bukan menambahkannya. Karena itu selalu panggil
+      <code>setCustomValidity("")</code> dulu untuk menghapus pesan lama,
+      baru pasang pesan baru kalau masih ada masalah.
+    </p>
+
+    <p>
+      Untuk menampilkan pesan error di halaman, biasakan memakai elemen
+      kecil di bawah tiap field. Contoh pola yang dipakai di materi ini:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola pesan error per field</div>
+<pre><code>&lt;p class="pesan-error" id="err-nama" hidden&gt;&lt;/p&gt;
+
+function tampilkanError(input, pesan) {
+  const kotak = document.getElementById("err-" + input.name);
+  if (pesan === "") {
+    kotak.hidden = true;
+    kotak.textContent = "";
+  } else {
+    kotak.hidden = false;
+    kotak.textContent = pesan;
+  }
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pernah menampilkan pesan error dengan
+        <code>innerHTML</code></strong>
+      Isi pesan bisa berasal dari input pengguna. Kalau kamu menaruh
+      teks pengguna ke dalam <code>innerHTML</code>, orang lain bisa menyisipkan
+      tag script. Pakai <code>textContent</code> untuk pesan error.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — validasi kustom</p>
+      <p style="margin-bottom:.5rem">
+        Isi password dan tekan tombol. Perhatikan pesan error muncul dan
+        hilang sendiri saat isinya sudah benar.
+      </p>
+      <p>
+        <label for="custom-pass">Password (minimal 8 karakter, ada angkanya)</label>
+        <input type="password" id="custom-pass" autocomplete="new-password">
+      </p>
+      <p class="pesan-error" id="err-pass" hidden></p>
+      <p>
+        <label for="custom-hp">Nomor HP (harus diawali 08)</label>
+        <input type="tel" id="custom-hp" name="hp">
+      </p>
+      <p class="pesan-error" id="err-hp" hidden></p>
+      <button type="button" id="btn-cek-kustom">Periksa aturannya</button>
+      <button type="button" id="btn-hapus-pesan">Hapus semua pesan</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output4">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Menangkap dan mencegah submit</h2>
+
+    <p>
+      Form yang valid dikirim dengan cara memuat ulang halaman. Untuk
+      aplikasi yang dibuat dengan JavaScript, kamu ingin alamat itu
+      ditangani sendiri: validasi dulu, lalu kirim ke server tanpa
+      memuat ulang halaman.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menangkap submit</div>
+<pre><code>form.addEventListener("submit", function (event) {
+  event.preventDefault();   // jangan muat ulang halaman
+
+  if (!form.checkValidity()) {
+    form.reportValidity();  // tunjukkan bubble error bawaan
+    return;
+  }
+
+  const data = Object.fromEntries(new FormData(form).entries());
+  console.log("Data siap dikirim:", data);
+});</code></pre>
+    </div>
+
+    <p>
+      Urutannya penting: <code>preventDefault()</code> dipanggil paling
+      awal supaya halaman tidak pernah ikut muat ulang, baru setelah itu
+      kamu memeriksa validitas.
+    </p>
+
+    <table>
+      <caption>Perbedaan sebelum dan sesudah dicegat</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tanpa dicegat</th>
+          <th scope="col">Dengan dicegat</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Halaman muat ulang</td><td>Halaman tetap</td></tr>
+        <tr><td>Data terkirim sebagai URL-encoded</td><td>Data diambil dengan JavaScript</td></tr>
+        <tr><td>Validasi bawaan tetap jalan</td><td>Bisa ditambah validasi sendiri</td></tr>
+        <tr><td>Tidak ada umpan balik di halaman</td><td>Bisa menampilkan pesan sukses atau galat</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Tombol di dalam form default-nya Bertipe submit</strong>
+      Kalau kamu mau tombol yang hanya bekerja di JavaScript, tulis
+      <code>type="button"</code> secara eksplisit. Tanpa itu, klik tombol
+      akan mengirim form.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — controlling submit</p>
+      <p style="margin-bottom:.5rem">
+        Isi form di bawah. Kalau datanya belum lengkap, submit dicegat dan
+        pesan galat muncul. Kalau lengkap, muncul ringkasan data.
+      </p>
+      <form id="form-submit">
+        <fieldset>
+          <legend>Pendaftaran mini</legend>
+          <p>
+            <label for="s-nama">Nama</label>
+            <input type="text" id="s-nama" name="nama" required minlength="3">
+          </p>
+          <p>
+            <label for="s-email">Email</label>
+            <input type="email" id="s-email" name="email" required>
+          </p>
+          <p>
+            <label for="s-umur">Umur</label>
+            <input type="number" id="s-umur" name="umur" min="17" max="60" required>
+          </p>
+          <button type="submit">Kirim</button>
+        </fieldset>
+      </form>
+      <p id="status-submit" style="font-weight:600"></p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output5">Tekan tombol "Kirim" di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menyaring input sebelum disimpan</h2>
+
+    <p>
+      Validasi memeriksa apakah data <em>boleh</em>. Menyaring adalah
+      membersihkan data supaya aman dan rapi sebelum disimpan atau
+      dikirim.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola penyaringan</div>
+<pre><code>function bersihkanTeks(nilai) {
+  return nilai.trim().replace(/\s+/g, " ");
+}
+
+function bersihkanAngka(nilai) {
+  const angka = parseInt(nilai, 10);
+  return Number.isNaN(angka) ? null : angka;
+}
+
+function bebasDariTag(nilai) {
+  return nilai.replace(/&lt;[^&gt;]*&gt;/g, "");
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan bedanya <code>trim</code> dan <code>replace(/\s+/g, " ")</code>:
+      yang pertama hanya memangkas spasi di ujung, yang kedua merapikan
+      spasi ganda di tengah juga.
+    </p>
+
+    <aside class="catatan">
+      <strong>Pembersihan bukan pengganti validasi</strong>
+      Membersihkan tag HTML dari input bukan cara aman menampilkan
+      input. Satu-satunya cara aman adalah tidak pernah memperlakukan
+      input sebagai HTML: pakai <code>textContent</code> saat menampilkannya.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — menyaring input</p>
+      <p style="margin-bottom:.5rem">
+        Ketik teks yang sengaja berantakan (spasi ganda, spasi di ujung,
+        dan tag HTML), lalu tekan tombol untuk melihat hasilnya sebelum dan
+        sesudah disaring.
+      </p>
+      <p>
+        <label for="saring-teks">Teks mentah</label>
+        <input type="text" id="saring-teks" value="   Budi   &lt;b&gt;Santoso&lt;/b&gt;   ">
+      </p>
+      <button type="button" id="btn-saring">Saring teks</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output6">Tekan tombol di atas.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat form dengan tiga field: nama, email, dan umur. Semua wajib
+        diisi, dan umur harus di antara 17 dan 60. Gunakan atribut
+        <code>required</code>, <code>type</code>, <code>min</code>, dan
+        <code>max</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambah tombol "Baca form" yang menampilkan isi ketiga field
+        beserta tipe datanya ke <code>&lt;pre id="output"&gt;</code>.
+        Jelaskan kenapa umur terbaca sebagai string.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan event listener <code>submit</code> dengan
+        <code>preventDefault</code>, lalu tampilkan ringkasan data di
+        halaman tanpa halaman dimuat ulang.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan validasi kustom: password minimal 8 karakter dan
+        mengandung angka. Gunakan <code>setCustomValidity</code> dan
+        panggil <code>setCustomValidity("")</code> sebelum memasang pesan
+        baru.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tampilkan pesan error per field di elemen
+        <code>&lt;p class="pesan-error"&gt;</code> di bawah tiap input.
+        Gunakan <code>textContent</code>, bukan <code>innerHTML</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat fungsi <code>bersihkan()</code> yang men-trim input, merapikan
+        spasi ganda, dan mengubah input angka menjadi tipe
+        <code>number</code>. Tampilkan sebelum dan sesudahnya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun form validasi lengkap dengan aturan: nama minimal 3
+        karakter, email harus mengandung <code>@</code> dan
+        <code>.</code>, nomor HP diawali 08 dan 9 sampai 12 digit, serta
+        konfirmasi password harus sama. Semua pesan error tampil
+        bersamaan saat tombol periksa ditekan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="13_manipulasi_dom.html">&larr; Materi 13: Manipulasi DOM</a>
+    <a href="15_error_handling.html">Materi 15: Error Handling &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 14 &middot; Form &amp; Validasi &middot; Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 14 - Form dan Validasi
+   ------------------------------------------------------------------ */
+
+/* ---------- Bagian 1: membaca isi form ---------- */
+
+const formBaca = document.getElementById("form-baca");
+const output1 = document.getElementById("output1");
+
+document.getElementById("btn-baca-form").addEventListener("click", function () {
+  const data = new FormData(formBaca);
+  const baris = [];
+
+  baris.push("--- per field ---");
+  baris.push("form.elements.nama.value = " + JSON.stringify(formBaca.elements.nama.value));
+  baris.push("form.elements.umur.value = " + JSON.stringify(formBaca.elements.umur.value));
+  baris.push("tipe umur (typeof)    = " + typeof formBaca.elements.umur.value);
+  baris.push("tipe umur (Number)     = " + typeof Number(formBaca.elements.umur.value));
+  baris.push("");
+  baris.push("--- FormData ---");
+  baris.push("data.get('nama')   = " + JSON.stringify(data.get("nama")));
+  baris.push("data.get('kota')  = " + JSON.stringify(data.get("kota")));
+  baris.push("data.get('hobi')  = " + JSON.stringify(data.get("hobi")));
+  baris.push("data.getAll('hobi') = " + JSON.stringify(data.getAll("hobi")));
+  baris.push("");
+  baris.push("Semua nilai dari form adalah string, termasuk angka.");
+  baris.push("Toleransi: " + JSON.stringify(Number(formBaca.elements.umur.value)));
+
+  output1.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+/* ---------- Bagian 2: validasi bawaan ---------- */
+
+const formBawaan = document.getElementById("form-bawaan");
+const statusBawaan = document.getElementById("status-bawaan");
+const output2 = document.getElementById("output2");
+
+formBawaan.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const email = document.getElementById("bawaan-email");
+  const umur = document.getElementById("bawaan-umur");
+  const kode = document.getElementById("bawaan-kode");
+  const baris = [];
+
+  baris.push("Browser dicegah submit karena ada field bermasalah.");
+  baris.push("email valid : " + email.checkValidity());
+  baris.push("umur valid : " + umur.checkValidity());
+  baris.push("kode valid  : " + kode.checkValidity());
+  baris.push("");
+  baris.push("Halaman TIDAK dimuat ulang karena submit dicegat.");
+  baris.push("Pesan bubble browser muncul otomatis di atas.");
+
+  statusBawaan.textContent = "Submit dicegat, pesan bubble bawaan browser ditampilkan.";
+  output2.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+/* ---------- Bagian 3: memeriksa validitas ---------- */
+
+const periksaNama = document.getElementById("periksa-nama");
+const periksaEmail = document.getElementById("periksa-email");
+const periksaUmur = document.getElementById("periksa-umur");
+const output3 = document.getElementById("output3");
+
+function alasanValidity(input) {
+  const v = input.validity;
+  if (v.valid) {
+    return "tidak ada masalah";
+  }
+  if (v.valueMissing) {
+    return "wajib diisi tapi kosong (valueMissing)";
+  }
+  if (v.typeMismatch) {
+    return "format tidak cocok dengan type (typeMismatch)";
+  }
+  if (v.patternMismatch) {
+    return "tidak cocok dengan pattern (patternMismatch)";
+  }
+  if (v.rangeUnderflow) {
+    return "nilai terlalu kecil (rangeUnderflow)";
+  }
+  if (v.rangeOverflow) {
+    return "nilai terlalu besar (rangeOverflow)";
+  }
+  if (v.tooShort) {
+    return "terlalu pendek (tooShort)";
+  }
+  if (v.tooLong) {
+    return "terlalu panjang (tooLong)";
+  }
+  return "masalah lain";
+}
+
+document.getElementById("btn-periksa").addEventListener("click", function () {
+  const fields = [
+    { el: periksaNama, label: "nama" },
+    { el: periksaEmail, label: "email" },
+    { el: periksaUmur, label: "umur" }
+  ];
+  const baris = [];
+
+  for (const field of fields) {
+    const valid = field.el.checkValidity();
+    field.el.style.outline = valid ? "2px solid #16a34a" : "2px solid #dc2626";
+    baris.push(field.label.padEnd(6) + " nilai: " + JSON.stringify(field.el.value).padEnd(12) +
+      " valid: " + String(valid).padEnd(6) + " alasan: " + alasanValidity(field.el));
+  }
+
+  output3.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+/* ---------- Bagian 4: validasi kustom ---------- */
+
+const customPass = document.getElementById("custom-pass");
+const customHp = document.getElementById("custom-hp");
+const errPass = document.getElementById("err-pass");
+const errHp = document.getElementById("err-hp");
+const output4 = document.getElementById("output4");
+
+function tampilkanError(kotak, pesan) {
+  if (pesan === "") {
+    kotak.hidden = true;
+    kotak.textContent = "";
+    return;
+  }
+  kotak.hidden = false;
+  kotak.textContent = pesan;
+}
+
+function periksaPassword() {
+  const nilai = customPass.value;
+  customPass.setCustomValidity("");
+
+  if (nilai.length > 0 && nilai.length < 8) {
+    customPass.setCustomValidity("Password minimal 8 karakter.");
+  } else if (nilai.length > 0 && !/[0-9]/.test(nilai)) {
+    customPass.setCustomValidity("Password harus mengandung angka.");
+  }
+}
+
+function periksaHp() {
+  const nilai = customHp.value;
+  customHp.setCustomValidity("");
+
+  if (nilai.length > 0 && !nilai.startsWith("08")) {
+    customHp.setCustomValidity("Nomor HP harus diawali 08.");
+  } else if (nilai.length > 0 && (nilai.length < 9 || nilai.length > 12)) {
+    customHp.setCustomValidity("Nomor HP harus 9 sampai 12 digit.");
+  }
+}
+
+customPass.addEventListener("input", periksaPassword);
+customHp.addEventListener("input", periksaHp);
+
+document.getElementById("btn-cek-kustom").addEventListener("click", function () {
+  periksaPassword();
+  periksaHp();
+
+  tampilkanError(errPass, customPass.validationMessage);
+  tampilkanError(errHp, customHp.validationMessage);
+
+  const baris = [];
+  baris.push("password valid : " + customPass.checkValidity());
+  baris.push("pesan password : " + JSON.stringify(customPass.validationMessage));
+  baris.push("hp valid       : " + customHp.checkValidity());
+  baris.push("pesan hp       : " + JSON.stringify(customHp.validationMessage));
+  baris.push("");
+  baris.push("setCustomValidity mengganti pesan lama, bukan menambah.");
+  output4.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+document.getElementById("btn-hapus-pesan").addEventListener("click", function () {
+  customPass.setCustomValidity("");
+  customHp.setCustomValidity("");
+  tampilkanError(errPass, "");
+  tampilkanError(errHp, "");
+  output4.textContent = "Semua pesan error dihapus dengan setCustomValidity(\"\").";
+});
+
+/* ---------- Bagian 5: menangkap submit ---------- */
+
+const formSubmit = document.getElementById("form-submit");
+const statusSubmit = document.getElementById("status-submit");
+const output5 = document.getElementById("output5");
+
+formSubmit.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const baris = [];
+
+  if (!formSubmit.checkValidity()) {
+    formSubmit.reportValidity();
+    statusSubmit.textContent = "Data belum lengkap, pesan galat ditampilkan.";
+    baris.push("Submit dicegat. Validitas form: false.");
+    baris.push("form.reportValidity() menampilkan pesan bubble bawaan.");
+    for (const el of formSubmit.elements) {
+      if (el.name !== "" && !el.checkValidity()) {
+        baris.push("- " + el.name + ": " + el.validationMessage);
+      }
+    }
+    output5.textContent = baris.join("\n");
+    console.log(baris.join("\n"));
+    return;
+  }
+
+  const data = Object.fromEntries(new FormData(formSubmit).entries());
+  statusSubmit.textContent = "Data valid, siap dikirim ke server.";
+  baris.push("Data valid.");
+  baris.push("Object.fromEntries(new FormData(form)) memberi objek biasa:");
+  baris.push(JSON.stringify(data, null, 2));
+  output5.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+/* ---------- Bagian 6: menyaring input ---------- */
+
+const saringTeks = document.getElementById("saring-teks");
+const output6 = document.getElementById("output6");
+
+function bersihkanTeks(nilai) {
+  return nilai.trim().replace(/\s+/g, " ");
+}
+
+function bebasDariTag(nilai) {
+  return nilai.replace(/<[^>]*>/g, "");
+}
+
+document.getElementById("btn-saring").addEventListener("click", function () {
+  const mentah = saringTeks.value;
+  const rapi = bersihkanTeks(mentah);
+  const tanpaTag = bebasDariTag(rapi);
+
+  const baris = [];
+  baris.push("mentah        : " + JSON.stringify(mentah));
+  baris.push("setelah trim  : " + JSON.stringify(mentah.trim()));
+  baris.push("setelah rapi  : " + JSON.stringify(rapi));
+  baris.push("tanpa tag     : " + JSON.stringify(tanpaTag));
+  baris.push("panjang awal  : " + mentah.length);
+  baris.push("panjang akhir : " + tanpaTag.length);
+  baris.push("");
+  baris.push("Catatan: bersihkan bukan jaminan aman.");
+  baris.push("Tampilkan dengan textContent, bukan innerHTML.");
+
+  output6.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+</script>
+
+</body>
+</html>

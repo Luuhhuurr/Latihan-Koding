@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 03 - SELECTOR
+  =============================================================================
+
+  PRASYARAT : materi 02 (memasang CSS)
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/03_selector.html
+
+  PETA BAGIAN:
+    1. Selector dasar: tipe, class, id
+    2. Selector gabungan
+    3. Selector hubungan
+    4. Pseudo-class dan pseudo-element
+    5. Selector modern
+    +  Latihan
+
+  CATATAN:
+    Selector adalah bagian aturan CSS yang paling sering ditulis ulang.
+    Pilih yang paling spesifik untuk kebutuhan yang paling sempit, bukan
+    yang paling umum untuk kebutuhan yang paling besar.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 03 — Selector</title>
+  <meta name="description" content="Materi CSS 03: selector dasar tipe, class, dan id, selector gabungan, selector hubungan, pseudo-class, pseudo-element, dan selector modern seperti is dan where.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 03 --- */
+    .demo-03-kotak {
+      padding: .9rem 1rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-size: .95rem;
+    }
+
+    .demo-03-kotak p { margin: .3rem 0; }
+
+    .demo-03-kotak strong { color: #4f46e5; }
+
+    .demo-03-utama {
+      border-color: #a5b4fc;
+      background: #eef2ff;
+    }
+
+    .demo-03-teks::first-letter {
+      color: #4f46e5;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .demo-03-teks::first-line {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .demo-03-teks::after {
+      content: " (akhir paragraf)";
+      color: #64748b;
+      font-size: .85rem;
+    }
+
+    .demo-03-list {
+      margin: .4rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .demo-03-list li:nth-child(2) {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .demo-03-list li:nth-child(odd) {
+      color: #475569;
+    }
+
+    .demo-03-tag {
+      display: inline-block;
+      padding: .1rem .5rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: .8rem;
+      font-family: ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 03</p>
+    <h1>Selector</h1>
+    <p class="ringkas">
+      Selector adalah cara menunjuk elemen yang mau diberi gaya. Materi ini
+      menuntun dari selector sederhana sampai selector modern, dan
+      menjelaskan cara memilih elemen yang paling tepat untuk tiap
+      kebutuhan.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 02</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Selector dasar: tipe, class, id</a></li>
+      <li><a href="#bagian-2">Selector gabungan</a></li>
+      <li><a href="#bagian-3">Selector hubungan</a></li>
+      <li><a href="#bagian-4">Pseudo-class dan pseudo-element</a></li>
+      <li><a href="#bagian-5">Selector modern</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis selector tipe, class, dan id dengan benar.</li>
+      <li>Menggabungkan beberapa selector menjadi satu aturan.</li>
+      <li>Memilih anak, saudara berikutnya, dan saudara umum berdasarkan struktur HTML.</li>
+      <li>Menjelaskan perbedaan pseudo-class dan pseudo-element.</li>
+      <li>Menggunakan <code>:is()</code> dan <code>:where()</code> beserta perbedaan spesifisitasnya.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Selector dasar: tipe, class, dan id</h2>
+
+    <p>
+      Ada tiga selector dasar yang paling sering dipakai. Semuanya
+      menunjuk elemen berdasarkan penanda yang ada di markup.
+    </p>
+
+    <table>
+      <caption>Tiga selector dasar</caption>
+      <thead>
+        <tr>
+          <th scope="col">Selector</th>
+          <th scope="col">Penanda di HTML</th>
+          <th scope="col">Spesifisitas</th>
+          <th scope="col">Kegunaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>p</code></td>
+          <td>Nama tag</td>
+          <td>0,0,1</td>
+          <td>Semua paragraf di halaman</td>
+        </tr>
+        <tr>
+          <td><code>.kartu</code></td>
+          <td>Atribut <code>class</code></td>
+          <td>0,1,0</td>
+          <td>Elemen apa pun dengan class itu</td>
+        </tr>
+        <tr>
+          <td><code>#utama</code></td>
+          <td>Atribut <code>id</code></td>
+          <td>1,0,0</td>
+          <td>Satu elemen tertentu</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Satu elemen, tiga selector</p>
+      <div class="demo-03-kotak demo-03-utama" id="demo-03-utama">
+        <p><strong>Div ini</strong> punya class <code>demo-03-kotak</code>
+          dan <code>demo-03-utama</code>, serta id
+          <code>demo-03-utama</code>.</p>
+        <p>Selector <code>.demo-03-kotak</code> memberi gaya dasar,
+          sedangkan selector <code>#demo-03-utama</code> menambah warna
+          latar.</p>
+      </div>
+    </div>
+
+    <h3>Class vs id</h3>
+    <p>
+      Secara tradisional <code>id</code> dianggap lebih kuat, tapi
+      sekarang penggunaannya lebih longgar: <code>id</code> sebaiknya
+      dipakai untuk elemen yang benar-benar unik di halaman, seperti
+      judul utama atau bagian konten, bukan untuk menandai "bagian yang
+      penting" pada sekumpulan elemen serupa.
+    </p>
+
+    <table>
+      <caption>Class dan id, perbandingan pemakaian</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Class</th>
+          <th scope="col">Id</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Jumlah per elemen</td><td>Boleh banyak</td><td>Hanya satu</td></tr>
+        <tr><td>Boleh diulang di halaman</td><td>Ya, sebanyak yang perlu</td><td>Harus unik</td></tr>
+        <tr><td>Spesifisitas</td><td>0,1,0</td><td>1,0,0</td></tr>
+        <tr><td>Contoh pemakaian</td><td>Tombol, kartu, badge</td><td>Konten utama halaman</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Kenapa id sebaiknya dihindari</strong>
+      Karena spesifisitasnya tinggi, aturan dengan <code>id</code>
+      sulit ditimpa. Kalau nanti kamu menulis ulang aturan itu, kamu
+      dipaksa memakai cara yang lebih kasar seperti
+      <code>!important</code>. Class bisa ditulis bertumpuk untuk
+      membedakan variasi: <code>class="kartu kartu-aktif"</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Selector gabungan</h2>
+
+    <p>
+      Beberapa selector bisa digabung dengan koma. Semua elemen yang
+      cocok dengan <em>salah satu</em> selector itu akan dikenai aturan
+      yang sama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">gabungan.css</div>
+<pre><code>h1, h2, h3 {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.kartu-judul, .kartu-sub {
+  margin: 0 0 .4rem;
+}</code></pre>
+    </div>
+
+    <p>
+      Cara ini menghemat penulisan dan, yang lebih penting, menjaga
+      semua elemen itu tetap seragam. Kalau <code>h1</code> dan
+      <code>h2</code> punya aturan berbeda, ketiganya mudah
+      menjadi tidak sinkron tanpa disadari.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Gabungan di sini</p>
+      <p class="demo-03-kotak" style="margin-bottom:.4rem">
+        Paragraf ini <strong>tebal</strong> karena diberi aturan
+        gabungan seperti <code>p, strong</code>.
+      </p>
+      <p class="demo-03-kotak" style="margin-bottom:0">
+        Kotak ini <code>strong</code> juga ikut tebal.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Perhatikan</strong>
+      Koma berarti "atau". Jadi <code>h1, h2</code> berarti "semua
+      <code>h1</code> <em>atau</em> semua <code>h2</code>". Kalau yang
+      kamu maksud "dan", itu bukan operator CSS biasa; selector
+      gabungan di bab lain dipakai sebagai pengganti.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Selector hubungan</h2>
+
+    <p>
+      Selector hubungan menunjuk elemen berdasarkan posisinya
+      terhadap elemen lain di dalam document. Ini penting untuk
+      menata struktur, bukan hanya elemen terpisah.
+    </p>
+
+    <table>
+      <caption>Selector hubungan yang paling sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Selector</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>A B</code></td><td>B ada di dalam A, di kedalaman berapa pun</td></tr>
+        <tr><td><code>A &gt; B</code></td><td>B anak langsung dari A</td></tr>
+        <tr><td><code>A + B</code></td><td>B tepat setelah A</td></tr>
+        <tr><td><code>A ~ B</code></td><td>B setelah A, dengan A dan B di induk yang sama</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">hubungan.css</div>
+<pre><code>/* semua paragraf di dalam .demo-03-kotak */
+.demo-03-kotak p { color: #334155; }
+
+/* anak langsung: hanya paragraf pertama */
+.demo-03-kotak > p:first-child { font-weight: 700; }
+
+/* tepat setelah */
+h2 + p { color: #64748b; }
+
+/* semua saudara setelah */
+h2 ~ p { margin-top: .2rem; }</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hubungan dalam elemen nyata</p>
+      <div class="demo-03-kotak">
+        <p><strong>Paragraf pertama.</strong> Ini anak langsung dari
+          <code>.demo-03-kotak</code>.</p>
+        <p>Paragraf kedua, ini juga anak langsung.</p>
+        <div style="border-left:3px solid #cbd5e1;padding-left:.7rem">
+          <p>Paragraf ketiga ada di dalam div, jadi bukan anak
+            langsung.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Perhatikan tanda <code>&gt;</code></strong>
+      Tanda itu ditulis di dalam CSS sebagai <code>&gt;</code> tanpa
+      di-escape, karena file CSS bukan HTML. Kalau menulisnya di
+      HTML, harus jadi <code>&amp;gt;</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Pseudo-class dan pseudo-element</h2>
+
+    <p>
+      Keduanya menambahkan kondisi, tetapi berbeda: pseudo-class
+      menyeleksi elemen berdasarkan <em>keadaannya</em>, pseudo-element
+      menyeleksi <em>bagian</em> dari elemen.
+    </p>
+
+    <table>
+      <caption>Pseudo-class vs pseudo-element</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jenis</th>
+          <th scope="col">Dipakai sebagai</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pseudo-class</td>
+          <td>Tunggal (satu titik dua)</td>
+          <td><code>a:hover</code>, <code>input:focus</code>, <code>p:nth-child(2)</code></td>
+          <td>Memilih elemen berdasarkan keadaan</td>
+        </tr>
+        <tr>
+          <td>Pseudo-element</td>
+          <td>Ganda (dua titik dua)</td>
+          <td><code>p::before</code>, <code>p::first-letter</code></td>
+          <td>Memilih bagian dari elemen</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Pseudo-class keadaan</h3>
+    <table>
+      <caption>Pseudo-class yang paling sering dipakai</caption>
+      <thead>
+        <tr><th scope="col">Pseudo-class</th><th scope="col">Kapan berlaku</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>:hover</code></td><td>Kursor di atas elemen</td></tr>
+        <tr><td><code>:focus</code></td><td>Elemen menerima fokus keyboard</td></tr>
+        <tr><td><code>:focus-visible</code></td><td>Fokus terlihat dari keyboard, bukan klik</td></tr>
+        <tr><td><code>:checked</code></td><td>Checkbox atau radio yang tercentang</td></tr>
+        <tr><td><code>:disabled</code></td><td>Elemen yang dinonaktifkan</td></tr>
+        <tr><td><code>:nth-child(n)</code></td><td>Anak ke-n berdasarkan urutan</td></tr>
+        <tr><td><code>:first-child</code>, <code>:last-child</code></td><td>Anak pertama dan terakhir</td></tr>
+        <tr><td><code>:not(...)</code></td><td>Semua elemen kecuali yang cocok</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Pseudo-class pada daftar</p>
+      <ol class="demo-03-list">
+        <li>Baris pertama, warna netral.</li>
+        <li>Baris kedua, disorot karena <code>:nth-child(2)</code>.</li>
+        <li>Baris ketiga, warna netral lagi.</li>
+      </ol>
+    </div>
+
+    <h3>Pseudo-element</h3>
+    <div class="demo">
+      <p class="demo-label">Pseudo-element pada paragraf</p>
+      <p class="demo-03-kotak demo-03-teks" style="margin-bottom:0">
+        Huruf pertama paragraf ini dibesarkan dan diberi warna
+        ungu, seluruh baris pertama ditebalkan, dan paragraf mendapat
+        teks tambahan di akhirannya.
+      </p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">pseudo.css</div>
+<pre><code>/* pseudo-class */
+a:hover { color: #4f46e5; }
+li:nth-child(odd) { background: #f1f5f9; }
+
+/* pseudo-element */
+p::first-letter { font-size: 2rem; color: #4f46e5; }
+p::before { content: "\201C"; }
+p::after { content: "\201D"; }</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kapan pseudo-element muncul</strong>
+      Pseudo-element seperti <code>::before</code> dan
+      <code>::after</code> harus punya properti <code>content</code>,
+      kalau tidak maka tidak ada yang dirender. Pseudo-element seperti
+      <code>::first-letter</code> dan <code>::first-line</code> tidak
+      butuh itu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Selector modern</h2>
+
+    <p>
+      CSS modern punya cara untuk menulis selector kompleks dengan
+      lebih ringkas. Yang paling penting dipahami: <code>:is()</code>
+      dan <code>:where()</code> berbeda dalam hal spesifisitas.
+    </p>
+
+    <table>
+      <caption>Perbandingan fungsi selector modern</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fungsi</th>
+          <th scope="col">Spesifisitas</th>
+          <th scope="col">Kegunaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>:is(a, b)</code></td>
+          <td>Mengambil spesifisitas tertinggi dari isinya</td>
+          <td>Menyederhanakan daftar selector panjang</td>
+        </tr>
+        <tr>
+          <td><code>:where(a, b)</code></td>
+          <td>Selalu nol</td>
+          <td>Untuk aturan "dasar" yang mudah ditimpa</td>
+        </tr>
+        <tr>
+          <td><code>:has(a)</code></td>
+          <td>Mengambil spesifisitas dari argumen paling spesifik</td>
+          <td>Memilih elemen yang memiliki turunan tertentu</td>
+        </tr>
+        <tr>
+          <td><code>:not(a)</code></td>
+          <td>Mengambil spesifisitas dari argumen</td>
+          <td>Pengecualian</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">modern.css</div>
+<pre><code>/* semua ini sama hasilnya, tapi spesifisitas berbeda */
+:is(h1, h2, h3) { color: #1e293b; }   /* 0,0,1 */
+:where(h1, h2, h3) { color: #1e293b; } /* 0,0,0 */
+
+/* elemen yang berisi daftar */
+li:has(ul) { list-style: none; }</code></pre>
+    </div>
+
+    <p>
+      Bedanya terasa saat menulis ulang aturan. <code>:where()</code>
+      selalu kalah dari hampir semua selector lain, jadi cocok untuk
+      nilai dasar yang ingin kamu bisa timpa dengan mudah.
+      <code>:is()</code> justru lebih kuat, sehingga aturan
+      <code>:is()</code> bisa dipakai sebagai titik awal yang kuat
+      lalu ditimpa selector yang lebih spesifik.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Selector di dalam HTML</p>
+      <p class="demo-03-kotak">
+        <span class="demo-03-tag">p</span>
+        <span class="demo-03-tag">p.intro</span>
+        <span class="demo-03-tag">.demo-03-kotak</span>
+        <span class="demo-03-tag">#demo-03-utama</span>
+        <span class="demo-03-tag">p:nth-child(2)</span>
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Urutan belajar yang praktis</strong>
+      Kuasai dulu selector tipe, class, dan id. Lalu hubungan. Yang
+      modern bisa dipelajari belakangan saat kamu sudah familiar dengan
+      cara menghitung spesifisitas.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu sendiri,
+      bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan/selector.css</code> dengan aturan untuk
+        <code>h1</code>, <code>h2</code>, dan <code>p</code> yang
+        digabung jadi satu blok. Sambungkan ke halaman latihanmu.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan class <code>intro</code> pada satu paragraf. Buat
+        aturan yang hanya berlaku pada paragraf itu, lalu jelaskan
+        kenapa selektor <code>.intro</code> menang atas <code>p</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat aturan <code>p</code> di dalam <code>article</code>
+        berbeda dari <code>p</code> di luar <code>article</code>.
+        Jelaskan bedanya selector hubungan dengan selector biasa.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat daftar dengan lima item dan warnai item kedua dan keempat
+        berbeda tanpa memberi class tambahan. Gunakan pseudo-class
+        yang tepat, lalu jelaskan alasan pilihanmu.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis aturan untuk membuat huruf pertama setiap paragraf
+        menjadi besar dan tebal. Jelaskan kenapa ini memakai
+        pseudo-element, bukan pseudo-class.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tulis ulang aturan dasar heading-mu dengan dua versi: satu
+        memakai <code>:where()</code>, satu memakai <code>:is()</code>.
+        Tambahkan aturan override yang sengaja menulis ulang nilai
+        heading tersebut. Jelaskan versi mana yang mudah ditimpa dan
+        kenapa.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="02_memasang_css.html">Materi 02: Memasang CSS</a>
+    <a href="04_cascade_spesifisitas.html">Materi 04: Cascade &amp; Spesifisitas &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 03 · Selector · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

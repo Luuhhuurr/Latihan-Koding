@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 19 - ES MODULES
+  =============================================================================
+
+  PRASYARAT : materi 08 (objek), materi 18 (class)
+  ESTIMASI  : 50 menit
+  FILE      : 02_dom/19_module.html
+
+  PETA BAGIAN:
+    1. Kenapa perlu membagi kode
+    2. Module punya scope sendiri
+    3. Named export dan import
+    4. Default export
+    5. Menggabungkan export dan import
+    6. Menjalankan modul di browser
+    7. Import dinamis
+    8. Batasan dan jebakan
+    +  Latihan
+
+  CATATAN:
+    Materi ini memakai berkas nyata di folder modul/:
+      modul/helper.js
+      modul/app.js
+      modul/data-artikel.json
+
+    Modul di browser hanya bisa dimuat lewat server.
+    Jalankan "python -m http.server 8000" dari folder
+    kurikulum JS, lalu buka lewat http://localhost:8000/.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 19 — ES Modules</title>
+  <meta name="description" content="Materi JavaScript 19: ES Modules, scope modul, named export dan import, default export, menjalankan modul di browser, import dinamis, dan jebakan modul.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 19 --- */
+    .demo-19-panel {
+      border: 1px solid #d7e3f0;
+      border-radius: 10px;
+      padding: .9rem;
+      background: #fff;
+    }
+
+    .demo-19-judul {
+      margin: 0 0 .6rem;
+      font: .78rem/1.4 ui-monospace, monospace;
+      color: #0369a1;
+      letter-spacing: .04em;
+    }
+
+    .demo-19-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin-bottom: .55rem;
+    }
+
+    .demo-19-baris input[type="text"],
+    .demo-19-baris input[type="number"] {
+      flex: 1 1 200px;
+      min-width: 0;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-19-baris input:focus {
+      outline: 3px solid #bae6fd;
+      outline-offset: 1px;
+      border-color: #0284c7;
+    }
+
+    .demo-19-tombol {
+      padding: .42rem .8rem;
+      border: 1px solid #0284c7;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+
+    .demo-19-tombol:hover { background: #0369a1; }
+
+    .demo-19-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-19-tombol-abang {
+      background: #fff;
+      color: #0369a1;
+    }
+
+    .demo-19-tombol-abang:hover { background: #f0f9ff; }
+
+    .demo-19-keluaran {
+      margin: .5rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font: .82rem/1.6 ui-monospace, monospace;
+      color: #0c4a6e;
+      white-space: pre-wrap;
+      min-height: 2.6rem;
+      max-height: 18rem;
+      overflow: auto;
+    }
+
+    .demo-19-daftar {
+      margin: .5rem 0 0;
+      padding-left: 1.1rem;
+      font-size: .88rem;
+      color: #334155;
+    }
+
+    .demo-19-daftar li {
+      margin-bottom: .5rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .demo-19-daftar li:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .demo-19-daftar h4 {
+      margin: 0 0 .15rem;
+      font-size: .95rem;
+      color: #0f172a;
+    }
+
+    .demo-19-daftar p {
+      margin: .1rem 0 0;
+      font-size: .82rem;
+      color: #64748b;
+    }
+
+    .demo-19-peringatan {
+      margin: .6rem 0 0;
+      padding: .55rem .7rem;
+      border-radius: 8px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      font-size: .83rem;
+      color: #9a3412;
+    }
+
+    .demo-19-judul-daftar {
+      margin: 1rem 0 .3rem;
+      font-size: .95rem;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 19</p>
+    <h1>ES Modules</h1>
+    <p class="ringkas">
+      Module membagi kode besar menjadi beberapa berkas
+      yang saling terhubung secara eksplisit. Materi ini
+      menjelaskan cara ekspor dan impor, cara menjalankannya
+      di browser, serta jebakan yang sering terjadi.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 08 dan 18</li>
+      <li>Butuh: browser + server statis lokal</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kenapa perlu membagi kode</a></li>
+      <li><a href="#bagian-2">Module punya scope sendiri</a></li>
+      <li><a href="#bagian-3">Named export dan import</a></li>
+      <li><a href="#bagian-4">Default export</a></li>
+      <li><a href="#bagian-5">Menggabungkan export dan import</a></li>
+      <li><a href="#bagian-6">Menjalankan modul di browser</a></li>
+      <li><a href="#bagian-7">Import dinamis</a></li>
+      <li><a href="#bagian-8">Batasan dan jebakan</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan alasan memecah kode menjadi beberapa berkas.</li>
+      <li>Membuat modul dengan named export dan default export.</li>
+      <li>Mengimpor dan menggunakan kembali nama yang diekspor.</li>
+      <li>Menjalankan modul ES di browser melalui server statis.</li>
+      <li>Menggunakan import dinamis saat modul hanya dibutuhkan sesekali.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kenapa perlu membagi kode</h2>
+
+    <p>
+     Aplikasi yang membesar akan sulit dibaca
+      kalau semua kode ada di satu berkas. ES Modules
+      memberi cara membagi kode menjadi beberapa berkas
+      dengan batas yang jelas.
+    </p>
+
+    <table>
+      <caption>Yang didapat dari memecah kode</caption>
+      <thead>
+        <tr>
+          <th scope="col">Manfaat</th>
+          <th scope="col">Penjelasan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Reuse</td><td>Fungsi yang sama dipakai di beberapa halaman tanpa disalin ulang.</td></tr>
+        <tr><td>Isolasi</td><td>Variabel di satu berkas tidak menimpa variabel di berkas lain.</td></tr>
+        <tr><td>Navigasi</td><td>Lebih mudah mencari kode yang=torchok di dalam satu berkas.</td></tr>
+        <tr><td>Kolaborasi</td><td>Beberapa orang bisa mengerjakan berkas berbeda tanpa bentrok.</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Berkas modul yang dipakai pada materi ini ada di
+      folder <code>modul/</code>:
+    </p>
+
+    <ul>
+      <li><code>modul/helper.js</code> — kumpulan fungsi utilitas.</li>
+      <li><code>modul/app.js</code> — memuat modul dan menulis hasilnya ke halaman.</li>
+      <li><code>modul/data-artikel.json</code> — data contoh yang dimuat dengan <code>fetch</code>.</li>
+    </ul>
+
+    <aside class="tips">
+      <strong>Latihan di folder terpisah</strong>
+      Buat folder <code>latihan/</code> di dalam folder kurikulum
+      JS. Semua berkas latihanmu nanti ada di sana, dan
+      modul yang kamu buat akan memakai <code>import</code>
+      dari folder <code>modul/</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Module punya scope sendiri</h2>
+
+    <p>
+      Setiap module adalah lingkup baru. Variabel yang
+      dideklarasikan di dalam module tidak bocor ke
+      modul lain, dan tidak muncul sebagai properti
+      global di <code>window</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">lingkup.js</div>
+<pre><code>// modul-a.js
+const rahasia = 'hanya di modul ini';
+
+export function lihatRahasia() {
+  return rahasia;
+}</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">lingkup-2.js</div>
+<pre><code>// modul-b.js
+import { lihatRahasia } from './modul-a.js';
+
+console.log(lihatRahasia());   // "hanya di modul ini"
+console.log(rahasia);           // ReferenceError — tidak diekspor</code></pre>
+    </div>
+
+    <p>
+      Berbeda dengan <code>var</code> di skrip biasa,
+      module selalu dijalankan dalam mode ketat, jadi
+      hal-hal seperti membuat variabel tanpa
+      <code>var</code> akan langsung melempar error.
+    </p>
+
+    <aside class="catatan">
+      <strong>Impor bersifat statis</strong>
+     Kapan <code>import</code> ditulis, modul yang diimpor
+      akan dimuat sebelum baris itu dijalankan. Jadi
+      <code>import</code> tidak bisa dipanggil di dalam
+      kondisi <code>if</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Named export dan import</h2>
+
+    <p>
+      Named export mengekspor nama tertentu. Di sisi lain,
+      named import mengambil nama itu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">helper.js</div>
+<pre><code>export function potongTeks(teks, maks = 80) {
+  if (teks.length &lt;= maks) {
+    return teks;
+  }
+  return teks.slice(0, maks) + '...';
+}
+
+export const VERSI = '1.0.0';</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">app.js</div>
+<pre><code>import { potongTeks, VERSI } from './helper.js';
+
+console.log(potongTeks('Teks panjang yang dipotong', 10));
+console.log(VERSI);</code></pre>
+    </div>
+
+    <p>
+      Nama yang diimpor bisa diganti saat diimpor, memakai
+      tanda <code>as</code>. Ini berguna saat nama aslinya
+      kurang deskriptif atau bentrok dengan nama lain.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">alias.js</div>
+<pre><code>import {
+  potongTeks as potong,
+  formatAngka as angka
+} from './helper.js';
+
+console.log(potong('Teks panjang yang dipotong', 10));
+console.log(angka(1250000));</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Impor yang tidak terpakai tetap diunduh</strong>
+      Browser tidak menghapus impor yang tidak dipakai.
+      Modul yang berat sebaiknya diimpor secara dinamis.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Default export</h2>
+
+    <p>
+      Default export mengekspor satu nilai utama dari
+      sebuah modul. Nama yang dipakai saat impor bebas
+      ditentukan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">kalkulator.js</div>
+<pre><code>export default class Kalkulator {
+  tambah(a, b) {
+    return a + b;
+  }
+
+  kali(a, b) {
+    return a * b;
+  }
+}</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">pakai-kalkulator.js</div>
+<pre><code>import Kalkulator from './kalkulator.js';
+
+const k = new Kalkulator();
+console.log(k.tambah(2, 3));   // 5</code></pre>
+    </div>
+
+    <p>
+      Default export juga bisa dipakai untuk nilai biasa,
+      bukan hanya class.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">konfigurasi.js</div>
+<pre><code>const KONFIGURASI = {
+  nama: 'Kurikulum JavaScript',
+  versi: 1
+};
+
+export default KONFIGURASI;</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">pakai-konfigurasi.js</div>
+<pre><code>import konfigurasi from './konfigurasi.js';
+
+console.log(konfigurasi.nama);   // "Kurikulum JavaScript"</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Satu berkas, satu default export</strong>
+      sebuah berkas hanya boleh punya satu default
+      export. Kalau butuh lebih dari satu nilai utama,
+      pakai named export.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Menggabungkan export dan import</h2>
+
+    <p>
+      Dua pola umum untuk mengekspor banyak hal dari
+      satu berkas.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola-1-deklarasi-lalu-export.js</div>
+<pre><code>function potongTeks(teks, maks = 80) {
+  return teks.slice(0, maks);
+}
+
+function formatAngka(angka) {
+  return angka.toLocaleString('id-ID');
+}
+
+export { potongTeks, formatAngka };</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">pola-2-export-langsung.js</div>
+<pre><code>export function potongTeks(teks, maks = 80) {
+  return teks.slice(0, maks);
+}
+
+export function formatAngka(angka) {
+  return angka.toLocaleString('id-ID');
+}</code></pre>
+    </div>
+
+    <p>
+      Keduanya setara. Yang berbeda hanya di mana kata kunci
+      <code>export</code> diletakkan. Untuk kode yang
+      sudah panjang, pola pertama lebih mudah dibaca
+      karena semua daftar nama terlihat di satu tempat.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pakai-semua.js</div>
+<pre><code>import * sebagai Helper from './helper.js';
+
+console.log(Helper.potongTeks('Teks panjang', 5));
+console.log(Helper.formatAngka(1250000));</code></pre>
+    </div>
+
+    <p>
+      Tanda bintang mengimpor seluruh nama sebagai satu
+      objek. Biasanya lebih baik mengimpor nama yang
+      benar-benar dipakai saja.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menjalankan modul di browser</h2>
+
+    <p>
+      Untuk memakai modul, tag <code>script</code> harus
+      diberi atribut <code>type="module"</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">index.html</div>
+<pre><code>&lt;script type="module" src="./modul/app.js"&gt;&lt;/script&gt;</code></pre>
+    </div>
+
+    <p>
+      Modul selalu dimuat secara asinkron dan otomatis
+      memakai mode ketat. Artinya <code>defer</code> tidak
+      perlu ditambahkan.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh modul yang benar-benar jalan</p>
+      <div class="demo-19-panel">
+        <p class="demo-19-judul">bagian 1 — named import</p>
+        <p class="demo-19-keluaran" id="modul-bagian-1">Menunggu modul...</p>
+
+        <p class="demo-19-judul" style="margin-top:.9rem;">bagian 2 — muat berkas JSON</p>
+        <p class="demo-19-keluaran" id="modul-bagian-2">Menunggu modul...</p>
+
+        <h3 class="demo-19-judul-daftar" id="modul-judul-daftar">Daftar artikel</h3>
+        <ul class="demo-19-daftar" id="modul-daftar-artikel"></ul>
+
+        <p class="demo-19-judul" style="margin-top:.9rem;">bagian 3 — lingkup modul</p>
+        <p class="demo-19-keluaran" id="modul-bagian-3">Menunggu modul...</p>
+
+        <p class="demo-19-peringatan" id="modul-pesan-server" hidden>
+          Modul tidak bisa dimuat karena halaman dibuka lewat
+          <code>file://</code>. Jalankan server statis dari
+          folder kurikulum JS dengan perintah
+          <code>python -m http.server 8000</code>, lalu buka
+          <code>http://localhost:8000/JS/02_dom/19_module.html</code>.
+        </p>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Modul butuh server, bukan klik dua kali</strong>
+      Browser memblokir modul yang dimuat lewat
+      <code>file://</code> karena alasan keamanan. Selalu
+      jalankan server statis lokal saat mengerjakan
+      materi ini.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Import dinamis</h2>
+
+    <p>
+      <code>import()</code> adalah bentuk khusus dari
+      import yang mengembalikan sebuah promise. Modul
+      baru dimuat ketika baris itu dijalankan, bukan
+      ketika halaman dibuka.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">import-dinamis.js</div>
+<pre><code>async function muatKalkulator() {
+  try {
+    const modul = await import('./kalkulator.js');
+    const kalkulator = new modul.default();
+    console.log(kalkulator.tambah(2, 3));
+  } catch (error) {
+    console.error('Gagal memuat modul:', error);
+  }
+}
+
+tombol.addEventListener('click', muatKalkulator);</code></pre>
+    </div>
+
+    <p>
+      Perhatikan hasilnya berbentuk objek modul, bukan
+      langsung nilainya. Untuk named export, ambil dari
+      <code>modul.namaFungsi</code>. Untuk default export,
+      ambil dari <code>modul.default</code>.
+    </p>
+
+    <aside class="tips">
+      <strong>Kapan memakai import dinamis</strong>
+      Cocok untuk modul yang besar, fitur yang jarang
+      dipakai, atau bagian aplikasi yang belum dibuka
+      sampai pengguna berinteraksi. Dengan begitu muatan
+      awal halaman tetap ringan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Batasan dan jebakan</h2>
+
+    <table>
+      <caption>Hal yang sering membuat frustrasi</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jebakan</th>
+          <th scope="col">Penyebab</th>
+          <th scope="col">Solusi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Modul tidak termuat</td><td>Dibuka lewat <code>file://</code></td><td>Jalankan server statis</td></tr>
+        <tr><td>Error CORS</td><td>Mengambil data dari origin lain</td><td>Salin data ke folder lokal</td></tr>
+        <tr><td>Nama tidak ditemukan</td><td>Typo atau tidak diekspor</td><td>Periksa huruf besar-kecil</td></tr>
+        <tr><td>Import gagal diam-diam</td><td>Path berkas tidak tepat</td><td>Gunakan path relatif yang benar</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Nama berkas bersifat case sensitive di server.
+      <code>Helper.js</code> dan <code>helper.js</code>
+      adalah dua berkas berbeda di Linux dan macOS.
+    </p>
+
+    <p>
+      Selain itu, modul yang diimpor akan dijalankan
+      setiap kali Evaluation dilakukan. Kalau modul punya
+      efek samping saat dimuat, seperti menambahkan
+      event listener ke <code>window</code>, pastikan
+      hal itu memang diinginkan.
+    </p>
+
+    <aside class="catatan">
+      <strong>Modul dan CommonJS berbeda</strong>
+      Node.js memakai sistem modul sendiri yang bisa
+      menggunakan <code>require</code>. Yang dibahas di
+      sini adalah modul ES, yang dipakai browser dan
+      Node.js versi modern.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat berkas <code>latihan/util.js</code> yang
+        mengekspor fungsi <code>judulBesar</code> untuk
+        mengubah huruf pertama setiap kata menjadi besar.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Di berkas <code>latihan/halaman.html</code>, muat
+        modul tadi dengan <code>import</code> dan tampilkan
+        hasilnya di halaman.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah <code>util.js</code> menjadi default export,
+        lalu sesuaikan cara mengimpornya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat modul <code>latihan/keranjang.js</code> yang
+        menyimpan isi keranjang secara privat di dalam
+        closure, lalu ekspor fungsi untuk menambah,
+        melihat, dan mengosongkan keranjang.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat modul <code>latihan/pengguna.js</code> dengan
+        default export berupa class <code>Pengguna</code>
+        yang punya method <code>sapa</code>. Tambahkan
+        named export <code>DAFTAR_JABATAN</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat modul <code>latihan/laporan.js</code> yang
+        diimpor secara dinamis ketika pengguna menekan
+        tombol. Modul itu berisi fungsi ringkasan yang
+        menghitung total, rata-rata, dan jumlah item dari
+        larik angka.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="18_oop_class.html">Materi 18: OOP &amp; Class</a>
+    <a href="20_prototype.html">Materi 20: Prototype &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 19 · ES Modules · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script type="module" src="./modul/app.js"></script>
+
+<script>
+  (function () {
+    var pesan = document.getElementById('modul-pesan-server');
+    if (!pesan) { return; }
+
+    var cek = window.location.protocol;
+    if (cek === 'file:') {
+      pesan.hidden = false;
+    }
+
+    setTimeout(function () {
+      var bagianSatu = document.getElementById('modul-bagian-1');
+      if (bagianSatu && bagianSatu.textContent === 'Menunggu modul...') {
+        pesan.hidden = false;
+      }
+    }, 1200);
+  })();
+</script>
+
+</body>
+</html>

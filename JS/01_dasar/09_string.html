@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 09 - STRING
+  =============================================================================
+
+  PRASYARAT : materi 08 (objek)
+  ESTIMASI  : 45 menit
+  FILE      : 01_dasar/09_string.html
+
+  PETA BAGIAN:
+    1. String adalah teks
+    2. Panjang dan akses karakter
+    3. Mengubah dan memecah string
+    4. Mencari dan mengganti
+    5. Template literal
+    6. Metode yang sering dipakai
+    7. Mengubah tipe
+    +  Latihan
+
+  CATATAN:
+    String immutable — setiap metode yang tampak mengubah
+    string sebenarnya mengembalikan string baru. Ini
+    menjelaskan beberapa bug yang sering muncul saat
+    memproses teks dari pengguna.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 09 — String</title>
+  <meta name="description" content="Materi JavaScript 09: string, panjang dan akses karakter, slice, split, search dan replace, template literal, metode string yang sering dipakai, dan konversi tipe.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 09 --- */
+    .demo-09-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-09-panel {
+      flex: 1 1 240px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-09-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-09-alat {
+      display: grid;
+      gap: .45rem;
+      font-size: .88rem;
+    }
+
+    .demo-09-alat label { font-weight: 600; }
+
+    .demo-09-alat input[type="text"],
+    .demo-09-alat textarea {
+      width: 100%;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-09-alat input[type="text"]:focus,
+    .demo-09-alat textarea:focus {
+      outline: 3px solid #bfdbfe;
+      outline-offset: 1px;
+      border-color: #3b82f6;
+    }
+
+    .demo-09-keluaran {
+      margin: .6rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font: .82rem/1.6 ui-monospace, monospace;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 2.4rem;
+    }
+
+    .demo-09-karakter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem;
+      margin: .6rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: .78rem;
+    }
+
+    .demo-09-karakter li {
+      padding: .2rem .45rem;
+      border-radius: 5px;
+      background: #eef2ff;
+      color: #312e81;
+      font-family: ui-monospace, monospace;
+    }
+
+    .demo-09-karakter li:nth-child(odd) { background: #f1f5f9; color: #334155; }
+
+    .demo-09-tombol {
+      justify-self: start;
+      padding: .45rem .85rem;
+      border: 1px solid #4f46e5;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background-color .2s ease;
+    }
+
+    .demo-09-tombol:hover { background: #4338ca; }
+
+    .demo-09-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-09-tombol-sekunder {
+      background: #fff;
+      color: #4f46e5;
+    }
+
+    .demo-09-tombol-sekunder:hover { background: #eef2ff; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 09</p>
+    <h1>String</h1>
+    <p class="ringkas">
+      String adalah tipe data yang dipakai untuk menyimpan
+      teks. Materi ini membahas cara memotong, mencari,
+      mengganti, dan menyusun string — operasi yang
+      hampir selalu muncul saat memproses input pengguna.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 08</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">String adalah teks</a></li>
+      <li><a href="#bagian-2">Panjang dan akses karakter</a></li>
+      <li><a href="#bagian-3">Mengubah dan memecah string</a></li>
+      <li><a href="#bagian-4">Mencari dan mengganti</a></li>
+      <li><a href="#bagian-5">Template literal</a></li>
+      <li><a href="#bagian-6">Metode yang sering dipakai</a></li>
+      <li><a href="#bagian-7">Mengubah tipe</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menyusun string dengan tanda kutip dan memilih tipe kutip yang tepat.</li>
+      <li>Mengakses karakter dan menghitung panjang string.</li>
+      <li>Memotong dan memecah string menjadi bagian-bagian.</li>
+      <li>Mencari posisi dan mengganti potongan teks.</li>
+      <li>Menyusun string dinamis dengan template literal.</li>
+      <li>Mengubah nilai dari tipe lain menjadi string.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> String adalah teks</h2>
+
+    <p>
+      String ditulis di antara tanda kutip. Tanda kutip
+      tunggal, ganda, dan backtick masing-masing punya
+      aturan berbeda.
+    </p>
+
+    <table>
+      <caption>Tiga jenis tanda kutip</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jenis</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Kegunaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td> Tunggal <code>'</code></td>
+          <td><code>'Halo'</code></td>
+          <td>Teks biasa, bisa memuat kutip ganda</td>
+        </tr>
+        <tr>
+          <td>Ganda <code>"</code></td>
+          <td><code>"Halo"</code></td>
+          <td>Teks biasa, bisa memuat kutip tunggal</td>
+        </tr>
+        <tr>
+          <td>Backtick <code>`</code></td>
+          <td><code>`Halo ${nama}`</code></td>
+          <td>Template literal, bisa menyisipkan ekspresi</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">kutip.js</div>
+<pre><code>const a = 'Halo, "Dunia"';   // kutip tunggal, isi punya kutip ganda
+const b = "Halo, 'Dunia'";   // kutip ganda, isi punya kutip tunggal
+const nama = 'Siti';
+const c = `Halo, ${nama}`;   // backtick, bisa menyisipkan variabel
+
+console.log(typeof a);        // "string"</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>String itu immutable</strong>
+      Kamu tidak bisa mengubah isi string. Setiap metode
+      yang apparent mengubah string sebenarnya mengembalikan
+      string baru, dan string lama tetap utuh.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Panjang dan akses karakter</h2>
+
+    <p>
+      <code>.length</code> memberi jumlah karakter. Karakter
+      bisa diakses dengan indeks, dimulai dari nol.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">akses.js</div>
+<pre><code>const teks = 'JavaScript';
+
+console.log(teks.length);   // 10
+console.log(teks[0]);       // "J"
+console.log(teks[9]);       // "t"
+console.log(teks[10]);      // undefined
+console.log(teks[-1]);      // undefined</code></pre>
+    </div>
+
+    <p>
+      Indeks negatif tidak bekerja seperti Python. Untuk
+      mengambil karakter dari belakang, kurangi dari
+      <code>.length</code> sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">akhir.js</div>
+<pre><code>const teks = 'JavaScript';
+const terakhir = teks[teks.length - 1];   // "t"</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Isi kotak untuk melihat karakternya</p>
+      <div class="demo-09-alat">
+        <label for="demo-09-teks">Teks</label>
+        <input type="text" id="demo-09-teks" value="JavaScript">
+        <ul class="demo-09-karakter" id="demo-09-karakter"></ul>
+        <p class="demo-09-keluaran" id="demo-09-keluaran"></p>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Hitung kode UTF-16, bukan karakter</strong>
+      <code>.length</code> menghitung unit kode UTF-16.
+      Emoji dan beberapa huruf non Latin di luar bidang
+      dasar dihitung sebagai dua. Kalau ini penting,
+      pakai <code>Array.from(teks)</code> yang menghitung
+      berdasarkan titik kode.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Mengubah dan memecah string</h2>
+
+    <p>
+      <code>.slice()</code> memotong string dan mengembalikan
+      bagiannya. Dua argumennya adalah indeks mulai dan
+      indeks selesai, dan yang kedua bersifat opsional.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">slice.js</div>
+<pre><code>const teks = 'Belajar JavaScript';
+
+console.log(teks.slice(0, 7));    // "Belajar"
+console.log(teks.slice(8));       // "JavaScript"
+console.log(teks.slice(-10));     // "JavaScript"
+console.log(teks.slice(0, -10));  // "Belajar "
+// indeks selesai tidak ikut, jadi hasilnya selalu satu karakter lebih pendek</code></pre>
+    </div>
+
+    <p>
+      <code>.split()</code> memecah string menjadi array
+      berdasarkan pemisah tertentu.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">split.js</div>
+<pre><code>const csv = 'Andi,Budi,Citra';
+const nama = csv.split(',');           // ["Andi", "Budi", "Citra"]
+
+const kalimat = 'Satu dua tiga';
+const kata = kalimat.split(' ');        // ["Satu", "dua", "tiga"]
+
+const kosong = ''.split(',');           // [""] — bukan array kosong!
+
+const tanpa = 'a,b,c'.split(',', 2);    // ["a", "b"] — batasi jumlah</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Hati-hati dengan <code>split('')</code></strong>
+      Memecah dengan string kosong akan mengembalikan
+      setiap karakter sebagai elemen terpisah, dan untuk
+      string kosong hasilnya array berisi satu string
+      kosong. Cek dulu sebelum memecah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Mencari dan mengganti</h2>
+
+    <p>
+      <code>.includes()</code> memeriksa apakah sebuah
+      potongan teks ada di dalam string. Hasilnya boolean,
+      bukan posisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cari.js</div>
+<pre><code>const teks = 'Belajar JavaScript di Jakarta';
+
+console.log(teks.includes('JavaScript'));   // true
+console.log(teks.includes('java'));          // false — case sensitive
+console.log(teks.toLowerCase().includes('java')); // true</code></pre>
+    </div>
+
+    <p>
+      <code>.indexOf()</code> memberi posisi pertama
+      kemunculan, atau <code>-1</code> kalau tidak ada.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">indexof.js</div>
+<pre><code>const teks = 'Belajar JavaScript';
+console.log(teks.indexOf('JavaScript'));   // 8
+console.log(teks.indexOf('Python'));       // -1</code></pre>
+    </div>
+
+    <p>
+      <code>.replace()</code> mengganti kemunculan pertama.
+      <code>.replaceAll()</code> mengganti semuanya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">ganti.js</div>
+<pre><code>const teks = 'kucing kucing kucing';
+
+console.log(teks.replace('kucing', 'anjing'));    // "anjing kucing kucing"
+console.log(teks.replaceAll('kucing', 'anjing')); // "anjing anjing anjing"
+
+// pakai regex untuk pola
+const tanggal = '2024-01-15';
+console.log(tanggal.replace(/(\d+)-(\d+)-(\d+)/, '$3/$2/$1')); // "15/01/2024"</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Coba proses teks</p>
+      <div class="demo-09-alat">
+        <label for="demo-09-masukan">Teks masukan</label>
+        <textarea id="demo-09-masukan" rows="3">Belajar JavaScript setiap hari, 2024-06-01</textarea>
+        <button class="demo-09-tombol" type="button" id="demo-09-ubah">Proses</button>
+        <p class="demo-09-keluaran" id="demo-09-keluaran-2"></p>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Regex punya aturan sendiri</strong>
+      <code>replace()</code> bisa menerima regex. Pola
+      /\s+/ cocok dengan satu atau lebih spasi, /\d+/ cocok
+      dengan satu atau lebih angka. Kalau polanya sederhana,
+      string biasa sudah cukup.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Template literal</h2>
+
+    <p>
+      Template literal pakai backtick dan bisa menyisipkan
+      nilai apa pun di dalam <code>${}</code>. Ini jauh lebih
+      enak dibaca daripada menyambung string dengan
+      <code>+</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">template.js</div>
+<pre><code>const nama = 'Siti';
+const umur = 24;
+
+// cara lama: menyambung
+const lama = 'Halo ' + nama + ', kamu ' + umur + ' tahun.';
+
+// cara baru
+const baru = `Halo ${nama}, kamu ${umur} tahun.`;
+
+// ekspresi apa pun boleh di dalam kurung kurawal
+const Computation = `Total: ${2 * 3 + 4}`;   // "Total: 10"</code></pre>
+    </div>
+
+    <p>
+      Template literal juga bisa berisi baris baru secara
+      langsung, tanpa perlu <code>\n</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">multiline.js</div>
+<pre><code>const pesan = `Halo,
+ini pesan
+multibaris.`;</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Perhatikan <code>trim()</code></strong>
+      Kalau template literal dibangun dari input pengguna
+      yang bisa mengandung baris baru kosong, panggil
+      <code>.trim()</code> supaya hasilnya rapi.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Metode yang sering dipakai</h2>
+
+    <table>
+      <caption>Metode string yang paling sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metode</th>
+          <th scope="col">Hasil</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>.trim()</code></td><td>Buang spasi di kedua ujung</td><td><code>'  hi  '.trim()</code></td></tr>
+        <tr><td><code>.toUpperCase()</code></td><td>Huruf besar semua</td><td><code>'hi'.toUpperCase()</code></td></tr>
+        <tr><td><code>.toLowerCase()</code></td><td>Huruf kecil semua</td><td><code>'HI'.toLowerCase()</code></td></tr>
+        <tr><td><code>.repeat(n)</code></td><td>Ulangi sebanyak n kali</td><td><code>'ab'.repeat(3)</code></td></tr>
+        <tr><td><code>.padStart(n)</code></td><td>Isi di kiri sampai panjang n</td><td><code>'7'.padStart(3, '0')</code></td></tr>
+        <tr><td><code>.padEnd(n)</code></td><td>Isi di kanan sampai panjang n</td><td><code>'7'.padEnd(3, '0')</code></td></tr>
+        <tr><td><code>.startsWith(x)</code></td><td>Diawali dengan x</td><td><code>'javascript'.startsWith('java')</code></td></tr>
+        <tr><td><code>.endsWith(x)</code></td><td>Diakhiri dengan x</td><td><code>'javascript'.endsWith('script')</code></td></tr>
+        <tr><td><code>.charAt(i)</code></td><td>Karakter ke-i</td><td><code>'abc'.charAt(1)</code></td></tr>
+        <tr><td><code>.concat(x)</code></td><td>Gabungkan string lain</td><td><code>'a'.concat('b')</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">contoh-pakai.js</div>
+<pre><code>const input = ' andi  ';
+
+const nama = input.trim();                    // "andi"
+const slug = nama.toLowerCase();              // "andi"
+const nomor = '7'.padStart(3, '0');           // "007"</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Tidak ada method yang mengubah string di tempat</strong>
+      Semua metode di tabel di atas mengembalikan string
+      baru. Kamu wajib menyediakan hasilnya ke variabel,
+      kalau tidak perubahannya hilang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Mengubah tipe</h2>
+
+    <p>
+      Kalau sebuah nilai bukan string, <code>String()</code>
+      mengubahnya menjadi teks.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">konversi.js</div>
+<pre><code>console.log(String(42));        // "42"
+console.log(String(true));       // "true"
+console.log(String(null));       // "null"
+console.log(String(undefined));  // "undefined"
+console.log(String([1, 2]));     // "1,2" — array ikut jadi teks!
+
+const angka = 42;
+console.log(angka + 1);          // 43 — penjumlahan
+console.log(angka + '1');        // "421" — penyambungan!
+console.log(String(angka) + '1'); // "421" — sama juga, sengaja
+
+console.log(Number('42'));       // 42
+console.log(Number('abc'));      // NaN</code></pre>
+    </div>
+
+    <p>
+      Perhatikan baris ketiga dari bawah. <code>+</code> dipakai
+      dua arti: penjumlahan untuk angka, penyambungan teks
+      kalau salah satu sisinya string. Ini sumber bug yang
+      sangat sering terjadi.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Perhatikan <code>Number('')</code></strong>
+      String kosong bernilai nol kalau dikonversi ke
+      angka. <code>Number(' ')</code> juga nol. Kalau nilainya
+      datang dari form, bersihkan dulu dengan
+      <code>.trim()</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ambil nama dari sebuah prompt, lalu tampilkan nama
+        itu dalam huruf besar dan jumlah karakternya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ambil sebuah kalimat, lalu tampilkan lima karakter
+        pertama dan lima karakter terakhir.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ambil daftar nama yang dipisahkan koma, pecah
+        menjadi array, lalu tampilkan jumlahnya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Ambil teks yang bisa mengandung spasi berlebih di
+        awal dan akhir. Bersihkan, ubah kapitalisasinya,
+        lalu buat versi slug dengan mengganti spasi dengan
+        tanda hubung.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Ambil tanggal berbentuk "YYYY-MM-DD" dan ubah jadi
+        "DD/MM/YYYY". Jelaskan cara menghitung posisi
+        bagiannya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis fungsi <code>sapa(nama)</code> yang memakai
+        template literal dan mengembalikan sapaan, lalu
+        panggil fungsi itu untuk nama yang kamu masukkan.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Tulis fungsi <code>ringkas(teks, batas)</code> yang
+        memotong teks di batas karakter dan menambahkan
+        elipsis bila teksnya lebih panjang dari batas.
+        Pastikan teks yang tepat di batasnya tidak mendapat elipsis.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="08_objek.html">Materi 08: Objek</a>
+    <a href="10_scope_closure.html">Materi 10: Scope &amp; Closure &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 09 · String · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var teks = document.getElementById('demo-09-teks');
+    var karakter = document.getElementById('demo-09-karakter');
+    var keluaran = document.getElementById('demo-09-keluaran');
+    if (!teks || !karakter || !keluaran) { return; }
+
+    function perbarui() {
+      var isi = teks.value;
+      karakter.innerHTML = '';
+
+      for (var i = 0; i < isi.length; i++) {
+        var li = document.createElement('li');
+        li.textContent = isi[i] === ' ' ? '(spasi)' : isi[i];
+        li.title = 'indeks ' + i;
+        karakter.appendChild(li);
+      }
+
+      keluaran.textContent =
+        'Panjang: ' + isi.length + '\n' +
+        'Karakter pertama: "' + (isi[0] || '') + '"\n' +
+        'Karakter terakhir: "' + (isi[isi.length - 1] || '') + '"\n' +
+        'Huruf besar: ' + isi.toUpperCase();
+    }
+
+    teks.addEventListener('input', perbarui);
+    perbarui();
+
+    var masukan = document.getElementById('demo-09-masukan');
+    var proses = document.getElementById('demo-09-ubah');
+    var keluaran2 = document.getElementById('demo-09-keluaran-2');
+    if (!masukan || !proses || !keluaran2) { return; }
+
+    proses.addEventListener('click', function () {
+      var nilai = masukan.value;
+      var tanggal = nilai.match(/(\d{4})-(\d{2})-(\d{2})/);
+
+      keluaran2.textContent =
+        'Setelah trim(): "' + nilai.trim() + '"\n' +
+        'Panjang: ' + nilai.trim().length + '\n' +
+        'Huruf besar: ' + nilai.toUpperCase() + '\n' +
+        'Slash: ' + (tanggal ? tanggal[3] + '/' + tanggal[2] + '/' + tanggal[1] : 'tidak ada tanggal yang cocok');
+    });
+  })();
+</script>
+
+</body>
+</html>

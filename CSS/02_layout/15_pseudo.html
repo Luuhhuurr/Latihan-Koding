@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 15 - PSEUDO
+  =============================================================================
+
+  PRASYARAT : materi 14 (variabel dan tema)
+  ESTIMASI  : 40 menit
+  FILE      : 02_layout/15_pseudo.html
+
+  PETA BAGIAN:
+    1. Pseudo-class dan pseudo-element
+    2. Pseudo-class keadaan
+    3. Pseudo-class struktural
+    4. Pseudo-element
+    5. Pseudo modern: is, where, not, has
+    +  Latihan
+
+  CATATAN:
+    Pseudo adalah cara menunjuk elemen tanpa menambahkan
+    penanda baru ke markup. Kalau selector biasa adalah
+    "pilih yang bertanda", pseudo adalah "pilih yang
+    sedang dalam keadaan tertentu".
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 15 — Pseudo</title>
+  <meta name="description" content="Materi CSS 15: pseudo-class dan pseudo-element, pseudo-class keadaan dan struktural, pseudo-element ::before ::after ::first-letter, serta fungsi modern is where not has.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 15 --- */
+    .demo-15-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-15-panel {
+      flex: 1 1 220px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-15-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-15-tombol {
+      display: inline-block;
+      padding: .5rem .9rem;
+      border: 1px solid #4f46e5;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .demo-15-tombol:hover { background: #4338ca; }
+
+    .demo-15-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-15-tautan {
+      color: #4f46e5;
+      font-weight: 600;
+    }
+
+    .demo-15-tautan:hover { color: #b91c1c; }
+
+    .demo-15-daftar {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: .9rem;
+    }
+
+    .demo-15-daftar li { padding: .2rem 0; }
+
+    .demo-15-daftar li:nth-child(odd) { color: #64748b; }
+
+    .demo-15-daftar li:nth-child(2n) { font-weight: 600; color: #0f766e; }
+
+    .demo-15-daftar li::marker { color: #4f46e5; }
+
+    .demo-15-kutip {
+      margin: 0;
+      padding: .8rem 1rem;
+      border-left: 4px solid #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      font-size: .92rem;
+    }
+
+    .demo-15-kutip::before {
+      content: "\201C";
+      font-size: 1.4rem;
+      line-height: 0;
+      vertical-align: -.2em;
+      margin-right: .15rem;
+      color: #4f46e5;
+    }
+
+    .demo-15-kutip::after {
+      content: "\201D";
+      font-size: 1.4rem;
+      line-height: 0;
+      vertical-align: -.3em;
+      margin-left: .1rem;
+      color: #4f46e5;
+    }
+
+    .demo-15-paragraf::first-letter {
+      float: left;
+      font-size: 2.6rem;
+      line-height: .9;
+      padding-right: .15rem;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+
+    .demo-15-paragraf::first-line {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .demo-15-isi {
+      padding: .7rem .9rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: .9rem;
+      color: #334155;
+    }
+
+    .demo-15-isi > p { margin: 0; }
+
+    .demo-15-isi p:has(strong) {
+      color: #0f766e;
+      font-weight: 500;
+    }
+
+    .demo-15-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-15-form {
+      display: grid;
+      gap: .5rem;
+      font-size: .88rem;
+    }
+
+    .demo-15-form label { font-weight: 600; }
+
+    .demo-15-form input[type="text"] {
+      padding: .4rem .55rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .demo-15-form input[type="text"]:placeholder-shown {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .demo-15-form input[type="text"]:focus {
+      outline: 3px solid #bfdbfe;
+      outline-offset: 1px;
+      border-color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 15</p>
+    <h1>Pseudo</h1>
+    <p class="ringkas">
+      Pseudo menyediakan cara menunjuk elemen tanpa menambah
+      class baru ke HTML. Materi ini memisahkan pseudo-class
+      yang menyeleksi berdasarkan keadaan dari pseudo-element
+      yang menyeleksi bagian tertentu, lalu menunjukkan
+      fungsi-fungsi modern yang menyederhanakan selector.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 14</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Pseudo-class dan pseudo-element</a></li>
+      <li><a href="#bagian-2">Pseudo-class keadaan</a></li>
+      <li><a href="#bagian-3">Pseudo-class struktural</a></li>
+      <li><a href="#bagian-4">Pseudo-element</a></li>
+      <li><a href="#bagian-5">Pseudo modern: is, where, not, has</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Men-bedakan pseudo-class dan pseudo-element.</li>
+      <li>Menggunakan pseudo-class keadaan untuk interaksi.</li>
+      <li>Menyeleksi elemen berdasarkan posisinya dengan pseudo-class struktural.</li>
+      <li>Menambahkan konten dengan <code>::before</code> dan <code>::after</code>.</li>
+      <li>Menyederhanakan selector panjang dengan fungsi pseudo modern.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Pseudo-class dan pseudo-element</h2>
+
+    <p>
+      Keduanya menambahkan penanda sementara pada selector, tapi
+      jenisnya berbeda. Pseudo-class menyeleksi elemen berdasarkan
+      <em>keadaan</em> elemen itu, sedangkan pseudo-element
+      menyeleksi <em>bagian</em> dari sebuah elemen.
+    </p>
+
+    <table>
+      <caption>Perbandingan jenis pseudo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Pseudo-class</th>
+          <th scope="col">Pseudo-element</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tanda</td><td>Satu titik dua <code>:hover</code></td><td>Dua titik dua <code>::before</code></td></tr>
+        <tr><td>Menyeleksi</td><td>Elemen utuh</td><td>Bagian dari elemen</td></tr>
+        <tr><td>Contoh</td><td><code>a:hover</code>, <code>li:nth-child(2)</code></td><td><code>p::first-letter</code>, <code>p::before</code></td></tr>
+        <tr><td>Bisa menambah konten?</td><td>Tidak</td><td>Bisa, dengan <code>content</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Aturan baku yang membedakannya: pseudo-class ditulis
+      dengan satu titik dua, pseudo-element dengan dua. Browser
+      modern sudah menerima dua titik dua untuk pseudo-class juga,
+      jadi tidak perlu migration.
+    </p>
+
+    <aside class="catatan">
+      <strong>Kenapa pseudo berguna</strong>
+      Tanpa pseudo, untuk menata baris tabel ganjil kamu harus
+      menambahkan class ke tiap baris dari HTML. Dengan
+      pseudo, cukup satu aturan dan HTML tetap bersih.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Pseudo-class keadaan</h2>
+
+    <p>
+      Pseudo-class keadaan berubah sesuai apa yang sedang terjadi
+      pada elemen: kursor di atasnya, elemen sedang difokus, atau
+      input yang sedang diisi.
+    </p>
+
+    <table>
+      <caption>Pseudo-class keadaan yang paling sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pseudo-class</th>
+          <th scope="col">Kapan berlaku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>:hover</code></td><td>Kursor berada di atas elemen</td></tr>
+        <tr><td><code>:focus</code></td><td>Elemen menerima fokus</td></tr>
+        <tr><td><code>:focus-visible</code></td><td>Fokus terlihat dari keyboard</td></tr>
+        <tr><td><code>:active</code></td><td>Elemen sedang ditekan</td></tr>
+        <tr><td><code>:checked</code></td><td>Checkbox atau radio tercentang</td></tr>
+        <tr><td><code>:disabled</code></td><td>Elemen dinonaktifkan</td></tr>
+        <tr><td><code>:placeholder-shown</code></td><td>Input masih menampilkan placeholder</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Arahkan kursor ke tombol dan tautan</p>
+      <p>
+        <button class="demo-15-tombol" type="button">Arahkan kursor ke sini</button>
+        <a class="demo-15-tautan" href="#bagian-2">Tautan yang berubah warna</a>
+      </p>
+      <p class="demo-15-keterangan">
+        Tombol berubah warna saat kursor di atasnya. Tekan tab
+        untuk melihat cincin fokus kuning pada tombol — itu
+        dari <code>:focus-visible</code>.
+      </p>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Input dengan placeholder</p>
+      <div class="demo-15-form">
+        <label for="demo-15-nama">Nama</label>
+        <input type="text" id="demo-15-nama" placeholder="Tulis nama di sini">
+      </div>
+      <p class="demo-15-keterangan">
+        Kotak input berwarna kuning pucat selama masih kosong,
+        lalu berubah warna biru tua saat difokus.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Gunakan <code>:focus-visible</code> untuk gaya fokus</strong>
+      <code>:focus</code> ikut menyala saat elemen diklik mouse,
+      yang membuat garis fokus muncul ketika pengguna tidak
+      mengetik. <code>:focus-visible</code> hanya menyala untuk
+      navigasi keyboard — jauh lebih nyaman untuk dipakai untuk aksesibilitas.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Pseudo-class struktural</h2>
+
+    <p>
+      Pseudo-class struktural menyeleksi elemen berdasarkan
+      posisinya di antara saudara-saudaranya, tanpa perlu
+     penanda di HTML.
+    </p>
+
+    <table>
+      <caption>Pseudo-class struktural</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pseudo-class</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>:first-child</code></td><td>Anak pertama dari induknya</td></tr>
+        <tr><td><code>:last-child</code></td><td>Anak terakhir dari induknya</td></tr>
+        <tr><td><code>:nth-child(n)</code></td><td>Anak ke-n, dihitung dari 1</td></tr>
+        <tr><td><code>:nth-child(odd)</code></td><td>Anak ganjil</td></tr>
+        <tr><td><code>:nth-child(even)</code></td><td>Anak genap</td></tr>
+        <tr><td><code>:nth-last-child(n)</code></td><td>Anak ke-n dihitung dari belakang</td></tr>
+        <tr><td><code>:only-child</code></td><td>Satu-satunya anak</td></tr>
+        <tr><td><code>:empty</code></td><td>Elemen tanpa isi sama sekali</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Menyeleksi baris berdasarkan urutan</p>
+      <ol class="demo-15-daftar">
+        <li>Baris pertama, warna netral.</li>
+        <li>Baris kedua, ditebalkan dan hijau.</li>
+        <li>Baris ketiga, warna netral.</li>
+        <li>Baris keempat, ditebalkan dan hijau.</li>
+        <li>Baris kelima, warna netral.</li>
+      </ol>
+      <p class="demo-15-keterangan">
+        Baris genap disorot dengan <code>:nth-child(2n)</code>,
+        tanpa satu pun class tambahan di HTML.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong><code>:nth-child</code> menghitung semua anak</strong>
+      Kalau satu anak elemen lain punya
+      <code>class="pengecualian"</code>, baris itu tetap
+      ikut terhitung oleh <code>:nth-child</code> — hanya
+      <code>:nth-of-type</code> yang menghitung berdasarkan
+      jenis elemennya saja.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Pseudo-element</h2>
+
+    <p>
+      Pseudo-element menyeleksi bagian dari elemen: huruf
+      pertama, baris pertama, atau konten yang disisipkan
+      sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pseudo-element.css</div>
+<pre><code>.kutip::before { content: "\201C"; }
+.kutip::after  { content: "\201D"; }
+
+.paragraf::first-letter {
+  float: left;
+  font-size: 2.6rem;
+  font-weight: 700;
+}
+
+.paragraf::first-line { font-weight: 600; }
+
+.pil::after {
+  content: " (wajib)";
+  color: #b91c1c;
+}
+
+input::placeholder { color: #94a3b8; }</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Kutipan dengan tanda kutip otomatis</p>
+      <p class="demo-15-kutip">
+        Tanda kutip di depan dan di belakang teks ini bukan
+        ketikan manual. keduanya dibuat oleh
+        <code>::before</code> dan <code>::after</code>.
+      </p>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Huruf pertama dan baris pertama</p>
+      <p class="demo-15-isi">
+        <p class="demo-15-paragraf">
+          Huruf pertama paragraf ini dibesarkan dan diberi
+          warna ungu, sedangkan seluruh baris pertama
+          ditebalkan. Coba perkecil jendela supaya baris
+          pertama berganti, dan perhatikan garis tebal ikut
+          berpindah.
+        </p>
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Content itu wajib</strong>
+      <code>::before</code> dan <code>::after</code> tidak
+      menampilkan apa pun tanpa properti <code>content</code>.
+      Sebaliknya <code>::first-letter</code> dan
+      <code>::first-line</code> justru tidak boleh diberi
+      <code>content</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Pseudo modern: is, where, not, has</h2>
+
+    <p>
+      Empat fungsi ini punya bentuk yang sama: ditulis sebagai
+      <code>fungsi(selector)</code> di dalam selector. Bedanya
+      ada di cara mereka menghitung spesifisitas.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">fungsi.css</div>
+<pre><code>/* salah satu dari beberapa selector, spesifisitas tertinggi */
+:is(h1, h2, h3) { color: #1e293b; }
+
+/* selalu spesifisitas nol, mudah ditimpa */
+:where(h1, h2, h3) { color: #1e293b; }
+
+/* pengecualian */
+button:not(.tombol-utama) { background: #e2e8f0; }
+
+/* elemen yang punya turunan tertentu */
+li:has(ul) { list-style: none; }</code></pre>
+    </div>
+
+    <table>
+      <caption>Perbedaan keempat fungsi pseudo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fungsi</th>
+          <th scope="col">Spesifisitas</th>
+          <th scope="col">Kegunaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>:is()</code></td>
+          <td>Mengambil yang tertinggi dari isinya</td>
+          <td>Menyederhanakan daftar selector panjang</td>
+        </tr>
+        <tr>
+          <td><code>:where()</code></td>
+          <td>Selalu nol</td>
+          <td>Nilai dasar yang mudah ditimpa</td>
+        </tr>
+        <tr>
+          <td><code>:not()</code></td>
+          <td>Mengambil dari argumennya</td>
+          <td>Pengecualian</td>
+        </tr>
+        <tr>
+          <td><code>:has()</code></td>
+          <td>Mengambil dari argumennya</td>
+          <td>Memilih berdasarkan turunan</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Elemen yang punya turunan tebal</p>
+      <div class="demo-15-isi">
+        <p>Paragraf ini biasa saja, tanpa anak tebal.</p>
+        <p>Paragraf ini punya <strong>anak tebal</strong> di dalamnya, jadi warnanya berubah.</p>
+      </div>
+      <p class="demo-15-keterangan">
+        Aturan <code>p:has(strong)</code> menyeleksi paragraf
+        yang punya anak <code>strong</code>. html-nya tidak
+        perlu class tambahan apa pun.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Kapan memakai yang mana</strong>
+      Pakai <code>:is()</code> untuk menyederhanakan selector
+      yang panjang. Pakai <code>:where()</code> untuk nilai
+      dasar yang ingin kamu bisa tulis ulang dengan mudah.
+      Pakai <code>:has()</code> saat Markup-nya sudah ada dan
+      kamu ingin menata berdasarkan isinya.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tautan yang berubah warna saat kursor di atasnya,
+        memakai <code>:hover</code>. Jangan tambahkan class
+        baru ke HTML.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat daftar lima item dan warnai item genap berbeda
+        tanpa menambah class pada <code>li</code>. Jelaskan
+        pseudo-class yang kamu pakai.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan tanda panah di akhir setiap item daftar
+        memakai <code>::after</code>. Jelaskan kenapa
+        <code>content</code> wajib ada.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat input yang diberi garis fokus hanya saat navigasi
+        dengan keyboard. Jelaskan bedanya <code>:focus</code>
+        dan <code>:focus-visible</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis ulang aturan heading-mu memakai <code>:is()</code>
+        dan <code>:where()</code>. Tambahkan satu aturan
+        penimpaan, lalu jelaskan versi mana yang lebih mudah
+        ditimpa.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat aturan yang menata elemen yang memiliki anak
+        <code>ul</code> di dalamnya, memakai <code>:has()</code>.
+        Tanpa memakai <code>:has()</code>, jelaskan bagaimana
+        kamu akan menyelesaikan masalah yang sama.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="14_variabel_tema.html">Materi 14: Variabel &amp; Tema</a>
+    <a href="16_stacking_zindex.html">Materi 16: Stacking &amp; Z-Index &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 15 · Pseudo · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

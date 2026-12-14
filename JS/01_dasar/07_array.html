@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 07 - ARRAY (MUTASI, PENCARIAN, MAP/FILTER/REDUCE)
+  =============================================================================
+
+  PRASYARAT : materi 06 (fungsi)
+  ESTIMASI  : 50 menit
+  FILE      : 01_dasar/07_array.html
+
+  PETA BAGIAN:
+    1. Array: membuat dan mengakses isi
+    2. Metode mutasi: push, pop, splice, dan teman-temannya
+    3. Metode pencarian: includes, indexOf, find
+    4. map: mengubah setiap isi
+    5. filter: menyaring isi
+    6. reduce: merangkum isi
+    +  Latihan
+
+  CATATAN:
+    Array menyimpan banyak nilai dalam satu variable. Dua hal
+    yang paling sering membuat salah: indeks dimulai dari 0,
+    dan beberapa metode mengubah array aslinya (mutasi).
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 07 — Array (metode mutasi, pencarian, map/filter/reduce)</title>
+  <meta name="description" content="Materi JS 07: membuat array, metode mutasi seperti push dan splice, metode pencarian, serta map, filter, dan reduce.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 07 --- */
+    .demo-07-keluaran {
+      background: #111827;
+      color: #e5e7eb;
+      padding: .8rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .85rem;
+      margin: .6rem 0 0;
+      white-space: pre-wrap;
+      min-height: 2.4rem;
+    }
+    .demo-07-keluaran:empty::before {
+      content: "Output akan tampil di sini.";
+      color: #9ca3af;
+    }
+    .demo-07-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .demo-07-baris label {
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .demo-07-daftar {
+      list-style: none;
+      padding: 0;
+      margin: .6rem 0 0;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .demo-07-daftar li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .6rem;
+      padding: .45rem .7rem;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: .9rem;
+    }
+    .demo-07-daftar li:last-child {
+      border-bottom: none;
+    }
+    .demo-07-daftar li span {
+      font-variant-numeric: tabular-nums;
+      color: #6b7280;
+      font-size: .8rem;
+    }
+    .demo-07-daftar li button {
+      padding: .2rem .55rem;
+      font-size: .78rem;
+    }
+    .demo-07-daftar .demo-07-kosong {
+      justify-content: center;
+      color: #9ca3af;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 01_dasar · Materi 07</p>
+    <h1>Array (metode mutasi, pencarian, map/filter/reduce)</h1>
+    <p class="ringkas">
+      Array menyimpan banyak nilai dalam satu variable, terurut
+      dari indeks 0. Di sini kamu memakai metode untuk menambah dan
+      menghapus isi, mencari nilai, lalu memproses seluruh isi
+      dengan <code>map</code>, <code>filter</code>, dan
+      <code>reduce</code>.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 06</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Array: membuat dan mengakses isi</a></li>
+      <li><a href="#bagian-2">Metode mutasi: push, pop, splice</a></li>
+      <li><a href="#bagian-3">Metode pencarian: includes, indexOf, find</a></li>
+      <li><a href="#bagian-4">map: mengubah setiap isi</a></li>
+      <li><a href="#bagian-5">filter: menyaring isi</a></li>
+      <li><a href="#bagian-6">reduce: merangkum isi</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat array dan mengakses isinya memakai indeks.</li>
+      <li>Menambah dan menghapus isi dengan <code>push</code>,
+        <code>pop</code>, <code>shift</code>, dan
+        <code>splice</code>.</li>
+      <li>Mencari nilai dan posisi nilai dengan
+        <code>includes</code>, <code>indexOf</code>, dan
+        <code>find</code>.</li>
+      <li>Memakai <code>map</code> untuk mengubah tiap isi menjadi
+        nilai baru.</li>
+      <li>Memakai <code>filter</code> untuk menyaring isi berdasarkan
+        syarat.</li>
+      <li>Memakai <code>reduce</code> untuk merangkum isi menjadi satu
+        nilai.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Array: membuat dan mengakses isi</h2>
+
+    <p>
+      Array adalah daftar nilai dalam satu variable. Nilainya ditulis
+      di dalam kurung siku, dipisahkan tanda koma.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — membuat array</div>
+      <pre><code>const buah = ["apel", "jeruk", "mangga"];
+const angka = [10, 20, 30, 40];
+const kosong = [];
+const campuran = ["Rina", 21, true, null];</code></pre>
+    </div>
+
+    <p>
+      Isi array dibaca memakai indeks dalam kurung siku. Indeks
+      dimulai dari <strong>0</strong>, jadi elemen pertama ada di
+      indeks 0 dan elemen terakhir ada di indeks
+      <code>panjang - 1</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — membaca isi array</div>
+      <pre><code>const buah = ["apel", "jeruk", "mangga"];
+
+console.log(buah[0]);        // apel
+console.log(buah[1]);        // jeruk
+console.log(buah[2]);        // mangga
+console.log(buah[3]);        // undefined
+console.log(buah.length);    // 3</code></pre>
+    </div>
+
+    <table>
+      <caption>Properti dan cara dasar memakai array</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kode</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>array.length</code></td>
+          <td>Jumlah isi array</td>
+        </tr>
+        <tr>
+          <td><code>array[0]</code></td>
+          <td>Elemen pertama</td>
+        </tr>
+        <tr>
+          <td><code>array[array.length - 1]</code></td>
+          <td>Elemen terakhir</td>
+        </tr>
+        <tr>
+          <td><code>array.push(nilai)</code></td>
+          <td>Menambah isi di akhir</td>
+        </tr>
+        <tr>
+          <td><code>array.join(", ")</code></td>
+          <td>Mengubah array menjadi teks</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Array juga bisa dibuat dari teks dengan memecahnya
+      berdasarkan tanda pisah memakai <code>split</code>. Hasilnya
+      selalu berupa array.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — membuat array dari teks</div>
+      <pre><code>const isiTeks = "Rina, Budi, Sari";
+const nama = isiTeks.split(", ");
+
+console.log(nama);          // ["Rina", "Budi", "Sari"]
+console.log(nama.length);   // 3</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Array itu berdasarkan rujukan</strong>
+      Kalau kamu menyalin array dengan tanda <code>=</code>, keduanya
+      menunjuk ke array yang sama. Mengubah satu isi lewat variable
+      lain juga mengubah array aslinya. Salin dengan
+      <code>[...array]</code> atau <code>array.slice()</code> kalau
+      memang butuh dua versi terpisah.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — isi array dihitung dari teks</p>
+      <p style="margin-bottom:.5rem">
+        Tulis beberapa nama dipisah tanda koma. Program menghitung
+        jumlah nama, panjang tiap nama, dan menampilkan nama terakhir.
+      </p>
+      <div class="demo-07-baris">
+        <label style="flex:1;min-width:14rem">
+          daftar nama
+          <input id="in-07-daftar" type="text" value="Rina, Budi, Sari, Doni" aria-label="Daftar nama" style="width:100%">
+        </label>
+        <button id="btn-07-daftar">Tampilkan</button>
+      </div>
+      <pre id="keluaran-07-daftar" class="demo-07-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Metode mutasi: push, pop, splice</h2>
+
+    <p>
+      Metode mutasi mengubah array itu sendiri. Nilainya diganti di
+      tempat, tanpa membuat array baru.
+    </p>
+
+    <table>
+      <caption>Metode yang mengubah array</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metode</th>
+          <th scope="col">Yang dilakukan</th>
+          <th scope="col">Nilai balik</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>push(nilai)</code></td>
+          <td>Menambah isi di akhir</td>
+          <td>Panjang array baru</td>
+        </tr>
+        <tr>
+          <td><code>pop()</code></td>
+          <td>Menghapus isi terakhir</td>
+          <td>Isi yang dihapus</td>
+        </tr>
+        <tr>
+          <td><code>shift()</code></td>
+          <td>Menghapus isi pertama</td>
+          <td>Isi yang dihapus</td>
+        </tr>
+        <tr>
+          <td><code>unshift(nilai)</code></td>
+          <td>Menambah isi di awal</td>
+          <td>Panjang array baru</td>
+        </tr>
+        <tr>
+          <td><code>splice(indeks, hapus, ...isiBaru)</code></td>
+          <td>Menghapus dan mengganti isi di tengah</td>
+          <td>Isi yang dihapus</td>
+        </tr>
+        <tr>
+          <td><code>sort(banding)</code></td>
+          <td>Mengurutkan isi</td>
+          <td>Array itu sendiri</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — menambah dan menghapus isi</div>
+      <pre><code>const buah = ["apel", "jeruk"];
+
+buah.push("mangga");          // ["apel", "jeruk", "mangga"]
+buah.unshift("anggur");        // ["anggur", "apel", "jeruk", "mangga"]
+
+const terakhir = buah.pop();   // "mangga"
+const pertama = buah.shift();  // "anggur"
+
+console.log(buah);             // ["apel", "jeruk"]
+console.log(terakhir, pertama); // mangga anggur</code></pre>
+    </div>
+
+    <p>
+      <code>splice</code> paling serba bisa. Argumen pertama adalah
+      indeks mulai, argumen kedua adalah jumlah elemen yang
+      dihapus, dan argumen berikutnya adalah isi pengganti.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — memakai splice</div>
+      <pre><code>const buah = ["apel", "jeruk", "mangga", "pepaya"];
+
+// hapus 1 elemen mulai indeks 1
+buah.splice(1, 1);
+// ["apel", "mangga", "pepaya"]
+
+// ganti 1 elemen mulai indeks 0 dengan 2 isi baru
+buah.splice(0, 1, "nanas", "semangka");
+// ["nanas", "semangka", "mangga", "pepaya"]</code></pre>
+    </div>
+
+    <h3>Mengurutkan isi</h3>
+
+    <p>
+      <code>sort</code> mengubah urutan isi. Tanpa argumen, hasilnya
+      diurutkan sebagai teks, sehingga angka 10 muncul sebelum
+      angka 9. Untuk mengurutkan angka dengan benar, berikan fungsi
+      pembanding.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — sort angka dengan benar</div>
+      <pre><code>const angka = [10, 9, 100, 1];
+
+angka.sort((a, b) =&gt; a - b);
+console.log(angka);   // [1, 9, 10, 100]
+
+angka.sort((a, b) =&gt; b - a);
+console.log(angka);   // [100, 10, 9, 1]</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Perhatikan bedanya</strong>
+      <code>a - b</code> berarti pembanding sebagai angka, hasilnya
+      urut naik. <code>b - a</code> berarti urut turun.
+      <code>a &gt; b</code> atau <code>a.localeCompare(b)</code>
+      dipakai kalau isinya berupa teks.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — crud daftar belanja</p>
+      <p style="margin-bottom:.5rem">
+        Tambah barang, hapus barang, urutkan, dan sarkan daftar
+        dengan kata kunci. Semua perubahan langsung terlihat di
+        daftar.
+      </p>
+      <div class="demo-07-baris">
+        <label style="flex:1;min-width:12rem">
+          barang baru
+          <input id="in-07-item" type="text" value="telur" aria-label="Nama barang" style="width:100%">
+        </label>
+        <button id="btn-07-tambah">Tambah</button>
+        <button id="btn-07-urut">Urutkan</button>
+        <label style="flex:1;min-width:10rem">
+          cari
+          <input id="in-07-cari" type="text" value="a" aria-label="Kata kunci pencarian" style="width:100%">
+        </label>
+        <button id="btn-07-saring">Saring</button>
+        <button id="btn-07-reset">Kosongkan</button>
+      </div>
+      <ul id="daftar-07" class="demo-07-daftar"></ul>
+      <pre id="keluaran-07" class="demo-07-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Metode pencarian: includes, indexOf, find</h2>
+
+    <p>
+      Mencari isi array punya beberapa cara, tergantung jawaban
+      yang kamu butuhkan.
+    </p>
+
+    <table>
+      <caption>Metode pencarian dan jawabannya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metode</th>
+          <th scope="col">Mengembalikan</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>includes(nilai)</code></td>
+          <td><code>true</code> atau <code>false</code></td>
+          <td><code>buah.includes("jeruk")</code></td>
+        </tr>
+        <tr>
+          <td><code>indexOf(nilai)</code></td>
+          <td>Indeks pertama, atau <code>-1</code></td>
+          <td><code>buah.indexOf("mangga")</code></td>
+        </tr>
+        <tr>
+          <td><code>find(syarat)</code></td>
+          <td>Elemen pertama yang cocok</td>
+          <td><code>angka.find(n =&gt; n &gt; 10)</code></td>
+        </tr>
+        <tr>
+          <td><code>findIndex(syarat)</code></td>
+          <td>Indeks pertama yang cocok, atau <code>-1</code></td>
+          <td><code>angka.findIndex(n =&gt; n &gt; 10)</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — mencari isi</div>
+      <pre><code>const buah = ["apel", "jeruk", "mangga"];
+
+console.log(buah.includes("jeruk"));   // true
+console.log(buah.includes("salak"));   // false
+console.log(buah.indexOf("mangga"));   // 2
+console.log(buah.indexOf("salak"));    // -1</code></pre>
+    </div>
+
+    <p>
+      <code>find</code> menerima fungsi syarat. Fungsi itu
+      dijalankan untuk tiap isi, dan elemen pertama yang
+      memenuhi syarat dikembalikan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — find dengan syarat</div>
+      <pre><code>const Murid = [
+  { nama: "Rina", nilai: 88 },
+  { nama: "Budi", nilai: 72 },
+  { nama: "Sari", nilai: 95 }
+];
+
+const juara = Murid.find(m =&gt; m.nilai &gt; 90);
+console.log(juara.nama);   // Sari</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong><code>indexOf</code> memakai persamaan ketat</strong>
+      <code>indexOf</code> mencari nilai yang sama persis, termasuk
+      perbedaan tipe data. Angka 3 dan teks <code>"3"</code> dianggap
+      berbeda. Untuk mencari dengan longgar, pakai
+      <code>find</code> dengan syarat buatan sendiri.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — cari angka dalam daftar</p>
+      <p style="margin-bottom:.5rem">
+        Isi angka yang dicari. Program memeriksa apakah angka itu
+        ada, di indeks berapa, dan mencari angka pertama di atas
+        ambang.
+      </p>
+      <div class="demo-07-baris">
+        <label style="flex:1;min-width:12rem">
+          daftar angka
+          <input id="in-07-angka" type="text" value="5, 12, 8, 21, 3" aria-label="Daftar angka" style="width:100%">
+        </label>
+        <label>cari <input id="in-07-cari2" type="number" value="8" aria-label="Angka yang dicari"></label>
+        <label>ambang <input id="in-07-ambang" type="number" value="10" aria-label="Ambang batas"></label>
+        <button id="btn-07-cari2">Cari</button>
+      </div>
+      <pre id="keluaran-07-cari2" class="demo-07-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> map: mengubah setiap isi</h2>
+
+    <p>
+      <code>map</code> membuat array baru yang setiap isinya
+      merupakan hasil fungsi yang kamu berikan. Array asal tidak
+      berubah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — memakai map</div>
+      <pre><code>const angka = [1, 2, 3, 4];
+const kaliDua = angka.map(n =&gt; n * 2);
+
+console.log(angka);     // [1, 2, 3, 4]  (tidak berubah)
+console.log(kaliDua);   // [2, 4, 6, 8]</code></pre>
+    </div>
+
+    <p>
+      Panjang array baru selalu sama dengan panjang array asal.
+      Tiap elemen dihitung terpisah, lalu hasilnya disusun ulang
+      dengan urutan yang sama.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — map pada array objek</div>
+      <pre><code>const Murid = [
+  { nama: "Rina", nilai: 88 },
+  { nama: "Budi", nilai: 72 }
+];
+
+const namaBesar = Murid.map(m =&gt; m.nama.toUpperCase());
+console.log(namaBesar);   // ["RINA", "BUDI"]</code></pre>
+    </div>
+
+    <p>
+      Kalau hanya butuh teks dari tiap isi, <code>map</code> juga
+      berguna untuk mengubah array menjadi daftar judul.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — map menjadi daftar teks</div>
+      <pre><code>const buah = ["apel", "jeruk", "mangga"];
+const label = buah.map((b, i) =&gt; (i + 1) + ". " + b);
+
+console.log(label.join("\n"));
+// 1. apel
+// 2. jeruk
+// 3. mangga</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Parameter kedua</strong>
+      <code>map</code> boleh menerima indeks sebagai parameter
+      kedua. Berguna saat nomor urut perlu ikut ditampilkan.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — ubah daftar angka dengan map</p>
+      <p style="margin-bottom:.5rem">
+        Tulis daftar angka, lalu program menghitung kuadrat tiap
+        angka dan menampilkan daftar barunya.
+      </p>
+      <div class="demo-07-baris">
+        <label style="flex:1;min-width:12rem">
+          daftar angka
+          <input id="in-07-map" type="text" value="2, 3, 4, 5" aria-label="Daftar angka" style="width:100%">
+        </label>
+        <button id="btn-07-map">Hitung kuadrat</button>
+      </div>
+      <pre id="keluaran-07-map" class="demo-07-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> filter: menyaring isi</h2>
+
+    <p>
+      <code>filter</code> membuat array baru yang hanya berisi isi
+      yang memenuhi syarat. Isi yang tidak memenuhi syarat
+      dilewati.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — memakai filter</div>
+      <pre><code>const angka = [1, 5, 8, 12, 3, 20];
+const besar = angka.filter(n =&gt; n &gt; 7);
+
+console.log(besar);   // [8, 12, 20]</code></pre>
+    </div>
+
+    <p>
+      Berbeda dengan <code>map</code>, panjang array hasil
+      <code>filter</code> bisa lebih pendek atau sama, tergantung
+      berapa isi yang lolos.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — filter pada array objek</div>
+      <pre><code>const Murid = [
+  { nama: "Rina", nilai: 88 },
+  { nama: "Budi", nilai: 72 },
+  { nama: "Sari", nilai: 95 }
+];
+
+const lulus = Murid.filter(m =&gt; m.nilai &gt;= 75);
+console.log(lulus.map(m =&gt; m.nama).join(", "));   // Rina, Sari</code></pre>
+    </div>
+
+    <p>
+      Dua metode ini sering dipakai berurutan: <code>filter</code>
+      lebih dulu untuk menyaring, lalu <code>map</code> untuk
+      mengubah hasil saringan menjadi bentuk yang dibutuhkan.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Syarat harus mengembalikan boolean</strong>
+      Fungsi yang dipakai <code>filter</code> harus mengembalikan
+      <code>true</code> atau <code>false</code>. Menulis
+      <code>n &gt; 7</code> sudah benar. Menulis
+      <code>n - 7</code> tanpa perbandingan akan benar bagi semua
+      nilai selain nol, jadi semua isi lolos tanpa disaring.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — saring angka dengan filter</p>
+      <p style="margin-bottom:.5rem">
+        Tulis daftar angka dan sebuah ambang. Program menyaring
+        angka yang di atas ambang, lalu menghitung jumlahnya.
+      </p>
+      <div class="demo-07-baris">
+        <label style="flex:1;min-width:12rem">
+          daftar angka
+          <input id="in-07-filter" type="text" value="4, 9, 15, 22, 7" aria-label="Daftar angka" style="width:100%">
+        </label>
+        <label>ambang <input id="in-07-filter-ambang" type="number" value="10" aria-label="Ambang batas"></label>
+        <button id="btn-07-filter">Saring</button>
+      </div>
+      <pre id="keluaran-07-filter" class="demo-07-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> reduce: merangkum isi</h2>
+
+    <p>
+      <code>reduce</code> berjalan seperti perulangan: ia
+      menggabungkan isi array satu per satu sampai menghasilkan
+      satu nilai akhir. Nilai akhir itu bisa berupa apa saja,
+      termasuk number, string, atau objek.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — reduce menjumlahkan angka</div>
+      <pre><code>const angka = [1, 2, 3, 4, 5];
+
+const total = angka.reduce((jumlah, n) =&gt; jumlah + n, 0);
+
+console.log(total);   // 15</code></pre>
+    </div>
+
+    <p>
+      <code>reduce</code> punya dua parameter wajib: fungsi
+      penghitung dan nilai awal. Nilai awal itu penting karena
+      menentukan hasil ketika array kosong.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — reduce dengan nilai awal nol</div>
+      <pre><code>const total = [1, 2, 3].reduce((a, b) =&gt; a + b, 0);   // 6
+const total2 = [1, 2, 3].reduce((a, b) =&gt; a + b);                // 6
+const kosong = [].reduce((a, b) =&gt; a + b, 0);                     // 0</code></pre>
+    </div>
+
+    <p>
+      Dengan nilai awal <code>0</code>, array kosong menghasilkan
+      <code>0</code>. Tanpa nilai awal, array kosong akan membuat
+      program error.
+    </p>
+
+    <p>
+      <code>reduce</code> juga bisa merangkum menjadi objek, misalnya
+      menghitung berapa kali setiap kategori muncul.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">array.js — reduce merangkum menjadi objek</div>
+      <pre><code>const buah = ["apel", "jeruk", "apel", "mangga"];
+
+const hitungan = buah.reduce((acc, b) =&gt; {
+  acc[b] = (acc[b] || 0) + 1;
+  return acc;
+}, {});
+
+console.log(hitungan);   // { apel: 2, jeruk: 1, mangga: 1 }</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Pilih yang paling mudah dibaca</strong>
+      <code>map</code>, <code>filter</code>, dan
+      <code>reduce</code> semuanya bisa melakukan hal yang sama, tapi
+      masing-masing punya bentuk yang paling jelas untuk tugasnya.
+      Kalau unsure, pakai <code>filter</code> lalu
+      <code>map</code>.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — rangkum daftar angka</p>
+      <p style="margin-bottom:.5rem">
+        Tulis daftar angka. Program menghitung total, nilai terbesar,
+        nilai terkecil, dan rata-ratanya sekaligus.
+      </p>
+      <div class="demo-07-baris">
+        <label style="flex:1;min-width:12rem">
+          daftar angka
+          <input id="in-07-reduce" type="text" value="12, 7, 25, 4, 18" aria-label="Daftar angka" style="width:100%">
+        </label>
+        <button id="btn-07-reduce">Rangkum</button>
+      </div>
+      <pre id="keluaran-07-reduce" class="demo-07-keluaran"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file
+      materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat array berisi lima nama buah. Cetak isi pertama, isi
+        terakhir, dan panjang array memakai indeks dan
+        <code>length</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan tiga nilai baru ke array memakai
+        <code>push</code>, lalu hapus nilai terakhir dengan
+        <code>pop</code>. Cetak isi array setelah tiap langkah.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat array berisi angka acak. Urutkan dengan
+        <code>sort</code> dan fungsi pembanding, lalu cetak hasilnya
+        urut naik dan urut turun.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat program daftar tugas dengan tombol tambah, tombol
+        hapus per baris, dan pencarian. Tampilkan jumlah tugas yang
+        tersisa.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat array nilaiMurid berupa objek dengan property
+        <code>nama</code> dan <code>nilai</code>. Pakai
+        <code>filter</code> untuk mengambil yang nilainya di atas 80,
+        lalu <code>map</code> untuk mengubahnya menjadi array
+        nama saja.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat array objek transaksi dengan property
+        <code>nama</code>, <code>kategori</code>, dan
+        <code>jumlah</code>. Pakai <code>reduce</code> untuk menghitung
+        total per kategori, lalu tampilkan hasilnya sebagai objek.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="06_fungsi.html">&larr; Materi 06: Fungsi</a>
+    <a href="08_objek.html">Materi 08: Objek &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 07 · Array · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 07 - Array
+   ------------------------------------------------------------------ */
+
+function tulis07(el, teks) {
+  el.textContent = teks;
+}
+
+function ambilAngka(id) {
+  const isi = document.getElementById(id).value;
+  return isi.split(",")
+    .map(function (n) { return n.trim(); })
+    .filter(function (n) { return n.length > 0; })
+    .map(function (n) { return Number(n); })
+    .filter(function (n) { return !Number.isNaN(n); });
+}
+
+/* ---------- Demo: isi array dari teks ---------- */
+document.getElementById("btn-07-daftar").addEventListener("click", function () {
+  const isi = document.getElementById("in-07-daftar").value;
+  const nama = isi.split(",")
+    .map(function (n) { return n.trim(); })
+    .filter(function (n) { return n.length > 0; });
+
+  const baris = [];
+  baris.push("isi array: [" + nama.join(", ") + "]");
+  baris.push("length: " + nama.length);
+  baris.push("indeks 0: " + nama[0]);
+  baris.push("indeks terakhir: " + nama[nama.length - 1]);
+
+  const panjang = nama.map(function (n) { return n.length; });
+  baris.push("panjang tiap nama: " + panjang.join(", "));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis07(document.getElementById("keluaran-07-daftar"), teks);
+});
+
+/* ---------- Demo: crud daftar belanja ---------- */
+let belanja = ["beras", "minyak", "gula"];
+let tersaring = [];
+
+const daftarEl = document.getElementById("daftar-07");
+const outBelanja = document.getElementById("keluaran-07");
+
+function gambarDaftar() {
+  daftarEl.innerHTML = "";
+  const sumber = tersaring.length > 0 ? tersaring : belanja;
+
+  if (sumber.length === 0) {
+    const li = document.createElement("li");
+    li.className = "demo-07-kosong";
+    li.textContent = "Daftar kosong.";
+    daftarEl.appendChild(li);
+    return;
+  }
+
+  sumber.forEach(function (nama, i) {
+    const li = document.createElement("li");
+
+    const kiri = document.createElement("span");
+    kiri.textContent = (i + 1) + ". " + nama;
+    li.appendChild(kiri);
+
+    const kanan = document.createElement("span");
+    kanan.textContent = nama.length + " huruf";
+    li.appendChild(kanan);
+
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.textContent = "Hapus";
+    tombol.addEventListener("click", function () {
+      const posisi = belanja.indexOf(nama);
+      if (posisi !== -1) {
+        belanja.splice(posisi, 1);
+      }
+      tersaring = [];
+      gambarDaftar();
+      tulis07(outBelanja, "Dihapus: " + nama + "\nSisa barang: " + belanja.length);
+    });
+    li.appendChild(tombol);
+
+    daftarEl.appendChild(li);
+  });
+}
+
+function ringkas07(baris) {
+  baris.push("jumlah barang: " + belanja.length);
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis07(outBelanja, teks);
+}
+
+document.getElementById("btn-07-tambah").addEventListener("click", function () {
+  const input = document.getElementById("in-07-item");
+  const nama = input.value.trim();
+
+  if (nama.length === 0) {
+    ringkas07(["Isi kolom barang dulu."]);
+    return;
+  }
+
+  belanja.push(nama);
+  input.value = "";
+  tersaring = [];
+  gambarDaftar();
+  ringkas07(["Ditambah: " + nama]);
+});
+
+document.getElementById("btn-07-urut").addEventListener("click", function () {
+  belanja.sort(function (a, b) {
+    return a.localeCompare(b);
+  });
+  tersaring = [];
+  gambarDaftar();
+  ringkas07(["Daftar diurutkan: " + belanja.join(", ")]);
+});
+
+document.getElementById("btn-07-saring").addEventListener("click", function () {
+  const kunci = document.getElementById("in-07-cari").value.trim().toLowerCase();
+
+  if (kunci.length === 0) {
+    tersaring = [];
+    gambarDaftar();
+    ringkas07(["Semua barang ditampilkan."]);
+    return;
+  }
+
+  tersaring = belanja.filter(function (nama) {
+    return nama.toLowerCase().includes(kunci);
+  });
+  gambarDaftar();
+  ringkas07(["Kunci: \"" + kunci + "\"", "Cocok: " + tersaring.length + " dari " + belanja.length]);
+});
+
+document.getElementById("btn-07-reset").addEventListener("click", function () {
+  belanja = [];
+  tersaring = [];
+  gambarDaftar();
+  ringkas07(["Daftar dikosongkan."]);
+});
+
+gambarDaftar();
+
+/* ---------- Demo: cari angka ---------- */
+document.getElementById("btn-07-cari2").addEventListener("click", function () {
+  const angka = ambilAngka("in-07-angka");
+  const target = Number(document.getElementById("in-07-cari2").value);
+  const ambang = Number(document.getElementById("in-07-ambang").value);
+  const baris = [];
+
+  baris.push("daftar: [" + angka.join(", ") + "]");
+
+  if (Number.isNaN(target)) {
+    baris.push("Isi kolom cari dengan angka.");
+  } else {
+    baris.push("includes(" + target + "): " + angka.includes(target));
+    baris.push("indexOf(" + target + "): " + angka.indexOf(target));
+
+    const ditemukan = angka.find(function (n) { return n > ambang; });
+    if (ditemukan === undefined) {
+      baris.push("find(n > " + ambang + "): tidak ada");
+    } else {
+      baris.push("find(n > " + ambang + "): " + ditemukan);
+    }
+  }
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis07(document.getElementById("keluaran-07-cari2"), teks);
+});
+
+/* ---------- Demo: map ---------- */
+document.getElementById("btn-07-map").addEventListener("click", function () {
+  const angka = ambilAngka("in-07-map");
+  const kuadrat = angka.map(function (n) { return n * n; });
+  const label = angka.map(function (n, i) { return (i + 1) + ". " + n + " -> " + (n * n); });
+  const baris = [];
+
+  baris.push("asli:   [" + angka.join(", ") + "]");
+  baris.push("kuadrat:[" + kuadrat.join(", ") + "]");
+  baris.push("");
+  baris.push(label.join("\n"));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis07(document.getElementById("keluaran-07-map"), teks);
+});
+
+/* ---------- Demo: filter ---------- */
+document.getElementById("btn-07-filter").addEventListener("click", function () {
+  const angka = ambilAngka("in-07-filter");
+  const ambang = Number(document.getElementById("in-07-filter-ambang").value);
+  const disaring = angka.filter(function (n) { return n > ambang; });
+  const baris = [];
+
+  baris.push("asli:      [" + angka.join(", ") + "]");
+  baris.push("di atas " + ambang + ": [" + disaring.join(", ") + "]");
+  baris.push("jumlah lolos: " + disaring.length + " dari " + angka.length);
+  baris.push("jumlah total: " + disaring.reduce(function (a, b) { return a + b; }, 0));
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis07(document.getElementById("keluaran-07-filter"), teks);
+});
+
+/* ---------- Demo: reduce ---------- */
+document.getElementById("btn-07-reduce").addEventListener("click", function () {
+  const angka = ambilAngka("in-07-reduce");
+  const baris = [];
+
+  const total = angka.reduce(function (a, b) { return a + b; }, 0);
+  const terbesar = angka.length > 0 ? angka.reduce(function (a, b) { return a > b ? a : b; }) : 0;
+  const terkecil = angka.length > 0 ? angka.reduce(function (a, b) { return a < b ? a : b; }) : 0;
+  const rata = angka.length > 0 ? total / angka.length : 0;
+
+  baris.push("daftar: [" + angka.join(", ") + "]");
+  baris.push("total (reduce): " + total);
+  baris.push("terbesar: " + terbesar);
+  baris.push("terkecil: " + terkecil);
+  baris.push("rata-rata: " + Math.round(rata * 100) / 100);
+
+  const teks = baris.join("\n");
+  console.log(teks);
+  tulis07(document.getElementById("keluaran-07-reduce"), teks);
+});
+</script>
+
+</body>
+</html>

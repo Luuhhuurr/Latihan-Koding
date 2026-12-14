@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 18 - BEST PRACTICE & VALIDASI
+  =============================================================================
+
+  PRASYARAT : Materi 17
+  ESTIMASI  : 40 menit
+  FILE      : 02_semantik/18_best_practice.html
+
+  PETA BAGIAN:
+    1. Valid itu bukan pilihan
+    2. Struktur folder dan penamaan
+    3. Format kode yang konsisten
+    4. Path dan aset
+    5. Pemisahan HTML, CSS, JavaScript
+    6. Tag dan atribut usang
+    7. Performa dasar
+    8. Kompatibilitas dan pengujian
+    9. Checklist review
+    +  Latihan
+
+  CATATAN:
+    Materi ini adalah rangkuman. Jika ada yang belum jelas, kembali ke materi
+    yang disebutkan.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 18 — Best Practice &amp; Validasi</title>
+  <meta name="description" content="Materi HTML 18: validasi W3C, struktur folder, penamaan file, format kode, tag usang, performa, dan checklist review.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 02_semantik · Materi 18</p>
+    <h1>Best Practice &amp; Validasi</h1>
+    <p class="ringkas">
+      Menulis HTML yang “tampil di browser” mudah. Menulis HTML yang valid,
+      konsisten, aman, dan mudah dirawat butuh kebiasaan. Inilah kebiasaan
+      yang membedakan latihan dan proyek nyata.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: Materi 17</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Validasi</a></li>
+      <li><a href="#bagian-2">Folder &amp; penamaan</a></li>
+      <li><a href="#bagian-3">Format kode</a></li>
+      <li><a href="#bagian-4">Path &amp; aset</a></li>
+      <li><a href="#bagian-5">Pemisahan tanggung jawab</a></li>
+      <li><a href="#bagian-6">Tag usang</a></li>
+      <li><a href="#bagian-7">Performa</a></li>
+      <li><a href="#bagian-8">Kompatibilitas</a></li>
+      <li><a href="#bagian-9">Checklist</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Memvalidasi HTML dan membaca pesan kesalahan.</li>
+      <li>Menyusun folder serta nama file yang konsisten.</li>
+      <li>Mengenali tag/atribut usang dan penggantinya.</li>
+      <li>Melakukan review halaman sebelum dianggap selesai.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Valid itu bukan pilihan</h2>
+
+    <p>
+      Browser sengaja memaafkan HTML yang salah. Itu membantu pengguna lama,
+      tetapi membuat pengembang malas. HTML yang tidak valid bisa:
+    </p>
+
+    <ul>
+      <li>Dirender berbeda di browser lain.</li>
+      <li>Membingungkan pembaca layar.</li>
+      <li>Menyembunyikan bug (misalnya tag yang salah tutup).</li>
+      <li>Sulit dirawat saat kode bertambah besar.</li>
+    </ul>
+
+    <h3>Cara memvalidasi</h3>
+    <ol>
+      <li>Buka <a href="https://validator.w3.org/" target="_blank" rel="noopener noreferrer">validator.w3.org</a>.</li>
+      <li>Pilih <strong>Validate by File Upload</strong> atau tempel kode di
+        <strong>Validate by Direct Input</strong>.</li>
+      <li>Baca <strong>error pertama</strong> saja, perbaiki, lalu ulangi.</li>
+      <li>Jangan kejar semua peringatan sekaligus; error pertama sering
+        menyebabkan error berikutnya.</li>
+    </ol>
+
+    <div class="demo">
+      <p class="demo-label">Contoh pesan validator</p>
+      <div class="kode" style="margin:0">
+        <div class="kode-judul">Error: Stray end tag “strong”</div>
+<pre><code>&lt;p&gt;Halo &lt;strong&gt;dunia&lt;/p&gt;&lt;/strong&gt;
+                     ^ tag strong ditutup setelah p</code></pre>
+      </div>
+      <p style="margin:.6rem 0 0">
+        Perbaikannya: tutup <code>strong</code> sebelum <code>p</code>.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Validator bukan dewa</strong>
+      HTML yang valid belum tentu mudah diakses atau ramah SEO. Validasi
+      memastikan <em>aturan bahasa</em> dipenuhi; kualitas konten tetap perlu
+      dipikirkan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Struktur folder dan penamaan</h2>
+
+    <div class="kode">
+      <div class="kode-judul">struktur proyek yang rapi</div>
+<pre><code>proyek/
+├── index.html
+├── tentang.html
+├── kontak.html
+├── assets/
+│   ├── css/
+│   │   └── style.css
+│   ├── img/
+│   │   ├── logo.svg
+│   │   └── hero.webp
+│   └── media/
+│       └── video.mp4
+└── catatan/
+    └── todo.md</code></pre>
+    </div>
+
+    <table>
+      <caption>Aturan penamaan</caption>
+      <thead>
+        <tr><th scope="col">Baik</th><th scope="col">Hindari</th><th scope="col">Alasan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>tentang.html</code></td><td><code>Tentang Kami.html</code></td><td>Spasi jadi <code>%20</code>; beda huruf besar/kecil di server.</td></tr>
+        <tr><td><code>profil-saya.html</code></td><td><code>profilfinal2.html</code></td><td>Nama deskriptif, bukan versi membingungkan.</td></tr>
+        <tr><td><code>hero.webp</code></td><td><code>IMG_2043.JPG</code></td><td>Menjelaskan isi, mudah dicari.</td></tr>
+        <tr><td><code>assets/img/</code></td><td><code>gambar baru/</code></td><td>Konsisten, tanpa spasi.</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li>Gunakan huruf kecil dan tanda hubung.</li>
+      <li><code>index.html</code> sebagai halaman pembuka folder.</li>
+      <li>Pisahkan CSS, gambar, dan media ke folder sendiri.</li>
+      <li>Jangan menaruh file kerja (<code>.psd</code>, <code>.fig</code>,
+        catatan) di folder yang diunggah ke web.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Format kode yang konsisten</h2>
+
+    <ul>
+      <li><strong>Indentasi 2 spasi</strong> (pilih satu, konsisten).</li>
+      <li><strong>Tag huruf kecil</strong>: <code>&lt;section&gt;</code>, bukan
+        <code>&lt;SECTION&gt;</code>.</li>
+      <li><strong>Atribut dalam tanda kutip ganda</strong>, satu spasi antar
+        atribut.</li>
+      <li><strong>Satu elemen blok per baris</strong>; elemen inline boleh
+        sebaris.</li>
+      <li><strong>Komentar untuk “mengapa”</strong>, bukan mengulang kode.</li>
+      <li><strong>Hapus kode mati</strong>; jangan menyimpan versi lama dalam
+        komentar.</li>
+      <li><strong>Baris tidak terlalu panjang</strong> (± 100 karakter).</li>
+    </ul>
+
+    <div class="grid-2">
+      <div class="kartu baik">
+        <h3>Rapi</h3>
+<pre style="margin:.4rem 0 0;white-space:pre-wrap"><code>&lt;section class="kartu"&gt;
+  &lt;h2&gt;Menu&lt;/h2&gt;
+  &lt;p&gt;Kopi susu gula aren.&lt;/p&gt;
+&lt;/section&gt;</code></pre>
+      </div>
+      <div class="kartu buruk">
+        <h3>Berantakan</h3>
+<pre style="margin:.4rem 0 0;white-space:pre-wrap"><code>&lt;SECTION class=kartu&gt;&lt;h2&gt;Menu
+&lt;P&gt;Kopi susu gula aren.&lt;/SECTION&gt;</code></pre>
+      </div>
+    </div>
+
+    <p>
+      Editor seperti VS Code bisa memformat otomatis
+      (<kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd>). Pasang ekstensi
+      formatter HTML agar konsisten tanpa kerja manual.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Path dan aset</h2>
+
+    <ul>
+      <li>Gunakan <strong>path relatif</strong> untuk file dalam proyek:
+        <code>assets/img/logo.svg</code>.</li>
+      <li>Jangan menulis path absolut komputer:
+        <code>B:\Data\proyek\logo.svg</code> — akan rusak di komputer lain.</li>
+      <li>Gunakan garis miring <code>/</code>, bukan <code>\</code>, di URL.</li>
+      <li>Uji dari folder yang berbeda: buka halaman di subfolder, pastikan
+        <code>../</code> benar.</li>
+      <li>Jangan mengandalkan nama file dengan huruf besar/kecil campur.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">path yang benar</div>
+<pre><code>&lt;link rel="stylesheet" href="../assets/materi.css"&gt;
+&lt;img src="../assets/img/logo.svg" alt="Logo"&gt;
+&lt;a href="tentang.html"&gt;Tentang&lt;/a&gt;</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Cek tab Network</strong>
+      Jika ada baris merah 404, path-nya salah. DevTools menunjukkan URL yang
+      diminta, sehingga kamu bisa membandingkan dengan struktur folder.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Pemisahan HTML, CSS, JavaScript</h2>
+
+    <p>
+      HTML mengatur struktur. CSS mengatur tampilan. JavaScript mengatur
+      perilaku. Mencampur ketiganya membuat kode sulit diubah.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur yang disarankan</div>
+<pre><code>&lt;head&gt;
+  &lt;link rel="stylesheet" href="assets/css/style.css"&gt;
+  &lt;script src="assets/js/app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Kapan memakai CSS di mana</caption>
+      <thead>
+        <tr><th scope="col">Cara</th><th scope="col">Kapan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>CSS eksternal</td><td>Default untuk proyek; bisa di-cache browser.</td></tr>
+        <tr><td><code>&lt;style&gt;</code> di head</td><td>Halaman tunggal atau gaya khusus halaman.</td></tr>
+        <tr><td><code>style="..."</code> inline</td><td>Hindari, kecuali nilai dinamis dari JavaScript atau email HTML.</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Untuk JavaScript, <code>defer</code> membuat skrip dieksekusi setelah
+      HTML selesai diparse, sehingga tidak memblokir render.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Jangan mengandalkan JavaScript untuk konten inti</strong>
+      Jika teks utama hanya muncul setelah JavaScript berjalan, mesin pencari
+      dan pengguna dengan koneksi buruk bisa kehilangan konten. Tulis konten
+      di HTML; gunakan JavaScript untuk meningkatkan pengalaman.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Tag dan atribut usang</h2>
+
+    <p>
+      Tag berikut masih “bekerja” di beberapa browser karena alasan
+      kompatibilitas, tetapi <strong>jangan dipakai</strong> di halaman baru.
+    </p>
+
+    <table>
+      <caption>Usang dan penggantinya</caption>
+      <thead>
+        <tr><th scope="col">Usang</th><th scope="col">Masalah</th><th scope="col">Gunakan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>&lt;center&gt;</code></td><td>Mengatur tampilan di HTML.</td><td>CSS <code>text-align</code>/<code>margin</code></td></tr>
+        <tr><td><code>&lt;font&gt;</code></td><td>Warna/ukuran/font di HTML.</td><td>CSS <code>color</code>, <code>font-*</code></td></tr>
+        <tr><td><code>&lt;big&gt;</code>, <code>&lt;tt&gt;</code></td><td>Gaya tanpa makna.</td><td>CSS, <code>code</code>/<code>kbd</code></td></tr>
+        <tr><td><code>&lt;strike&gt;</code></td><td>Gaya coret tanpa makna.</td><td><code>del</code>/<code>s</code></td></tr>
+        <tr><td><code>&lt;marquee&gt;</code>, <code>&lt;blink&gt;</code></td><td>Mengganggu, tidak aksesibel.</td><td>Animasi CSS yang halus</td></tr>
+        <tr><td><code>bgcolor</code>, <code>align</code>, <code>border</code></td><td>Presentasi di HTML.</td><td>CSS</td></tr>
+        <tr><td><code>cellpadding</code>, <code>cellspacing</code></td><td>Presentasi tabel.</td><td>CSS <code>padding</code>/<code>border-spacing</code></td></tr>
+        <tr><td><code>frameborder</code>, <code>scrolling</code></td><td>Presentasi iframe.</td><td>CSS <code>border</code>/<code>overflow</code></td></tr>
+        <tr><td><code>&lt;a name&gt;</code></td><td>Cara lama membuat anchor.</td><td><code>id</code> pada elemen</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan: <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, dan
+      <code>&lt;u&gt;</code> <strong>tidak usang</strong>, tetapi punya makna
+      khusus (gaya tanpa penekanan, istilah asing, anotasi). Untuk kepentingan
+      atau penekanan, gunakan <code>strong</code>/<code>em</code>.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Performa dasar</h2>
+
+    <ul>
+      <li><strong>Ukuran gambar</strong> sesuai tampilan; jangan 4000 px untuk
+        kartu 400 px.</li>
+      <li><strong>Format modern</strong>: WebP/AVIF untuk foto, SVG untuk
+        ikon.</li>
+      <li><strong><code>width</code>/<code>height</code></strong> pada gambar
+        untuk mencegah layout shift.</li>
+      <li><strong><code>loading="lazy"</code></strong> untuk gambar/iframe di
+        bawah lipatan.</li>
+      <li><strong>Hindari video autoplay berat</strong>; kompres dan batasi
+        durasi.</li>
+      <li><strong><code>defer</code></strong> pada skrip non-kritis.</li>
+      <li><strong>Minimalkan permintaan file</strong>: gabungkan CSS/JS saat
+        produksi.</li>
+      <li><strong>Uji dengan throttle</strong> “Slow 3G” di DevTools.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Cek cepat</p>
+      <p style="margin:0">
+        Buka DevTools → <strong>Network</strong>, aktifkan “Disable cache”,
+        refresh. Urutkan berdasarkan <em>Size</em>. File terbesar biasanya
+        gambar/video — di situlah penghematan terbesar.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Kompatibilitas dan pengujian</h2>
+
+    <ul>
+      <li>Uji minimal di Chrome/Edge dan Firefox; Safari jika menyasar Apple.</li>
+      <li>Uji lebar 360 px, 768 px, dan desktop.</li>
+      <li>Uji tanpa mouse dan dengan zoom 200%.</li>
+      <li>Cek <a href="https://caniuse.com/" target="_blank" rel="noopener noreferrer">caniuse.com</a>
+        sebelum memakai fitur baru.</li>
+      <li>Sediakan fallback: teks alternatif, gambar pengganti, atau perilaku
+        dasar tanpa JavaScript.</li>
+      <li>Jangan menguji hanya di satu browser lalu menganggap selesai.</li>
+    </ul>
+
+    <aside class="catatan">
+      <strong>Progressive enhancement</strong>
+      Bangun versi dasar yang berfungsi (HTML + konten), lalu tambahkan CSS
+      dan JavaScript sebagai peningkatan. Jangan sebaliknya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 9 ===================== -->
+  <section class="bagian" id="bagian-9">
+    <h2><span class="nomor">9</span> Checklist review</h2>
+
+    <table>
+      <caption>Periksa sebelum menyerahkan halaman</caption>
+      <thead>
+        <tr><th scope="col">Kategori</th><th scope="col">Pertanyaan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dokumen</td><td>Ada doctype, <code>lang</code>, charset, viewport, title unik?</td></tr>
+        <tr><td>Validitas</td><td>Lolos validator tanpa error?</td></tr>
+        <tr><td>Struktur</td><td>Satu h1, heading berurutan, ada <code>main</code>?</td></tr>
+        <tr><td>Semantik</td><td>Tidak ada <code>div</code> untuk tombol/nav/judul?</td></tr>
+        <tr><td>Link</td><td>Semua link berfungsi, teksnya deskriptif?</td></tr>
+        <tr><td>Gambar</td><td>Alt tepat, ukuran wajar, tidak gepeng?</td></tr>
+        <tr><td>Form</td><td>Label, name, validasi, tombol bertipe jelas?</td></tr>
+        <tr><td>Aksesibilitas</td><td>Bisa keyboard, fokus terlihat, kontras cukup?</td></tr>
+        <tr><td>Responsif</td><td>Tidak ada gulir horizontal tak perlu di 360 px?</td></tr>
+        <tr><td>Performa</td><td>Aset tidak berlebihan, lazy untuk yang di bawah?</td></tr>
+        <tr><td>Metadata</td><td>Description, favicon, Open Graph (jika perlu)?</td></tr>
+        <tr><td>Kebersihan</td><td>Tidak ada kode mati, path absolut, atau tag usang?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Validasi materi 01-13 satu per satu. Catat file yang punya error dan
+        jenis error-nya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ganti tiga nama file di proyekmu agar mengikuti aturan penamaan
+        (huruf kecil, tanda hubung). Perbarui semua link yang merujuknya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Temukan minimal <strong>8 kesalahan</strong> pada potongan berikut:
+        <div class="kode" style="margin:.5rem 0">
+<pre><code>&lt;HTML&gt;
+&lt;HEAD&gt;
+  &lt;TITLE&gt;Halaman Saya
+&lt;BODY&gt;
+  &lt;h1&gt;Selamat datang&lt;h1&gt;
+  &lt;p&gt;Halo &lt;b&gt;dunia&lt;/p&gt;&lt;/b&gt;
+  &lt;img src="foto.jpg"&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td&gt;Nama&lt;td&gt;Umur
+    &lt;tr&gt;&lt;td&gt;Ayu&lt;td&gt;20
+  &lt;/table&gt;
+  &lt;font color="red"&gt;Penting!&lt;/font&gt;
+  &lt;a href=#&gt;Klik di sini&lt;/a&gt;
+  &lt;br&gt;&lt;br&gt;&lt;br&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;</code></pre>
+        </div>
+        Tulis perbaikan dan alasan setiap perubahan.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Jalankan checklist bagian 9 pada satu halaman proyek. Beri tanda
+        lolos/belum dan perbaiki minimal lima item.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Pindahkan semua CSS inline di satu halaman ke blok
+        <code>&lt;style&gt;</code> atau file eksternal. Jelaskan manfaatnya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Ambil halaman lama yang memakai <code>font</code>, <code>center</code>,
+        dan tabel layout. Refactor total ke HTML semantik + CSS, lalu
+        bandingkan hasilnya di 360 px dan desktop.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="17_iframe_embed.html">&larr; Materi 17: Iframe &amp; Embed</a>
+    <a href="../03_proyek/19_proyek_profil.html">Proyek 19: Halaman Profil &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 18 · Best Practice &amp; Validasi · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 08 - MARGIN, PADDING, BORDER, DAN OUTLINE
+  =============================================================================
+
+  PRASYARAT : materi 07 (box model)
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/08_margin_padding_border.html
+
+  PETA BAGIAN:
+    1. Margin, jarak di luar elemen
+    2. Padding, jarak di dalam elemen
+    3. Border, garis di sekeliling elemen
+    4. Menulis keempat sisi sekaligus
+    5. Outline, garis luar tanpa memengaruhi tata letak
+    6. Menghitung ukuran akhir sebuah elemen
+    +  Latihan
+
+  CATATAN:
+    Margin, padding, dan border sering dikira satu hal yang sama.
+    Kenali bedanya sejak awal, karena hampir semua jarak yang
+    terlihat salah di halaman web berasal dari salah satu dari
+    ketiga hal tersebut.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 08 — Margin, Padding, Border, dan Outline</title>
+  <meta name="description" content="Materi CSS 08: memberi jarak luar dengan margin, jarak dalam dengan padding, garis tepi dengan border, garis luar dengan outline, menulis keempat sisi sekaligus, dan menghitung ukuran akhir elemen.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 08 --- */
+    .demo-08-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .demo-08-panel {
+      flex: 1 1 190px;
+      min-width: 0;
+    }
+
+    .demo-08-kotak {
+      background: #eef2ff;
+      border: 2px solid #4f46e5;
+      border-radius: 8px;
+      color: #1e1b4b;
+      font-size: .88rem;
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .demo-08-kotak.demo-08-luas { background: #ecfdf5; border-color: #0f766e; color: #134e4a; }
+    .demo-08-kotak.demo-08-tipis { background: #fff7ed; border-color: #b45309; color: #7c2d12; }
+
+    .demo-08-keterangan {
+      margin: .35rem 0 0;
+      font: .78rem/1.5 ui-monospace, monospace;
+      color: #475569;
+    }
+
+    .demo-08-kanvas {
+      background: repeating-linear-gradient(45deg, #e2e8f0 0 8px, #eef2f7 8px 16px);
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px dashed #94a3b8;
+    }
+
+    .demo-08-isi {
+      background: #4f46e5;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 6px;
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    .demo-08-kotak-luar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 10px;
+    }
+
+    .demo-08-garis-bawah {
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: .4rem;
+      margin-bottom: .4rem;
+      font: .78rem/1.5 ui-monospace, monospace;
+      color: #475569;
+    }
+
+    .demo-08-sisi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: .8rem;
+    }
+
+    .demo-08-kubus {
+      height: 5rem;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: grid;
+      place-items: center;
+      font: .78rem/1.4 ui-monospace, monospace;
+      color: #334155;
+    }
+
+    .demo-08-ukur { width: 100%; border-collapse: collapse; font-size: .9rem; }
+
+    .demo-08-ukur th,
+    .demo-08-ukur td {
+      border: 1px solid #cbd5e1;
+      padding: .4rem .55rem;
+      text-align: left;
+    }
+
+    .demo-08-ukur th {
+      background: #eef1f8;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 08</p>
+    <h1>Margin, Padding, Border, dan Outline</h1>
+    <p class="ringkas">
+      Materi ini membahas tiga lapis jarak yang mengelilingi
+      setiap elemen: jarak luar bernama margin, jarak dalam
+      bernama padding, dan garis tepi bernama border. Kita juga
+      melihat garis luar tambahan yang disebut outline, lalu
+      menghitung seperti apa ukuran akhir sebuah elemen
+      setelah semua nilai itu ditambahkan.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 07</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Margin, jarak di luar elemen</a></li>
+      <li><a href="#bagian-2">Padding, jarak di dalam elemen</a></li>
+      <li><a href="#bagian-3">Border, garis di sekeliling elemen</a></li>
+      <li><a href="#bagian-4">Menulis keempat sisi sekaligus</a></li>
+      <li><a href="#bagian-5">Outline, garis luar tanpa memengaruhi tata letak</a></li>
+      <li><a href="#bagian-6">Menghitung ukuran akhir sebuah elemen</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menentukan jarak luar elemen memakai <code>margin</code> pada keempat sisinya.</li>
+      <li>Menentukan jarak dalam elemen memakai <code>padding</code> pada keempat sisinya.</li>
+      <li>Membuat garis tepi dengan <code>border</code> beserta lebar, gaya, dan warnanya.</li>
+      <li>Menulis keempat sisi sekaligus dengan bentuk singkat dan memilih sisi tertentu.</li>
+      <li>Memahami beda <code>outline</code> dengan <code>border</code>.</li>
+      <li>Menghitung lebar akhir elemen dari isi, padding, border, dan margin.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Margin, jarak di luar elemen</h2>
+
+    <p>
+      Margin adalah ruang kosong yang berada <strong>di luar</strong>
+      kotak elemen, antara kotak itu dengan elemen di sebelahnya.
+      Margin tidak pernah diberi warna dan tidak bisa digambar.
+      Yang kamu perhatikan hanyalah ruang kosongnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">margin.css</div>
+<pre><code>.kartu {
+  margin: 16px;
+}</code></pre>
+    </div>
+
+    <p>
+      Satu nilai <code>margin</code> berlaku untuk keempat sisi.
+      Kalau kamu hanya ingin mengatur satu atau dua sisi, tulis
+      sisanya secara terpisah dengan <code>margin-top</code>,
+      <code>margin-right</code>, <code>margin-bottom</code>, dan
+      <code>margin-left</code>.
+    </p>
+
+    <p>
+      Perhatikan arah lagi: <code>margin-left</code> berarti jarak
+      di sisi kiri elemen, bukan jarak dari sisi kiri layar.
+      Penulisannya mengikuti arah baca dimulai dari atas, lalu
+      berputar ke kanan, ke bawah, dan ke kiri.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Empat nilai margin, empat hasil berbeda</p>
+      <div class="demo-08-lajur">
+        <div class="demo-08-panel" style="margin:4px">
+          <div class="demo-08-kotak" style="padding:12px">margin 4px</div>
+          <p class="demo-08-keterangan">jarak luar paling rapat</p>
+        </div>
+        <div class="demo-08-panel" style="margin:16px">
+          <div class="demo-08-kotak" style="padding:12px">margin 16px</div>
+          <p class="demo-08-keterangan">jarak luar sedang</p>
+        </div>
+        <div class="demo-08-panel" style="margin:28px 10px">
+          <div class="demo-08-kotak demo-08-luas" style="padding:12px">margin 28px 10px</div>
+          <p class="demo-08-keterangan">atas bawah 28px, kiri kanan 10px</p>
+        </div>
+        <div class="demo-08-panel" style="margin:8px 8px 24px">
+          <div class="demo-08-kotak demo-08-tipis" style="padding:12px">margin 8px 8px 24px</div>
+          <p class="demo-08-keterangan">bawah lebih lebar dari atas</p>
+        </div>
+      </div>
+    </div>
+
+    <p>
+      Nilai margin juga boleh negatif. Margin negatif dipakai
+      untuk menarik elemen ke arah sebaliknya, misalnya untuk
+      menumpuk gambar atau membuat judul menjulang keluar dari
+      kotaknya. Nilainya boleh lebih kecil dari nol, misalnya
+      <code>margin-top: -8px</code>.
+    </p>
+
+    <aside class="catatan">
+      <strong>Margin negatif bukan berarti spasi negatif</strong>
+      Yang negatif hanya jarak yang dihitung browser, dan hasilnya
+      berarti elemen bergeser ke arah berlawanan. Ini bukan
+      kesalahan penulisan, melainkan alat yang memang dipakai
+      untuk menumpuk elemen.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Padding, jarak di dalam elemen</h2>
+
+    <p>
+      Padding adalah ruang kosong yang berada <strong>di dalam</strong>
+      kotak elemen, antara isi elemen dengan garis tepinya.
+      Berbeda dengan margin, area padding ikut diberi warna
+      sesuai <code>background-color</code> elemen tersebut.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">padding.css</div>
+<pre><code>.kartu {
+  padding: 20px;
+  background-color: #eef2ff;
+}</code></pre>
+    </div>
+
+    <p>
+      Padding adalah cara paling umum untuk membuat teks terasa
+      lapang di dalam kotak. Tanpa padding, teks menempel tepat
+      di sisi garis tepi dan tampilan halaman terlihat sempit
+      dan berat.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Padding yang sama pada tiga kotak</p>
+      <div class="demo-08-lajur">
+        <div class="demo-08-panel">
+          <div class="demo-08-kotak" style="padding:0">padding 0</div>
+          <p class="demo-08-keterangan">teks menempel di garis</p>
+        </div>
+        <div class="demo-08-panel">
+          <div class="demo-08-kotak" style="padding:10px">padding 10px</div>
+          <p class="demo-08-keterangan">napas satu tingkat</p>
+        </div>
+        <div class="demo-08-panel">
+          <div class="demo-08-kotak" style="padding:22px">padding 22px</div>
+          <p class="demo-08-keterangan">napas lega</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Kenapa padding dan margin sering tertukar</h3>
+
+    <p>
+      Dua hal ini memang sama-sama soal jarak, tetapi letaknya
+      berbeda. Padding memberi napas di dalam kotak, margin
+      memisahkan kotak dari tetangganya. Kalau jarak yang kamu
+      buat terlihat keliru, periksa satu hal dulu: apakah jarak
+      itu menjelaskan bagian dalam atau bagian luar.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Tempat ruang kosong berada</p>
+      <div class="demo-08-kotak-luar">
+        <div class="demo-08-garis-bawah">margin 10px (luar, di kiri dan atas)</div>
+        <div class="demo-08-isi">padding 18px (di dalam, warna biru ikut)</div>
+      </div>
+      <div class="demo-08-kanvas">
+        <p class="demo-08-keterangan" style="margin:0 0 .5rem">
+          Latar bergaris-garis di bawah menandai area margin yang
+          tidak pernah berwarna.
+        </p>
+        <div class="demo-08-kotak-luar" style="margin:0">
+          <div class="demo-08-isi">kotak biru</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Urutan praktis saat mengatur jarak</strong>
+      Tentukan dulu jarak antar elemen pakai margin, lalu rapikan
+      jarak antara teks dan tepi kotak pakai padding. Kalau
+      urutannya terbalik, jaraknya sering muncul dobel dan tidak
+      sesuai harapan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Border, garis di sekeliling elemen</h2>
+
+    <p>
+      Border adalah garis yang digambar tepat di tepi kotak
+      elemen, setelah area padding. Border selalu punya tiga
+      bagian: lebar, gaya, dan warna.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">border.css</div>
+<pre><code>.kartu {
+  border: 2px solid #4f46e5;
+}</code></pre>
+    </div>
+
+    <p>
+      Urutan penulisannya bebas, tapi yang paling umum dipakai
+      adalah lebar, gaya, lalu warna. Nilai lebar boleh satuan
+      apa pun yang sah untuk panjang, dari <code>1px</code>
+      sampai <code>2rem</code>.
+    </p>
+
+    <table>
+      <caption>Macam-macam gaya border</caption>
+      <thead>
+        <tr>
+          <th scope="col">Gaya</th>
+          <th scope="col">Tampilan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>solid</code></td><td>Garis penuh</td></tr>
+        <tr><td><code>dashed</code></td><td>Garis putus-putus</td></tr>
+        <tr><td><code>dotted</code></td><td>Titik-titik</td></tr>
+        <tr><td><code>double</code></td><td>Garis ganda</td></tr>
+        <tr><td><code>groove</code></td><td>Sepertuk garis yang ditekan</td></tr>
+        <tr><td><code>none</code></td><td>Tidak ada garis</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Enam gaya border dalam satu baris</p>
+      <div class="demo-08-sisi">
+        <div class="demo-08-kubus" style="border:3px solid #4f46e5">solid</div>
+        <div class="demo-08-kubus" style="border:3px dashed #4f46e5">dashed</div>
+        <div class="demo-08-kubus" style="border:3px dotted #4f46e5">dotted</div>
+        <div class="demo-08-kubus" style="border:4px double #4f46e5">double</div>
+        <div class="demo-08-kubus" style="border:3px groove #4f46e5">groove</div>
+        <div class="demo-08-kubus" style="border:3px none #4f46e5">none</div>
+      </div>
+    </div>
+
+    <h3>Border di satu sisi saja</h3>
+
+    <p>
+      Kadang kamu hanya ingin garis bawah, misalnya untuk
+      memisahkan judul dari paragraf. Properti
+      <code>border-bottom</code> menuliskan border untuk sisi
+      bawah saja, dan hanya ukuran serta gaya yang wajib diisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">border-sisi.css</div>
+<pre><code>.judul {
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 8px;
+}
+
+.kotak-atas {
+  border-top: 4px solid #0f766e;
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Border menambah ukuran</strong>
+      Border menambah ukuran akhir elemen. Kalau kamu menulis
+      <code>width: 200px</code> sekaligus
+      <code>border: 10px solid</code>, lebar sebenarnya jadi
+      220px, bukan 200px. Cara ini punya nama sendiri, dan akan
+      dibahas di bagian terakhir.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Menulis keempat sisi sekaligus</h2>
+
+    <p>
+      Menulis <code>margin: atas kanan bawah kiri</code> dalam
+      satu baris jauh lebih ringkas daripada menulis empat
+      properti terpisah. Jumlah nilai menentukan ke sisi mana
+      masing-masing nilai diterapkan.
+    </p>
+
+    <table>
+      <caption>Urutan nilai pada margin, padding, dan border</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jumlah nilai</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1 nilai</td><td>Keempat sisi sama</td></tr>
+        <tr><td>2 nilai</td><td>Pertama untuk atas dan bawah, kedua untuk kiri dan kanan</td></tr>
+        <tr><td>3 nilai</td><td>Pertama atas, kedua kiri dan kanan, ketiga bawah</td></tr>
+        <tr><td>4 nilai</td><td>Atas, kanan, bawah, kiri, berurutan</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Empat penulisan, empat kombinasi sisi</p>
+      <div class="demo-08-sisi">
+        <div class="demo-08-kubus" style="border:6px solid #4f46e5">12px</div>
+        <div class="demo-08-kubus" style="border:6px solid #4f46e5;border-top-width:16px">12px 4px</div>
+        <div class="demo-08-kubus" style="border:6px solid #4f46e5;border-top-width:16px;border-left-width:16px">12px 4px 20px</div>
+        <div class="demo-08-kubus" style="border:6px solid #4f46e5;border-top-width:16px;border-right-width:16px;border-bottom-width:16px;border-left-width:16px">12px 4px 20px 6px</div>
+      </div>
+    </div>
+
+    <p>
+      Selain <code>margin-left</code> dan sejenisnya, CSS modern
+      menyediakan properti logis seperti <code>margin-inline</code>
+      dan <code>padding-block</code>. Properti ini mengikuti arah
+      penulisan bahasa, bukan arah kiri dan kanan secara
+      harfiah, sehingga otomatis benar untuk teks yang ditulis
+      dari kanan ke kiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">logis.css</div>
+<pre><code>.kartu {
+  margin-inline: auto;   /* kiri dan kanan */
+  padding-block: 16px;   /* atas dan bawah */
+  padding-inline: 24px;  /* kiri dan kanan */
+}</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa nilai singkat penting</strong>
+      Menulis <code>margin: 10px 20px</code> bukan hanya lebih
+      singkat, tetapi juga lebih mudah diperiksa. Kalau ada
+      empat properti terpisah, kamu harus menggabungkan keempat
+      nilainya sendiri untuk memastikan tidak ada yang saling
+      bertabrakan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Outline, garis luar tanpa memengaruhi tata letak</h2>
+
+    <p>
+      Outline adalah garis yang digambar di luar border, tapi
+      garis ini <strong>tidak mengambil tempat</strong> di tata
+      letak. Elemen lain di sebelahnya tidak bergeser walaupun
+      outline-nya tebal.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">outline.css</div>
+<pre><code>.kolom:focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 3px;
+}</code></pre>
+    </div>
+
+    <p>
+      Outline paling sering dipakai sebagai penanda fokus pada
+      elemen yang bisa diklik atau diisi. Keunggulannya ada pada
+      dua hal: garisnya selalu terlihat di atas apa pun yang
+      ada di belakangnya, dan outline tidak pernah mengubah
+      ukuran maupun posisi elemen.
+    </p>
+
+    <table>
+      <caption>Perbandingan border dan outline</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Border</th>
+          <th scope="col">Outline</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Letak</td>
+          <td>Di luar area padding</td>
+          <td>Di luar border</td>
+        </tr>
+        <tr>
+          <td>Memengaruhi ukuran</td>
+          <td>Ya</td>
+          <td>Tidak</td>
+        </tr>
+        <tr>
+          <td>Harus ada satu sisi</td>
+          <td>Tidak</td>
+          <td>Ya, ditulis lengkap</td>
+        </tr>
+        <tr>
+          <td>Bisa dipisah dari kotak</td>
+          <td>Tidak</td>
+          <td>Bisa, dengan <code>outline-offset</code></td>
+        </tr>
+        <tr>
+          <td>Kegunaan umum</td>
+          <td>Kotak, kartu, tabel</td>
+          <td>Penanda fokus, penanda galat</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Border menambah ukuran, outline tidak</p>
+      <div class="demo-08-lajur">
+        <div class="demo-08-panel">
+          <div class="demo-08-kotak" style="padding:12px;border:6px solid #4f46e5">border 6px</div>
+          <p class="demo-08-keterangan">kotak jadi lebih besar</p>
+        </div>
+        <div class="demo-08-panel">
+          <div class="demo-08-kotak" style="padding:12px;border:2px solid #4f46e5;outline:6px solid #0e7490;outline-offset:4px">outline 6px</div>
+          <p class="demo-08-keterangan">ukuran tetap sama</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Outline hampir tidak boleh dipakai sendiri</strong>
+      Karena outline berada di luar border, garisnya bisa tertutup
+      elemen lain yang kebetulan menindih. Kalau kamu butuh garis
+      penanda yang selalu aman, tambahkan <code>position:
+      relative</code> pada elemen itu supaya garisnya selalu
+      digambar di atas.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menghitung ukuran akhir sebuah elemen</h2>
+
+    <p>
+      Ukuran yang kamu tulis pada <code>width</code> dan
+      <code>height</code> hanya berlaku untuk area isi. Padding
+      dan border ditambahkan terhadap nilai itu, itulah yang
+      membuat perkiraan ukuran halaman sering meleset.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Lebar yang sama, hasil akhir berbeda</p>
+      <table class="demo-08-ukur">
+        <thead>
+          <tr>
+            <th scope="col">Pengaturan</th>
+            <th scope="col">Lebar di browser</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>width: 200px</code> tanpa tambahan</td><td>200px</td></tr>
+          <tr><td><code>width: 200px; padding: 20px</code></td><td>240px</td></tr>
+          <tr><td><code>width: 200px; padding: 20px; border: 10px</code></td><td>260px</td></tr>
+          <tr><td><code>width: 200px; padding: 20px; border: 10px; box-sizing: border-box</code></td><td>200px</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">box-sizing.css</div>
+<pre><code>*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}</code></pre>
+    </div>
+
+    <p>
+      Dengan <code>box-sizing: border-box</code>, nilai
+      <code>width</code> dan <code>height</code> mengacu ke kotak
+      akhir termasuk padding dan border. Area isi di dalam
+      otomatis mengecil supaya semuanya muat. Aturan di atas
+      berlaku untuk semua elemen dan membuat perkiraan ukuran
+      jauh lebih mudah.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Margin tidak pernah ikut dihitung</strong>
+      Baiknya <code>content-box</code> maupun
+      <code>border-box</code>, margin selalu berada di luar
+      kotak elemen dan tidak menambah ukuran kotaknya sendiri.
+      Margin hanya menambah jarak terhadap elemen di sekitarnya.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga kotak bertumpuk dengan isi teks yang sama.
+        Beri jarak luar berbeda pada masing-masing: 0, 12px, dan
+        30px. Jelaskan mana yang terlihat paling longgar.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah satu kotak supaya teksnya berjarak 20px dari garis
+        tepi tanpa mengubah jarak antar kotak. Jelaskan properti
+        mana yang kamu pakai dan kenapa bukan yang lain.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan garis bawah 3px pada judul dan garis kiri 4px
+        pada paragraf. Gunakan penulisan satu baris untuk
+        masing-masing.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat komponen kartu yang punya padding berbeda untuk atas
+        bawah dan kiri kanan, margin bawah 24px, border tipis,
+        dan outline yang warnanya mengikuti warna teks. Tulis
+        semuanya dalam satu blok CSS berurutan.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Pasang aturan <code>box-sizing: border-box</code> untuk
+        seluruh elemen, lalu buat kotak yang lebarnya selalu
+        300px berapa pun nilai padding dan border yang kamu
+        tambahkan. Jelaskan bedanya dengan sebelum aturan itu
+        dipasang.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun formulir sederhana yang rapi: setiap baris input
+        punya label di atas, jarak antar baris 20px, jarak label
+        ke kolom input 6px, kolom input punya padding 10px dan
+        border 1px, dan baris yang sedang fokus ditandai dengan
+        outline yang tidak mengubah ukuran kolom. Uji juga
+        tampilan saat layar menjadi sempit.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="07_box_model.html">Materi 07: Box Model</a>
+    <a href="09_display.html">Materi 09: Display &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 08 · Margin, Padding, Border, dan Outline · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

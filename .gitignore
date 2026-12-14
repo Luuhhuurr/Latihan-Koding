@@ -1,3 +1,15 @@
+# Setelan lokal editor dan asisten
+.claude/
+.vscode/
+.idea/
+
+# Berkas unggahan dari materi PHP
+PHP/02_lanjutan/uploads/*
+!PHP/02_lanjutan/uploads/.gitkeep
+
+# Data uji yang dibuat saat mencoba proyek
+PHP/03_proyek/data/*.tmp
+
 # Binary hasil compile
 *.exe
 *.obj
@@ -12,11 +24,6 @@
 build/
 bin/
 out/
-
-# IDE / editor
-.vs/
-.vscode/
-.idea/
 
 # OS
 Thumbs.db

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 03 - HEADING & PARAGRAF
+  =============================================================================
+
+  PRASYARAT : Materi 02
+  ESTIMASI  : 30 menit
+  FILE      : 01_dasar/03_heading_paragraf.html
+
+  PETA BAGIAN:
+    1. Heading h1-h6 dan hierarki
+    2. Paragraf
+    3. br dan hr: kapan boleh, kapan tidak
+    4. Heading untuk aksesibilitas dan SEO
+    5. Kesalahan umum
+    +  Latihan
+
+  INTI:
+    Heading bukan alat memperbesar teks. Heading adalah STRUKTUR dokumen.
+    Paragraf bukan tempat menaruh Enter berulang untuk mengatur jarak.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 03 — Heading &amp; Paragraf</title>
+  <meta name="description" content="Materi HTML 03: heading h1-h6, hierarki judul, paragraf, br, hr, dan kesalahan umum struktur teks.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 03</p>
+    <h1>Heading &amp; Paragraf</h1>
+    <p class="ringkas">
+      Dua elemen paling sering dipakai di seluruh web. Terlihat sederhana,
+      tetapi hierarki heading yang salah adalah sumber masalah aksesibilitas
+      dan SEO yang paling umum.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 30 menit</li>
+      <li>Prasyarat: Materi 02</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Heading h1-h6</a></li>
+      <li><a href="#bagian-2">Paragraf</a></li>
+      <li><a href="#bagian-3">br dan hr</a></li>
+      <li><a href="#bagian-4">Aksesibilitas &amp; SEO</a></li>
+      <li><a href="#bagian-5">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Memakai <code>h1</code>–<code>h6</code> sesuai tingkat kepentingan.</li>
+      <li>Menyusun outline halaman yang logis tanpa melompati level.</li>
+      <li>Membedakan paragraf, <code>br</code>, dan <code>hr</code>.</li>
+      <li>Menghindari heading sebagai alat memperbesar teks.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Heading h1-h6 dan hierarki</h2>
+
+    <p>
+      Ada enam tingkat heading. <code>h1</code> adalah tingkat tertinggi,
+      <code>h6</code> terendah. Angka menunjukkan <strong>tingkat
+      kepentingan</strong>, bukan ukuran font yang harus kamu pakai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">enam tingkat heading</div>
+<pre><code>&lt;h1&gt;Judul utama halaman&lt;/h1&gt;
+&lt;h2&gt;Bab / bagian besar&lt;/h2&gt;
+&lt;h3&gt;Sub-bagian&lt;/h3&gt;
+&lt;h4&gt;Sub-sub-bagian&lt;/h4&gt;
+&lt;h5&gt;Tingkat lebih dalam&lt;/h5&gt;
+&lt;h6&gt;Tingkat paling dalam&lt;/h6&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Perbandingan tampilan (h1 ada di judul atas halaman)</p>
+      <h2 style="margin-top:0">Contoh h2 — bagian besar</h2>
+      <h3 style="margin-top:.6rem">Contoh h3 — sub-bagian</h3>
+      <h4 style="margin-top:.6rem">Contoh h4 — sub-sub-bagian</h4>
+      <h5 style="margin-top:.6rem">Contoh h5</h5>
+      <h6 style="margin-top:.6rem">Contoh h6</h6>
+      <p style="margin-bottom:0">
+        Ukuran bawaan browser mengecil dari h1 ke h6, tetapi ukuran itu bisa
+        diubah CSS. <strong>Jangan pilih heading berdasarkan besar
+        hurufnya.</strong>
+      </p>
+    </div>
+
+    <h3>Menyusun outline seperti daftar isi</h3>
+    <p>
+      Bayangkan heading sebagai daftar isi buku. Setiap sub-bagian berada di
+      bawah bagian induknya. Jangan melompat dari <code>h2</code> langsung ke
+      <code>h4</code>.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu baik">
+        <h3>Outline benar</h3>
+<pre style="margin:.4rem 0 0;white-space:pre-wrap"><code>h1 Profil Saya
+├─ h2 Tentang
+│  ├─ h3 Pendidikan
+│  └─ h3 Pengalaman
+└─ h2 Kontak</code></pre>
+      </div>
+      <div class="kartu buruk">
+        <h3>Outline salah</h3>
+<pre style="margin:.4rem 0 0;white-space:pre-wrap"><code>h1 Profil Saya
+├─ h3 Tentang      (lompat)
+├─ h5 Pendidikan  (lompat)
+└─ h2 Kontak</code></pre>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Satu h1 per halaman?</strong>
+      Spesifikasi HTML5 membolehkan lebih dari satu <code>h1</code>, tetapi
+      praktik yang paling aman — dan yang dipakai di kurikulum ini — adalah
+      <strong>satu <code>h1</code></strong> sebagai judul utama halaman, lalu
+      <code>h2</code> untuk bagian, <code>h3</code> untuk sub-bagian, dan
+      seterusnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Paragraf</h2>
+
+    <p>
+      <code>&lt;p&gt;</code> menandai satu paragraf pemikiran. Setiap paragraf
+      ditutup dengan <code>&lt;/p&gt;</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">dua paragraf terpisah</div>
+<pre><code>&lt;p&gt;Paragraf pertama berisi satu gagasan pokok.&lt;/p&gt;
+&lt;p&gt;Paragraf kedua memulai gagasan baru.&lt;/p&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil render</p>
+      <p style="margin-top:0">Paragraf pertama berisi satu gagasan pokok.
+        Browser memberi jarak otomatis antarparagraf.</p>
+      <p style="margin-bottom:0">Paragraf kedua memulai gagasan baru. Jarak
+        itu berasal dari CSS bawaan browser, bukan dari baris kosong di HTML.</p>
+    </div>
+
+    <p>
+      Menekan Enter berkali-kali di dalam file <strong>tidak</strong> menambah
+      jarak. Semua spasi dan baris baru dirangkum menjadi satu spasi. Untuk
+      memisahkan gagasan, buat paragraf baru.
+    </p>
+
+    <h3>Jangan memakai paragraf kosong</h3>
+    <div class="kode">
+      <div class="kode-judul">hindari</div>
+<pre><code>&lt;p&gt;Teks pertama.&lt;/p&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;Teks kedua.&lt;/p&gt;</code></pre>
+    </div>
+    <p>
+      Paragraf kosong hanya menambah sampah struktur. Jarak antarparagraf
+      adalah urusan CSS (<code>margin</code>).
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> br dan hr: kapan boleh, kapan tidak</h2>
+
+    <h3><code>&lt;br&gt;</code> — pindah baris di dalam satu blok</h3>
+    <p>
+      <code>br</code> berguna ketika baris baru adalah bagian dari makna:
+      alamat, puisi, lirik, atau nama baris pada formulir. Bukan untuk
+      mengatur jarak antarparagraf.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh penggunaan br yang tepat</p>
+      <p style="margin:0">
+        Jl. Merdeka No. 10<br>
+        Kelurahan Sukamaju<br>
+        Bandung 40115
+      </p>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">salah kaprah</div>
+<pre><code>&lt;!-- Jangan: br untuk memberi jarak antarbagian --&gt;
+&lt;p&gt;Judul&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;
+&lt;p&gt;Isi&lt;/p&gt;</code></pre>
+    </div>
+
+    <h3><code>&lt;hr&gt;</code> — perpindahan topik</h3>
+    <p>
+      <code>hr</code> adalah <em>thematic break</em>: penanda bahwa topik
+      berganti, misalnya pergantian adegan dalam cerita. Tampilannya garis
+      horizontal, tetapi maknanya bukan “garis hiasan”.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Pergantian topik dengan hr</p>
+      <p style="margin-top:0">Bagian pertama membahas pendaftaran.</p>
+      <hr>
+      <p style="margin-bottom:0">Bagian kedua membahas pembayaran.</p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai hr sebagai pembatas visual murni</strong>
+      Jika hanya ingin garis dekoratif, itu tugas CSS (<code>border</code>).
+      <code>hr</code> tetap boleh dipakai, tetapi sadari maknanya: ada
+      pergantian topik.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Heading untuk aksesibilitas dan SEO</h2>
+
+    <p>
+      Pengguna pembaca layar sering menavigasi halaman dengan daftar heading.
+      Kalau hierarki kacau, halaman terasa seperti buku tanpa daftar isi.
+    </p>
+
+    <ul>
+      <li><strong>Pembaca layar</strong> bisa melompat dari heading ke heading
+        (<kbd>H</kbd> di NVDA/JAWS). Heading yang benar menghemat waktu.</li>
+      <li><strong>Mesin pencari</strong> memakai heading untuk memahami topik
+        utama dan sub-topik halaman.</li>
+      <li><strong>Semua pengguna</strong> bisa memindai halaman dengan cepat
+        jika judulnya informatif.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Judul yang informatif vs tidak</p>
+      <div class="grid-2">
+        <div class="kartu baik">
+          <h3>Baik</h3>
+          <p style="color:var(--ink)"><strong>Cara menyeduh kopi Manual Brew</strong></p>
+          <p>Langkah, suhu air, dan rasio kopi.</p>
+        </div>
+        <div class="kartu buruk">
+          <h3>Kurang</h3>
+          <p style="color:var(--ink)"><strong>Info</strong></p>
+          <p>Klik di sini untuk baca.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Uji cepat</strong>
+      Tutup mata (atau zoom out), lalu baca hanya heading-nya. Apakah kamu
+      masih bisa menebak isi halaman? Kalau tidak, heading-nya belum cukup
+      deskriptif.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Kesalahan umum</h2>
+
+    <table>
+      <caption>Pola salah dan perbaikannya</caption>
+      <thead>
+        <tr><th scope="col">Kesalahan</th><th scope="col">Mengapa salah</th><th scope="col">Perbaikan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Memakai <code>h1</code> untuk semua teks besar</td>
+          <td>Merusak outline; halaman punya banyak “judul utama”</td>
+          <td>Satu h1; sisanya h2/h3 sesuai hierarki</td>
+        </tr>
+        <tr>
+          <td>Melompat <code>h2</code> ke <code>h4</code></td>
+          <td>Pembaca layar kehilangan hubungan induk–anak</td>
+          <td>Turun satu tingkat setiap kali</td>
+        </tr>
+        <tr>
+          <td><code>br</code> berulang untuk jarak</td>
+          <td>Bukan makna baris; sulit dirawat</td>
+          <td>Paragraf baru atau CSS margin</td>
+        </tr>
+        <tr>
+          <td>Heading kosong untuk hiasan</td>
+          <td>Mengganggu navigasi</td>
+          <td>Hapus atau ganti elemen non-heading</td>
+        </tr>
+        <tr>
+          <td>Judul hanya “Selamat Datang”</td>
+          <td>Tidak menjelaskan isi halaman</td>
+          <td>Sebut topik: “Selamat Datang di Kelas HTML”</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat halaman berisi satu <code>h1</code>, dua <code>h2</code>, dan
+        masing-masing dua <code>h3</code>. Isi dengan topik yang kamu kuasai.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis satu paragraf yang berisi tiga kalimat. Pisahkan menjadi tiga
+        paragraf tanpa mengubah kalimatnya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat alamat lengkap dengan <code>br</code> di akhir setiap baris.
+        Mengapa di sini <code>br</code> tepat, sedangkan untuk jarak
+        antarparagraf tidak?
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Diberikan outline: <code>h1</code> → <code>h2</code> →
+        <code>h4</code> → <code>h2</code> → <code>h3</code>. Perbaiki agar
+        hierarkinya masuk akal.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Ambil satu artikel pendek (3–5 paragraf). Beri heading yang
+        deskriptif. Lalu baca hanya heading-nya: apakah alurnya masih jelas?
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Resep Kopi” dengan outline lengkap: judul, bahan,
+        alat, langkah, tips. Gunakan heading yang benar, paragraf, satu
+        <code>hr</code> untuk pergantian topik, dan satu <code>br</code> untuk
+        daftar alamat toko.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="02_struktur_dokumen.html">&larr; Materi 02: Struktur Dokumen</a>
+    <a href="04_format_teks.html">Materi 04: Format Teks &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 03 · Heading &amp; Paragraf · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

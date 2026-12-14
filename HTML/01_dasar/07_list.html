@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 07 - LIST
+  =============================================================================
+
+  PRASYARAT : Materi 06
+  ESTIMASI  : 30 menit
+  FILE      : 01_dasar/07_list.html
+
+  PETA BAGIAN:
+    1. Unordered list (ul)
+    2. Ordered list (ol)
+    3. List bersarang
+    4. Description list (dl)
+    5. List untuk navigasi
+    6. Kesalahan umum
+    +  Latihan
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 07 — List</title>
+  <meta name="description" content="Materi HTML 07: ul, ol, li, list bersarang, description list dl dt dd, dan list untuk navigasi.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 07</p>
+    <h1>List</h1>
+    <p class="ringkas">
+      Daftar belanja, langkah resep, menu navigasi, dan daftar istilah semuanya
+      memakai elemen list. Bedanya ada pada <em>makna</em>: urutan penting
+      atau tidak.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 30 menit</li>
+      <li>Prasyarat: Materi 06</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Unordered list</a></li>
+      <li><a href="#bagian-2">Ordered list</a></li>
+      <li><a href="#bagian-3">List bersarang</a></li>
+      <li><a href="#bagian-4">Description list</a></li>
+      <li><a href="#bagian-5">List untuk navigasi</a></li>
+      <li><a href="#bagian-6">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Memilih <code>ul</code>, <code>ol</code>, atau <code>dl</code> sesuai makna.</li>
+      <li>Membuat list bersarang tanpa merusak struktur.</li>
+      <li>Memakai list untuk menu navigasi dengan benar.</li>
+      <li>Menghindari list sebagai alat indentasi.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Unordered list (ul)</h2>
+
+    <p>
+      <code>ul</code> berarti <em>unordered list</em>: urutan tidak penting.
+      Setiap item memakai <code>li</code> (<em>list item</em>).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">daftar belanja</div>
+<pre><code>&lt;ul&gt;
+  &lt;li&gt;Kopi bubuk&lt;/li&gt;
+  &lt;li&gt;Susu&lt;/li&gt;
+  &lt;li&gt;Gula aren&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <ul style="margin:0">
+        <li>Kopi bubuk</li>
+        <li>Susu</li>
+        <li>Gula aren</li>
+      </ul>
+    </div>
+
+    <p>
+      Urutan bisa ditukar tanpa mengubah arti. Browser menampilkan bullet,
+      tetapi bentuk bullet bisa diubah CSS (<code>list-style-type</code>).
+    </p>
+
+    <aside class="catatan">
+      <strong><code>li</code> hanya boleh menjadi anak langsung <code>ul</code> atau <code>ol</code></strong>
+      Menaruh <code>li</code> di luar list, atau menaruh paragraf langsung di
+      dalam <code>ul</code>, membuat HTML tidak valid.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Ordered list (ol)</h2>
+
+    <p>
+      <code>ol</code> dipakai ketika urutan bermakna: langkah, peringkat,
+      instruksi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">langkah menyeduh</div>
+<pre><code>&lt;ol&gt;
+  &lt;li&gt;Panaskan air hingga 92 °C.&lt;/li&gt;
+  &lt;li&gt;Tuang air secukupnya untuk membilas filter.&lt;/li&gt;
+  &lt;li&gt;Masukkan kopi, lalu tuang air perlahan.&lt;/li&gt;
+  &lt;li&gt;Tunggu tiga menit dan sajikan.&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <ol style="margin:0">
+        <li>Panaskan air hingga 92 °C.</li>
+        <li>Tuang air secukupnya untuk membilas filter.</li>
+        <li>Masukkan kopi, lalu tuang air perlahan.</li>
+        <li>Tunggu tiga menit dan sajikan.</li>
+      </ol>
+    </div>
+
+    <h3>Atribut pada ol</h3>
+    <table>
+      <caption>Mengatur penomoran</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Contoh</th><th scope="col">Efek</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>start</code></td><td><code>&lt;ol start="5"&gt;</code></td><td>Mulai dari nomor 5.</td></tr>
+        <tr><td><code>reversed</code></td><td><code>&lt;ol reversed&gt;</code></td><td>Urutan menurun.</td></tr>
+        <tr><td><code>type</code></td><td><code>&lt;ol type="A"&gt;</code></td><td>Huruf besar (A, B, C), <code>a</code>, <code>I</code>, <code>i</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Contoh start dan value</p>
+      <ol start="3" style="margin:0">
+        <li>Langkah ketiga</li>
+        <li>Langkah keempat</li>
+        <li value="10">Lompat ke nomor 10</li>
+        <li>Lanjut 11</li>
+      </ol>
+    </div>
+
+    <p>
+      Atribut <code>value</code> pada <code>li</code> mengubah nomor satu item
+      tertentu. Gunakan jika memang perlu; untuk styling, atur lewat CSS.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> List bersarang</h2>
+
+    <p>
+      List bersarang diletakkan <strong>di dalam <code>li</code></strong>,
+      bukan sebagai saudara <code>li</code>. Ini menjaga hubungan induk–anak.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">outline materi</div>
+<pre><code>&lt;ul&gt;
+  &lt;li&gt;Dasar
+    &lt;ul&gt;
+      &lt;li&gt;Heading&lt;/li&gt;
+      &lt;li&gt;Paragraf&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Semantik
+    &lt;ul&gt;
+      &lt;li&gt;header&lt;/li&gt;
+      &lt;li&gt;main&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <ul style="margin:0">
+        <li>Dasar
+          <ul>
+            <li>Heading</li>
+            <li>Paragraf</li>
+          </ul>
+        </li>
+        <li>Semantik
+          <ul>
+            <li>header</li>
+            <li>main</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <p>
+      Perhatikan penutupan tag: sub-list ditutup di dalam <code>li</code>
+      induknya, baru <code>li</code> induk ditutup. Kedalaman sebaiknya
+      dibatasi 2–3 tingkat; lebih dari itu sulit dibaca.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Description list (dl)</h2>
+
+    <p>
+      <code>dl</code> (<em>description list</em>) berisi pasangan
+      <strong>istilah</strong> (<code>dt</code>) dan
+      <strong>penjelasan</strong> (<code>dd</code>). Cocok untuk glosarium,
+      FAQ, metadata, atau daftar spesifikasi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">glosarium</div>
+<pre><code>&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;Bahasa markup untuk struktur halaman web.&lt;/dd&gt;
+
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;Bahasa untuk mengatur tampilan halaman.&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <dl style="margin:0">
+        <dt><strong>HTML</strong></dt>
+        <dd style="margin:0 0 .6rem 1.2rem">Bahasa markup untuk struktur halaman web.</dd>
+        <dt><strong>CSS</strong></dt>
+        <dd style="margin:0 0 0 1.2rem">Bahasa untuk mengatur tampilan halaman.</dd>
+      </dl>
+    </div>
+
+    <p>
+      Satu istilah boleh punya beberapa <code>dd</code> (beberapa arti), dan
+      satu <code>dd</code> boleh menjelaskan beberapa <code>dt</code>.
+      Pembungkus <code>div</code> di dalam <code>dl</code> diizinkan HTML5
+      untuk mengelompokkan pasangan yang panjang.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Jangan memakai <code>dl</code> untuk list biasa</strong>
+      Kalau tidak ada pasangan istilah–penjelasan, gunakan <code>ul</code>.
+      <code>dl</code> bukan “list dengan judul tebal”.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> List untuk navigasi</h2>
+
+    <p>
+      Menu navigasi adalah kumpulan link. Secara semantik, itu list. Pola
+      yang umum:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menu navigasi</div>
+<pre><code>&lt;nav aria-label="Navigasi utama"&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href="index.html"&gt;Beranda&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="tentang.html"&gt;Tentang&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="kontak.html"&gt;Kontak&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil (gaya bawaan, tanpa CSS menu)</p>
+      <nav aria-label="Contoh navigasi">
+        <ul style="display:flex;gap:1.2rem;list-style:none;padding:0;margin:0">
+          <li><a href="../index.html">Beranda</a></li>
+          <li><a href="05_link.html">Link</a></li>
+          <li><a href="06_gambar.html">Gambar</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <p>
+      Dengan CSS, <code>list-style: none</code> dan <code>display: flex</code>
+      mengubahnya menjadi menu horizontal. Struktur HTML-nya tetap list, jadi
+      pembaca layar tetap mengumumkan jumlah item.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong><code>li</code> tanpa <code>ul</code>/<code>ol</code></strong>
+        → tidak valid dan tidak tampil sebagai list.</li>
+      <li><strong>Memakai list untuk indentasi paragraf</strong> → itu tugas
+        CSS <code>margin</code>/<code>padding</code>, bukan struktur.</li>
+      <li><strong>List kosong</strong> hanya untuk hiasan → hapus.</li>
+      <li><strong>Langkah resep memakai <code>ul</code></strong> → urutan
+        penting, gunakan <code>ol</code>.</li>
+      <li><strong>Menu berupa <code>div</code> berisi link</strong> → kehilangan
+        makna “daftar navigasi”.</li>
+      <li><strong>Nested list di luar <code>li</code></strong> → hubungan
+        induk–anak rusak.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat daftar belanja berisi lima item dengan <code>ul</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat resep tiga langkah dengan <code>ol</code>. Tambahkan
+        <code>start="2"</code> dan jelaskan efeknya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat outline materi HTML dengan <code>ul</code> bersarang dua tingkat:
+        tiga bagian besar, masing-masing dua sub-bagian.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat glosarium lima istilah web dengan <code>dl</code>. Satu istilah
+        harus punya dua arti berbeda.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat menu navigasi tiga link memakai <code>nav</code> +
+        <code>ul</code>. Tambahkan CSS sederhana agar tampil horizontal.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Ubah daftar tugas (to-do) menjadi halaman lengkap: kategori dengan
+        <code>ul</code>, prioritas dengan <code>ol</code>, dan istilah status
+        dengan <code>dl</code>. Pastikan tidak ada <code>li</code> di luar
+        list.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="06_gambar.html">&larr; Materi 06: Gambar</a>
+    <a href="08_tabel.html">Materi 08: Tabel &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 07 · List · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

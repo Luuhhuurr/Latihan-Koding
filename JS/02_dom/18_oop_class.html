@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 18 - OOP & CLASS
+  =============================================================================
+
+  PRASYARAT : materi 08 (objek), materi 10 (scope & closure)
+  ESTIMASI  : 55 menit
+  FILE      : 02_dom/18_oop_class.html
+
+  PETA BAGIAN:
+    1. Why Object Oriented Programming
+    2. Class dan instance
+    3. Constructor dan method
+    4. Properti privat dengan #
+    5. Inheritance
+    6. Super
+    7. Method static, getter, setter
+    8. Encapsulation dan composition
+    +  Latihan
+
+  CATATAN:
+    Class di JavaScript adalah sugar di atas prototype.
+    Materi ini fokus pada cara pakai class; materi 20
+    menjelaskan mekanisme prototype di baliknya.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 18 — OOP &amp; Class</title>
+  <meta name="description" content="Materi JavaScript 18: paradigm OOP, class dan instance, constructor, properti privat, inheritance, super, static, getter setter, dan composition.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 18 --- */
+    .demo-18-kartu {
+      border: 1px solid #dbe4f0;
+      border-radius: 10px;
+      padding: .9rem;
+      background: #fff;
+    }
+
+    .demo-18-judul {
+      margin: 0 0 .6rem;
+      font: .78rem/1.4 ui-monospace, monospace;
+      color: #7c3aed;
+      letter-spacing: .04em;
+    }
+
+    .demo-18-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin-bottom: .55rem;
+    }
+
+    .demo-18-baris input[type="text"],
+    .demo-18-baris input[type="number"],
+    .demo-18-baris select {
+      flex: 1 1 180px;
+      min-width: 0;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .demo-18-baris input:focus,
+    .demo-18-baris select:focus {
+      outline: 3px solid #ddd6fe;
+      outline-offset: 1px;
+      border-color: #7c3aed;
+    }
+
+    .demo-18-tombol {
+      padding: .42rem .8rem;
+      border: 1px solid #7c3aed;
+      border-radius: 8px;
+      background: #7c3aed;
+      color: #fff;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+
+    .demo-18-tombol:hover { background: #6d28d9; }
+
+    .demo-18-tombol:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .demo-18-tombol-abang {
+      background: #fff;
+      color: #6d28d9;
+    }
+
+    .demo-18-tombol-abang:hover { background: #f5f3ff; }
+
+    .demo-18-keluaran {
+      margin: .5rem 0 0;
+      padding: .6rem .7rem;
+      border-radius: 8px;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      font: .82rem/1.6 ui-monospace, monospace;
+      color: #4c1d95;
+      white-space: pre-wrap;
+      min-height: 3rem;
+      max-height: 18rem;
+      overflow: auto;
+    }
+
+    .demo-18-daftar {
+      margin: .5rem 0 0;
+      padding-left: 1.1rem;
+      font-size: .88rem;
+      color: #334155;
+    }
+
+    .demo-18-daftar li { margin-bottom: .25rem; }
+
+    .demo-18-kelas {
+      border: 1px dashed #c4b5fd;
+      border-radius: 9px;
+      padding: .7rem;
+      margin-top: .6rem;
+      background: #fdfcff;
+    }
+
+    .demo-18-kelas strong {
+      display: block;
+      margin-bottom: .3rem;
+      font-size: .9rem;
+      color: #5b21b6;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 18</p>
+    <h1>OOP &amp; Class</h1>
+    <p class="ringkas">
+      Class memberi cara mengelompokkan data dan perilaku
+      menjadi satu unit. Materi ini membahas cara membuat
+      class, menyembunyikan state di balik properti privat,
+      sertaextend kelas yang sudah ada dengan inheritance.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 55 menit</li>
+      <li>Prasyarat: materi 08 dan 10</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Mengapa pemrograman berorientasi objek</a></li>
+      <li><a href="#bagian-2">Class dan instance</a></li>
+      <li><a href="#bagian-3">Constructor dan method</a></li>
+      <li><a href="#bagian-4">Properti privat</a></li>
+      <li><a href="#bagian-5">Inheritance</a></li>
+      <li><a href="#bagian-6">Super</a></li>
+      <li><a href="#bagian-7">Static, getter, dan setter</a></li>
+      <li><a href="#bagian-8">Enkapsulasi dan composition</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan manfaat pemrograman berorientasi objek.</li>
+      <li>Membuat class dan menginstansikannya.</li>
+      <li>Menggunakan constructor, method, dan properti privat.</li>
+      <li>Membuat kelas turunan dengan <code>extends</code> dan <code>super</code>.</li>
+      <li>Menggunakan method statis, getter, dan setter.</li>
+      <li>Memilih antara inheritance dan composition.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Mengapa pemrograman berorientasi objek</h2>
+
+    <p>
+      Aplikasi nyata sering punya banyak objek yang
+      strukturnya mirip: produk, pengguna, pesanan,
+      artikel. Object oriented programming menyediakan
+      cara mendefinisikan struktur itu sekali, lalu
+      membuat banyak salinannya.
+    </p>
+
+    <p>
+      Tanpa class, kita akan menulis ulang bentuk data
+      yang sama berulang kali:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tanpa-class.js</div>
+<pre><code>const produk1 = { nama: 'Kopi', harga: 15000 };
+const produk2 = { nama: 'Teh', harga: 8000 };
+
+function hitungDiskon(produk) {
+  return produk.harga * 0.9;
+}
+
+console.log(hitungDiskon(produk1));
+console.log(hitungDiskon(produk2));</code></pre>
+    </div>
+
+    <p>
+      Dengan class, bentuk datanya dinyatakan sekali
+      dan perilakunya menempel pada data itu sendiri:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">dengan-class.js</div>
+<pre><code>class Produk {
+  constructor(nama, harga) {
+    this.nama = nama;
+    this.harga = harga;
+  }
+
+  hitungDiskon() {
+    return this.harga * 0.9;
+  }
+}
+
+const produk1 = new Produk('Kopi', 15000);
+const produk2 = new Produk('Teh', 8000);
+
+console.log(produk1.hitungDiskon());   // 13500</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Empat pilar OOP</strong>
+      Abstraksi, enkapsulasi, pewarisan, dan polimorfisme.
+      Dalam pemakaian sehari-hari, abstraksi dan
+      enkapsulasi paling sering dipakai.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Class dan instance</h2>
+
+    <p>
+      Class adalah cetakan atau template. Instance
+      adalah objek nyata yang dibuat dari cetakan itu.
+      Kata kunci <code>new</code> dipakai untuk membuat
+      instance.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">class-dasar.js</div>
+<pre><code>class Kucing {
+  constructor(nama, warna) {
+    this.nama = nama;
+    this.warna = warna;
+  }
+
+  mengeong() {
+    return this.nama + ' mengeong';
+  }
+}
+
+const roommates = new Kucing('Budi', 'oranye');
+console.log(rooms.nama);              // "Budi"
+console.log(rooms.warna);             // "oranye"
+console.log(rooms.mengeong());        // "Budi mengeong"</code></pre>
+    </div>
+
+    <p>
+      Perhatikan penamaan variabel. Ketika variabel
+      berisi instance, konvensi yang umum adalah memakai
+      huruf kecil, misalnya <code>produk</code>. Kalau
+      variabelnya berisi class itu sendiri, pakai huruf
+      besar di awal, misalnya <code>Produk</code>.
+    </p>
+
+    <aside class="tips">
+      <strong>Class bukan fungsi</strong>
+      Class harus dipanggil dengan <code>new</code>.
+      Memanggil <code>Produk()</code> tanpa
+      <code>new</code> akan melempar
+      <code>TypeError</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Constructor dan method</h2>
+
+    <p>
+      Method adalah fungsi yang menempel pada class.
+      Ada dua jenis: method instance yang dipakai lewat
+      objek, dan method statis yang dipakai lewat class
+      itu sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">method.js</div>
+<pre><code>class Persegi {
+  constructor(sisi) {
+    this.sisi = sisi;
+  }
+
+  // method instance
+  luas() {
+    return this.sisi * this.sisi;
+  }
+
+  keliling() {
+    return 4 * this.sisi;
+  }
+
+  // method statis
+  static dariLuas(luas) {
+    return new Persegi(Math.sqrt(luas));
+  }
+}
+
+const p = new Persegi(4);
+console.log(p.luas());        // 16
+console.log(p.keliling());     // 16
+console.log(Persegi.dariLuas(36).sisi);   // 6</code></pre>
+    </div>
+
+    <p>
+      Method juga bisa menerima parameter. Untuk method
+      yang mengubah isi objek, biasanya dynamai dengan
+      awalan kata kerja, misalnya <code>tambah</code>,
+      <code>hapus</code>, <code>update</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">method-parameter.js</div>
+<pre><code>class Dompet {
+  constructor(saldoAwal) {
+    this.saldo = saldoAwal;
+  }
+
+  setor(nominal) {
+    if (nominal <= 0) {
+      throw new Error('Nominal harus lebih dari nol');
+    }
+    this.saldo += nominal;
+    return this.saldo;
+  }
+
+  tarik(nominal) {
+    if (nominal > this.saldo) {
+      throw new Error('Saldo tidak cukup');
+    }
+    this.saldo -= nominal;
+    return this.saldo;
+  }
+}
+
+const dompet = new Dompet(100000);
+console.log(dompet.setor(50000));   // 150000</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Properti privat</h2>
+
+    <p>
+      Umumnya, properti objek bisa diubah dari mana
+      saja. Kalau sebuah nilai harus dijaga agar tetap
+      benar, tandai dengan tanda pagar <code>#</code>.
+      Properti privat benar-benar tidak bisa diakses dari
+      luar class.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">privat.js</div>
+<pre><code>class Saldo {
+  #nilai = 0;
+
+  setor(nominal) {
+    this.#nilai += nominal;
+  }
+
+  get nilai() {
+    return this.#nilai;
+  }
+}
+
+const s = new Saldo();
+s.setor(50000);
+console.log(s.nilai);      // 50000 — lewat getter
+console.log(s.#nilai);     // SyntaxError — tidak diizinkan</code></pre>
+    </div>
+
+    <p>
+      Penanda <code>#</code> bukan sekadar konvensi
+      penamaan seperti di bahasa lain. Browser benar-benar
+      menyembunyikan field dari akses luar, sehingga kode yang
+      tidak sengaja mengaksesnya akan langsung gagal.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">getter-setter-privat.js</div>
+<pre><code>class Suhu {
+  #celcius = 0;
+
+  get celcius() {
+    return this.#celcius;
+  }
+
+  set celcius(nilai) {
+    if (nilai < -273.15) {
+      throw new RangeError('Suhu tidak boleh di bawah -273.15');
+    }
+    this.#celcius = nilai;
+  }
+
+  get fahrenheit() {
+    return this.#celcius * 9 / 5 + 32;
+  }
+}
+
+const s = new Suhu();
+s.celcius = 25;
+console.log(s.celcius);    // 25
+console.log(s.fahrenheit);  // 77</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Properti privat harus deklarasi</strong>
+      Properti privat ditulis sebagai field kelas, misalnya
+      <code>#nilai = 0;</code>, dan tidak bisa dibuat
+      nanti di dalam constructor seperti properti biasa.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Inheritance</h2>
+
+    <p>
+      Inheritance adalah cara satu class mewarisi
+      properti dan method class lain. Di JavaScript,
+      ini dilakukan dengan kata kunci <code>extends</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">inheritance.js</div>
+<pre><code>class Hewan {
+  constructor(nama) {
+    this.nama = nama;
+  }
+
+  bersuara() {
+    return this.nama + ' mengeluarkan suara';
+  }
+}
+
+class Kucing extends Hewan {
+  constructor(nama, warna) {
+    super(nama);
+    this.warna = warna;
+  }
+
+  mengeong() {
+    return this.nama + ' mengeong';
+  }
+}
+
+class Anjing extends Hewan {
+  menggigit() {
+    return this.nama + ' menggigit';
+  }
+}
+
+const budi = new Kucing('Budi', 'oranye');
+console.log(budi.nama);        // "Budi"
+console.log(budi.mengeong());  // "Budi mengeong"
+console.log(budi.bersuara());   // "Budi mengeluarkan suara" — dari induk</code></pre>
+    </div>
+
+    <p>
+      Perhatikan <code>instanceof</code> bisa dipakai untuk
+      memeriksa apakah sebuah objek berasal dari kelas
+      tertentu, termasuk kelas induknya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">instanceof.js</div>
+<pre><code>console.log(budi instanceof Kucing);   // true
+console.log(budi instanceof Hewan);    // true
+console.log(budi instanceof Anjing);   // false</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Pewarisan bukan selalu jawaban terbaik</strong>
+      Kalau kelas turunan cuma memakai satu bagian dari
+      induknya, sering kali composition lebih mudah
+      dibaca. Jangan mewariskan class hanya karena
+      "kebetulan punya kesamaan".
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Super</h2>
+
+    <p>
+      Dalam constructor kelas turunan, <code>super</code>
+      harus dipanggil sebelum memakai <code>this</code>.
+      Panggilan ini menjalankan constructor kelas induk
+      sehingga properti yang ada di sana ikut terisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">super.js</div>
+<pre><code>class Kendaraan {
+  constructor(merek) {
+    this.merek = merek;
+  }
+
+  perkenalan() {
+    return 'Kendaraan merek ' + this.merek;
+  }
+}
+
+class Motor extends Kendaraan {
+  constructor(merek, cc) {
+    super(merek);          // wajib pertama
+    this.cc = cc;
+  }
+
+  perkenalan() {
+    return super.perkenalan() + ' dengan cc ' + this.cc;
+  }
+}
+
+const motor = new Motor('Honda', 125);
+console.log(motor.perkenalan());
+// "Kendaraan merek Honda dengan cc 125"</code></pre>
+    </div>
+
+    <p>
+      <code>super</code> juga bisa dipakai di method
+      untuk memanggil versi method dari kelas induk,
+      seperti pada contoh <code>perkenalan()</code>
+      di atas.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Urutan itu penting</strong>
+      Menempelkan <code>this</code> sebelum
+      <code>super</code> akan melempar
+      <code>ReferenceError</code>, karena <code>this</code>
+      belum boleh dipakai pada saat itu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Static, getter, dan setter</h2>
+
+    <p>
+      Method statis dipanggil dari class, bukan dari
+      instance. Biasanya fungsi pembantu yang tidak butuh
+      data objek.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">static.js</div>
+<pre><code>class Format {
+  static rupiah(angka) {
+    return 'Rp ' + angka.toLocaleString('id-ID');
+  }
+
+  static sekarang() {
+    return new Date().toLocaleDateString('id-ID');
+  }
+}
+
+console.log(Format.rupiah(150000));   // "Rp 150.000"
+console.log(Format.sekarang());</code></pre>
+    </div>
+
+    <p>
+      Getter dan setter ditulis seperti method, tapi
+      tanpa kata <code>get</code> dan <code>set</code>
+      di depan nama. Getter dipanggil tanpa tanda kurung,
+      setter dipanggil seperti memberi nilai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">accessor.js</div>
+<pre><code>class Produk {
+  #diskon = 0;
+
+  get hargaFinal() {
+    return this.harga - this.#diskon;
+  }
+
+  set diskon(nilai) {
+    if (nilai < 0 || nilai > 100) {
+      throw new RangeError('Diskon harus antara 0 dan 100');
+    }
+    this.#diskon = this.harga * nilai / 100;
+  }
+}
+
+const p = new Produk();
+p.harga = 100000;
+p.diskon = 10;
+console.log(p.hargaFinal);   // 90000</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Getter bukan field</strong>
+      Nama getter dan setter tidak bisa sama dengan
+      nama field yang menyimpan nilainya. Kalau
+      <code>get harga</code> membaca <code>this.harga</code>,
+      hasilnya berputar tanpa henti.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 8 ===================== -->
+  <section class="bagian" id="bagian-8">
+    <h2><span class="nomor">8</span> Enkapsulasi dan composition</h2>
+
+    <p>
+      Enkapsulasi berarti menyembunyikan detail internal
+      dan hanya membuka operasi yang memang perlu. Di
+      JavaScript, ini dilakukan lewat properti privat dan
+      method publik.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">composition.js</div>
+<pre><code>class Pengirim {
+  constructor(nama) {
+    this.nama = nama;
+  }
+
+  kirim(pesan) {
+    return this.nama + ' mengirim: ' + pesan;
+  }
+}
+
+class Notifikasi {
+  constructor(pengirim) {
+    this.pengirim = pengirim;
+  }
+
+  kirim(pesan) {
+    return this.pengirim.kirim(pesan);
+  }
+}
+
+const notif = new Notifikasi(new Pengirim('Sistem'));
+console.log(notif.kirim('Selamat datang'));
+// "Sistem mengirim: Selamat datang"</code></pre>
+    </div>
+
+    <p>
+      Di sini <code>Notifikasi</code> memakai objek
+      <code>Pengirim</code> sebagai bagian dari dirinya,
+      bukan mewarisi darinya. Ini disebut composition,
+      dan biasanya lebih fleksibel.
+    </p>
+
+    <table>
+      <caption>Memilih pendekatan</caption>
+      <thead>
+        <tr>
+          <th scope="col">Situasi</th>
+          <th scope="col">Pilihan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Induk dan turunan memang benar-benar "is-a"</td><td>Inheritance</td></tr>
+        <tr><td>Objek cuma memakai sebagian kemampuan objek lain</td><td>Composition</td></tr>
+        <tr><td>Perilaku bisa ditulis sebagai fungsi biasa</td><td>Fungsi murni</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Class Pesanan yang jalan</p>
+      <div class="demo-18-kartu">
+        <p class="demo-18-judul">ringkasan pesanan</p>
+        <div class="demo-18-baris">
+          <button class="demo-18-tombol" type="button" id="demo-18-tambah">Tambah item</button>
+          <button class="demo-18-tombol demo-18-tombol-abang" type="button" id="demo-18-contoh">Contoh terisi</button>
+          <button class="demo-18-tombol demo-18-tombol-abang" type="button" id="demo-18-kosong">Pesanan baru</button>
+        </div>
+        <ul class="demo-18-daftar" id="demo-18-daftar"></ul>
+        <p class="demo-18-keluaran" id="demo-18-keluaran">Belum ada pesanan.</p>
+        <div class="demo-18-kelas">
+          <strong>Yang dipelajari di sini</strong>
+          Properti <code>#items</code> bersifat privat, jadi
+          tidak bisa diubah dari luar class. Yang bisa
+          dilakukan hanya menambah item lewat
+          <code>tambahItem()</code> dan membaca total lewat
+          getter <code>total</code>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat class <code>Persegi</code> dengan constructor
+        yang menerima panjang sisi, method <code>luas</code>
+        dan <code>keliling</code>, serta method statis
+        <code>dariLuas</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat class <code>Dompet</code> dengan saldo privat.
+        Sediakan method setor, tarik, dan getter untuk
+        membaca saldo. Tarik harus gagal kalau saldo kurang.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat class <code>Rekening</code> yang punya nomor
+        rekening, saldo, dan method transfer ke rekening lain.
+        Nomor rekening tidak boleh bisa diubah setelah dibuat.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat class <code>Kucing</code> yang mewarisi
+        <code>Hewan</code>. Tambahkan properti <code>jenis</code>
+        dan <code>ras</code>, dan timpa method suara agar
+        berbeda dari induk.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat class <code>Pengguna</code> dengan nama dan
+        email yang tervalidasi di setter. Lempar error kalau
+        email tidak mengandung tanda <code>@</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun sistem perpustakaan sederhana dengan class
+        <code>Buku</code>, <code>Anggota</code>, dan
+        <code>Perpustakaan</code>. Gunakan composition:
+        <code>Perpustakaan</code> menyimpan daftar anggota
+        dan buku sebagai array privat, dan menyediakan method
+        untuk meminjam serta mengembalikan buku.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="17_storage.html">Materi 17: Web Storage</a>
+    <a href="19_module.html">Materi 19: ES Modules &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 18 · OOP &amp; Class · Kurikulum JavaScript
+  </div>
+</footer>
+
+<script>
+  (function () {
+    /* --- demo kelas pesanan --- */
+    class Pesanan {
+      static counter = 0;
+
+      #items = [];
+
+      constructor(namaPemesan) {
+        this.namaPemesan = namaPemesan;
+        this.status = 'baru';
+        Pesanan.counter += 1;
+        this.nomor = 'P-' + String(Pesanan.counter).padStart(3, '0');
+      }
+
+      tambahItem(nama, harga) {
+        this.#items.push({ nama: nama, harga: harga });
+        return this;
+      }
+
+      get total() {
+        return this.#items.reduce(function (jumlah, item) {
+          return jumlah + item.harga;
+        }, 0);
+      }
+
+      get jumlahItem() {
+        return this.#items.length;
+      }
+
+      ubahStatus(statusBaru) {
+        this.status = statusBaru;
+        return this;
+      }
+
+      ringkas() {
+        var baris = this.#items.map(function (item) {
+          return '  - ' + item.nama + ' : Rp ' + item.harga.toLocaleString('id-ID');
+        });
+        return [
+          'Pesanan ' + this.nomor + ' oleh ' + this.namaPemesan,
+          'Status: ' + this.status,
+          'Item (' + this.jumlahItem + '):',
+          baris.join('\n'),
+          'Total: Rp ' + this.total.toLocaleString('id-ID')
+        ].join('\n');
+      }
+    }
+
+    var daftar = document.getElementById('demo-18-daftar');
+    var btnTambah = document.getElementById('demo-18-tambah');
+    var btnContoh = document.getElementById('demo-18-contoh');
+    var btnKosong = document.getElementById('demo-18-kosong');
+    var keluaran = document.getElementById('demo-18-keluaran');
+
+    if (!daftar || !btnTambah || !keluaran) { return; }
+
+    var pesanan = new Pesanan('Budi');
+
+    function segarkan() {
+      daftar.innerHTML = '';
+      pesanan.ringkas().split('\n').forEach(function (teks) {
+        var item = document.createElement('li');
+        item.textContent = teks;
+        daftar.appendChild(item);
+      });
+      keluaran.textContent = 'Total: Rp ' + pesanan.total.toLocaleString('id-ID') +
+        ' | Jumlah item: ' + pesanan.jumlahItem +
+        ' | Status: ' + pesanan.status;
+    }
+
+    btnTambah.addEventListener('click', function () {
+      pesanan.tambahItem('Item ' + (pesanan.jumlahItem + 1), 25000);
+      pesanan.ubahStatus('diproses');
+      segarkan();
+    });
+
+    if (btnContoh) {
+      btnContoh.addEventListener('click', function () {
+        pesanan = new Pesanan('Siti');
+        pesanan.tambahItem('Kopi', 18000);
+        pesanan.tambahItem('Roti', 12000);
+        pesanan.ubahStatus('siap');
+        segarkan();
+      });
+    }
+
+    if (btnKosong) {
+      btnKosong.addEventListener('click', function () {
+        pesanan = new Pesanan('Budi');
+        segarkan();
+      });
+    }
+
+    segarkan();
+  })();
+</script>
+
+</body>
+</html>

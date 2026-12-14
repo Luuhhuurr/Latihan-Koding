@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 11 - MENGENAL DOM
+  =============================================================================
+
+  PRASYARAT : materi 01 (dasar JavaScript), HTML01 (struktur dokumen)
+  ESTIMASI  : 45 menit
+  FILE      : 02_dom/11_mengenal_dom.html
+
+  PETA BAGIAN:
+    1. DOM itu apa: pohon dokumen
+    2. Node, element, dan tipe node
+    3. document dan cara menemukan elemen
+    4. Selector CSS di querySelector
+    5. Membaca dan mengubah isi elemen
+    6. Menelusuri DOM: parent, children, closest
+    +  Latihan
+
+  CATATAN:
+    Browser mengubah file HTML menjadi pohon objek (DOM) di memori. JavaScript
+    tidak pernah mengedit file HTML di disk, dia mengedit objek DOM di memori.
+    Karena itu, refresh mengembalikan halaman ke isi file aslinya.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 11 &mdash; Mengenal DOM</title>
+  <meta name="description" content="Materi JS 11: DOM sebagai pohon objek dokumen, tipe node, cara menemukan elemen dengan querySelector, mengubah isi elemen, dan menelusuri DOM.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS &middot; 02_dom &middot; Materi 11</p>
+    <h1>Mengenal DOM</h1>
+    <p class="ringkas">
+      DOM (Document Object Model) adalah pohon objek yang dibuat browser
+      dari file HTML. Di sinilah JavaScript mulai bisa bekerja: menemukan
+      elemen, membaca isinya, lalu mengubahnya saat halaman sudah tampil.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 45 menit</li>
+      <li>Prasyarat: materi 01 &amp; HTML 01</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">DOM itu apa</a></li>
+      <li><a href="#bagian-2">Node, element, dan tipe node</a></li>
+      <li><a href="#bagian-3">document dan cara menemukan elemen</a></li>
+      <li><a href="#bagian-4">Selector CSS di querySelector</a></li>
+      <li><a href="#bagian-5">Membaca dan mengubah isi elemen</a></li>
+      <li><a href="#bagian-6">Menelusuri DOM</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan apa itu DOM dan bagaimana browser membangunnya dari HTML.</li>
+      <li>Membedakan node, element, dan tipe node berdasarkan
+        <code>nodeType</code>.</li>
+      <li>Menemukan elemen dengan <code>getElementById</code>,
+        <code>getElementsByClassName</code>, <code>querySelector</code>, dan
+        <code>querySelectorAll</code>.</li>
+      <li>Menulis selector CSS untuk <code>querySelector</code>:</li>
+      <li>Membaca dan mengubah isi elemen dengan aman.</li>
+      <li>Menelusuri DOM memakai <code>parentElement</code>,
+        <code>children</code>, dan <code>closest</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> DOM itu apa: pohon dokumen</h2>
+
+    <p>
+      <strong>DOM</strong> (Document Object Model) adalah cara browser
+      mempresentasikan dokumen HTML sebagai <strong>pohon objek</strong>
+      di dalam memori. Setiap tag HTML berubah jadi objek yang punya
+      nama, atribut, anak, dan induk.
+    </p>
+
+    <p>
+      Urutannya sederhana: browser membaca file HTML kamu, membangun DOM,
+      lalu merendernya. JavaScript bekerja pada DOM itu &mdash; bukan pada
+      file HTML di disk.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pohon dokumen (versi disederhanakan)</div>
+<pre><code>document
+└── html
+    ├── head
+    │   ├── title
+    │   └── meta
+    └── body
+        ├── h1#judul
+        ├── p.teks
+        └── div#kotak
+            └── span</code></pre>
+    </div>
+
+    <p>
+      Karena DOM hanya ada di memori, perubahan yang kamu buat hilang begitu
+      halaman di-refresh. Kalau kamu menulis:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">mengubah isi elemen</div>
+<pre><code>document.getElementById("judul").textContent = "Judul Baru";</code></pre>
+    </div>
+
+    <p>
+      maka yang berubah adalah <strong>objek DOM</strong> di memori. File
+      <code>.html</code> di disk tetap sama, dan refresh akan mengembalikan
+      tampilan lama.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Demo — DOM berubah, file tidak</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol, lalu ketik
+        <code>document.title</code> di console DevTools untuk melihat
+        judul halaman ikut berubah.
+      </p>
+      <h3 id="judul-demo" data-info="halaman materi">Judul Lama</h3>
+      <p id="ket.demo">Paragraf ini masih berisi teks lama.</p>
+      <button type="button" id="btn-ubah-judul">Ubah judul halaman</button>
+    </div>
+
+    <aside class="catatan">
+      <strong>var, let, atau const?</strong>
+      Pada contoh di halaman ini semua variabel demo ditulis dengan
+      <code>const</code>. Aturan praktisnya: pakai <code>const</code> kalau
+      nilainya tidak pernah diganti, <code>let</code> kalau memang akan
+      diganti, dan <code>var</code> hanya untuk hal lama yang masih berjalan
+      di kode lama.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Node, element, dan tipe node</h2>
+
+    <p>
+      Semua isi pohon DOM disebut <strong>node</strong>. Jadi <em>element</em>
+      itu salah satu jenis node. Di dalam satu elemen <code>&lt;p&gt;</code>
+      ada node teks untuk isi kalimatnya, node untuk setiap atribut, dan
+      bisa ada node komentar.
+    </p>
+
+    <table>
+      <caption>Tipe node yang paling sering you'll jumpai</caption>
+      <thead>
+        <tr>
+          <th scope="col"><code>nodeType</code></th>
+          <th scope="col">Arti</th>
+          <th scope="col"><code>nodeName</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>1</code></td><td>Element (tag HTML)</td><td><code>P</code>, <code>H1</code></td></tr>
+        <tr><td><code>2</code></td><td>Attribute</td><td><code>ID</code>, <code>CLASS</code></td></tr>
+        <tr><td><code>3</code></td><td>Text</td><td><code>#text</code></td></tr>
+        <tr><td><code>8</code></td><td>Comment</td><td><code>#comment</code></td></tr>
+        <tr><td><code>9</code></td><td>Document</td><td><code>#document</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Tiga cara paling umum untuk memeriksa sebuah node:
+    </p>
+
+    <ul>
+      <li><code>node.nodeType</code> &mdash; angka konstanta di tabel di atas.</li>
+      <li><code>node.nodeName</code> &mdash; nama node. Untuk element huruf
+        besarnya selalu, misalnya <code>DIV</code>.</li>
+      <li><code>node instanceof Element</code> &mdash; benar kalau node itu
+        element HTML (bukan teks atau komentar).</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">memeriksa jenis node</div>
+<pre><code>const h1 = document.getElementById("judul-demo");
+
+console.log(h1.nodeType);            // 1
+console.log(h1.nodeName);            // "H1"
+console.log(h1 instanceof Element);  // true
+console.log(h1.firstChild.nodeType); // 3 (node teks di dalamnya)</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo — periksa node di halaman ini</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol untuk melihat data node elemen, node teks, node
+        atribut, dan node komentar.
+      </p>
+      <button type="button" id="btn-periksa-node">Periksa node</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output">Klik tombol "Periksa node" di atas.</pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Kenapa ini penting</strong>
+      Mengambil <code>document.getElementById("x").firstChild</code> sering
+      memberi <strong>node teks</strong>, bukan elemen. Node teks punya
+      <code>nodeValue</code>, bukan <code>innerHTML</code>. Kalau kamu
+      hanya butuh elemen, gunakan <code>firstElementChild</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> document dan cara menemukan elemen</h2>
+
+    <p>
+      <code>document</code> adalah objek yang mewakili seluruh dokumen
+      halaman. Dari situ kamu bisa masuk ke mana saja:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">titik masuk dari window</div>
+<pre><code>window.document;            // objek document
+document.documentElement;   // elemen &lt;html&gt;
+document.body;              // elemen &lt;body&gt;
+document.head;              // elemen &lt;head&gt;
+document.title;             // teks judul halaman (string)</code></pre>
+    </div>
+
+    <p>
+      <code>window</code> adalah objek global browser: semua variabel dan
+      fungsi global menempel di sana. Karena <code>document</code> juga
+      menempel di <code>window</code>, di console kamu bisa mengetik
+      <code>document</code> saja.
+    </p>
+
+    <h3>Metode menemukan elemen</h3>
+
+    <table>
+      <caption>Perbandingan metode pencarian elemen</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metode</th>
+          <th scope="col">Argumen</th>
+          <th scope="col">Hasil</th>
+          <th scope="col">Koleksi</th>
+          <th scope="col">Live?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>getElementById</code></td>
+          <td>id tanpa <code>#</code></td>
+          <td>1 elemen atau <code>null</code></td>
+          <td>&mdash;</td>
+          <td>&mdash;</td>
+        </tr>
+        <tr>
+          <td><code>getElementsByClassName</code></td>
+          <td>nama class tanpa <code>.</code></td>
+          <td>banyak</td>
+          <td><code>HTMLCollection</code></td>
+          <td>live</td>
+        </tr>
+        <tr>
+          <td><code>getElementsByTagName</code></td>
+          <td>nama tag</td>
+          <td>banyak</td>
+          <td><code>HTMLCollection</code></td>
+          <td>live</td>
+        </tr>
+        <tr>
+          <td><code>querySelector</code></td>
+          <td>selector CSS</td>
+          <td>1 elemen atau <code>null</code></td>
+          <td>&mdash;</td>
+          <td>&mdash;</td>
+        </tr>
+        <tr>
+          <td><code>querySelectorAll</code></td>
+          <td>selector CSS</td>
+          <td>banyak</td>
+          <td><code>NodeList</code></td>
+          <td>statis</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      <strong>Live</strong> artinya koleksi itu otomatis ikut berubah saat
+      elemen di halaman ditambah atau dihapus. <strong>Statis</strong>
+      artinya koleksi itu adalah foto di saat pemanggilan, dan tidak ikut
+      berubah.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Demo — live vs statis</p>
+      <p style="margin-bottom:.5rem">
+        Tambah baris baru, lalu tekan tombol cek. Panjang
+        <code>getElementsByClassName</code> ikut bertambah, sedangkan
+        <code>NodeList</code> hasil <code>querySelectorAll</code> tetap
+        seperti saat pertama kali diambil.
+      </p>
+      <div id="daftar-live">
+        <p class="baris">baris 1</p>
+        <p class="baris">baris 2</p>
+      </div>
+      <button type="button" id="btn-tambah-baris">Tambah baris</button>
+      <button type="button" id="btn-cek-koleksi">Cek panjang koleksi</button>
+      <button type="button" id="btn-snapshot-baru">Ambil NodeList baru</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output2">Tekan "Cek panjang koleksi" di atas.</pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong><code>==</code> salah, <code>===</code> benar</strong>
+      Perbandingan dengan <code>==</code> memaksa konversi tipe secara
+      diam-diam, jadi <code>0 == "0"</code> dianggap <code>true</code>.
+      Selalu pakai <code>===</code> kecuali kamu memang sengaja mengandalkan
+      konversi itu. Untuk string, <code>==</code> dan <code>===</code>
+      hampir selalu sama; yang berbeda justru angka dan <code>null</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Selector CSS di querySelector</h2>
+
+    <p>
+      <code>querySelector</code> menerima <strong>selector CSS</strong> yang
+      sama persis dengan yang kamu tulis di file CSS. Jadi selector yang
+      sudah kamu kuasai untuk menghias halaman bisa langsung dipakai untuk
+      mencari elemen.
+    </p>
+
+    <table>
+      <caption>Selector CSS yang paling berguna</caption>
+      <thead>
+        <tr>
+          <th scope="col">Selector</th>
+          <th scope="col">Mencari</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>#id</code></td><td>Elemen dengan id tertentu</td><td><code>#judul</code></td></tr>
+        <tr><td><code>.kelas</code></td><td>Elemen dengan class tertentu</td><td><code>.kartu</code></td></tr>
+        <tr><td><code>tag</code></td><td>Semua elemen dengan nama tag</td><td><code>p</code></td></tr>
+        <tr><td><code>[atrib]</code></td><td>Elemen yang punya atribut</td><td><code>[data-role]</code></td></tr>
+        <tr><td><code>[atrib="x"]</code></td><td>Elemen dengan nilai atribut</td><td><code>[data-role="cari"]</code></td></tr>
+        <tr><td><code>tag.kelas</code></td><td>Kombinasi tag dan class</td><td><code>button.chip</code></td></tr>
+        <tr><td><code>:hover</code></td><td>Pseudo-class saat kursor di atas</td><td><code>a:hover</code></td></tr>
+        <tr><td><code>&gt;</code></td><td>Anak langsung</td><td><code>#lab &gt; p</code></td></tr>
+        <tr><td><code>,</code></td><td>Grup beberapa selector</td><td><code>.chip, .kartu</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      <code>querySelector</code> mengembalikan <strong>satu</strong> elemen
+      (yang pertama cocok dalam urutan dokumen), sedangkan
+      <code>querySelectorAll</code> mengembalikan <strong>semua</strong>
+      yang cocok dalam bentuk <code>NodeList</code>.
+    </p>
+
+    <div class="demo" id="lab">
+      <p class="demo-label">Demo — elemen yang bisa dicari</p>
+      <h3 id="judul-lab">Judul Lab</h3>
+      <p class="catatan-kelas">Paragraf pertama dengan class
+        <code>catatan-kelas</code>.</p>
+      <p class="catatan-kelas">Paragraf kedua dengan class
+        <code>catatan-kelas</code>.</p>
+      <input type="text" id="input-lab" data-role="cari" placeholder="input dengan data-role=cari" aria-label="Input lab">
+      <p style="margin:.5rem 0 0">
+        <span class="chip">chip biasa</span>
+        <button type="button" class="chip">tombol chip</button>
+      </p>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Cari elemen lalu klik</p>
+      <p style="margin-bottom:.5rem">
+        Setiap tombol memakai selector CSS berbeda. Elemen yang cocok akan
+        disorot di kotak di atas.
+      </p>
+      <button type="button" data-sel="#judul-lab">#judul-lab</button>
+      <button type="button" data-sel=".catatan-kelas">.catatan-kelas</button>
+      <button type="button" data-sel="p">p</button>
+      <button type="button" data-sel="[data-role=&quot;cari&quot;]">[data-role="cari"]</button>
+      <button type="button" data-sel=".chip">.chip</button>
+      <button type="button" data-sel="button.chip">button.chip</button>
+      <button type="button" data-sel="#lab &gt; p">#lab &gt; p</button>
+      <button type="button" data-sel=".chip, .catatan-kelas">.chip, .catatan-kelas</button>
+      <button type="button" data-sel=".halaman-buatan">selector tanpa hasil</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output3">Klik salah satu tombol di atas.</pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa pakai querySelector</strong>
+      Metode lama seperti <code>getElementsByClassName</code> hanya bisa
+      mencari berdasarkan satu hal saja. <code>querySelector</code> bisa
+      menggabungkan beberapa syarat sekaligus, dan satu cara yang sama
+      berlaku untuk id, class, tag, dan atribut.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Membaca dan mengubah isi elemen</h2>
+
+    <p>
+      Setelah elemen ditemukan, kamu bisa membaca dan mengubah isinya.
+      Ada beberapa cara, dan pilihan yang salah bisa menimbulkan bug atau
+      celah keamanan.
+    </p>
+
+    <h3>textContent vs innerHTML</h3>
+
+    <table>
+      <caption>Perbedaan utama</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col"><code>textContent</code></th>
+          <th scope="col"><code>innerHTML</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Isi yang dibaca</td><td>teks biasa</td><td>HTML mentah</td></tr>
+        <tr><td>Tag di dalam isi</td><td>ditampilkan sebagai teks</td><td>di-parse jadi elemen</td></tr>
+        <tr><td>Tag HTML di dalam isi</td><td>aman</td><td>berbahaya (XSS)</td></tr>
+        <tr><td>Paling cocok untuk</td><td>mengisi teks, input, daftar</td><td>membangun markup HTML</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">membaca dan mengubah isi</div>
+<pre><code>const p = document.querySelector(".catatan-kelas");
+
+p.textContent;                    // "Paragraf pertama dengan class catatan-kelas."
+p.innerHTML;                      // "Paragraf pertama dengan class &lt;code&gt;catatan-kelas&lt;/code&gt;."
+
+p.textContent = "Teks baru";      // aman, tag ditulis sebagai teks
+p.innerHTML = "&lt;b&gt;Tebal&lt;/b&gt;"; // tag jadi elemen sungguhan</code></pre>
+    </div>
+
+    <p>
+      <strong>value</strong> dipakai khusus untuk elemen form
+      (<code>input</code>, <code>textarea</code>, <code>select</code>):
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">atribut dan gaya</div>
+<pre><code>const input = document.getElementById("input-lab");
+
+input.value;                 // isi yang diketik pengguna
+input.getAttribute("data-role");   // "cari"
+input.setAttribute("data-info", "42");
+input.removeAttribute("data-info");
+input.style.color = "crimson";     // setter untuk CSS inline</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo — ubah isi elemen</p>
+      <p style="margin-bottom:.5rem">
+        Ketik sesuatu (boleh berisi <code>&lt;b&gt;tebal&lt;/b&gt;</code>), lalu
+        coba tombol di bawah.
+      </p>
+      <div id="kotak-edit" class="kartu">
+        <h3>Kotak uji</h3>
+        <p>Isi asli elemen ini.</p>
+      </div>
+      <p style="margin:.7rem 0 .4rem">
+        <input type="text" id="teks-baru" placeholder="Teks baru" aria-label="Teks baru">
+      </p>
+      <button type="button" id="btn-set-text">Set textContent</button>
+      <button type="button" id="btn-set-html">Set innerHTML</button>
+      <button type="button" id="btn-set-atribut">Set atribut</button>
+      <button type="button" id="btn-set-warna">Ubah style</button>
+      <button type="button" id="btn-reset-kotak">Reset</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output4">Tekan salah satu tombol di atas.</pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>innerHTML dan XSS</strong>
+      Kalau isi <code>innerHTML</code> berasal dari pengguna (input form,
+      parameter URL, isi database), penyerang bisa menyisipkan
+      <code>&lt;script&gt;</code> atau <code>&lt;img onerror=...&gt;</code>.
+      Aturan aman: pakai <code>textContent</code> untuk teks yang berasal
+      dari pengguna, dan hanya pakai <code>innerHTML</code> untuk markup
+      yang benar-benar kamu bangun sendiri.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menelusuri DOM: parent, children, closest</h2>
+
+    <p>
+      Kadang kamu tidak tahu selector elemen yang dicari, tapi kamu tahu
+      <em>di mana</em> elemen itu berdiri. Untuk itu DOM punya hubungan
+      induk-child yang bisa walked naik dan turun.
+    </p>
+
+    <table>
+      <caption>Properti navigasi DOM</caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti / method</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>parentElement</code></td><td>Induk dari elemen (tipe element).</td></tr>
+        <tr><td><code>parentNode</code></td><td>Induk apa pun, termasuk node teks.</td></tr>
+        <tr><td><code>children</code></td><td>Daftar anak bertipe element.</td></tr>
+        <tr><td><code>childNodes</code></td><td>Daftar semua anak, termasuk teks dan komentar.</td></tr>
+        <tr><td><code>firstElementChild</code></td><td>Anak element pertama.</td></tr>
+        <tr><td><code>nextElementSibling</code></td><td>Elemen berikutnya se-level.</td></tr>
+        <tr><td><code>previousElementSibling</code></td><td>Elemen sebelumnya se-level.</td></tr>
+        <tr><td><code>closest("selector")</code></td><td>Anak atau leluhur pertama yang cocok.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Demo — menelusuri kartu</p>
+      <div class="grid-2" id="wrapper">
+        <div class="kartu" id="kartu1">
+          <h3>Kartu 1</h3>
+          <p>Isi kartu satu.</p>
+        </div>
+        <div class="kartu" id="kartu2">
+          <h3>Kartu 2</h3>
+          <p>Isi kartu dua.</p>
+        </div>
+        <div class="kartu" id="kartu3">
+          <h3>Kartu 3</h3>
+          <p>Isi kartu tiga.
+            <button type="button" id="tombol-di-kartu3">tombol di dalam kartu</button>
+          </p>
+        </div>
+        <div class="kartu" id="kartu4">
+          <h3>Kartu 4</h3>
+          <p>Isi kartu empat.</p>
+        </div>
+      </div>
+      <p style="margin:.8rem 0 .4rem">Klik untuk melihat hasil penelusuran:</p>
+      <button type="button" data-perilaku="parent">parent kartu 2</button>
+      <button type="button" data-perilaku="children">children wrapper</button>
+      <button type="button" data-perilaku="first">firstElementChild</button>
+      <button type="button" data-perilaku="next">nextElementSibling</button>
+      <button type="button" data-perilaku="closest">closest dari tombol</button>
+      <button type="button" data-perilaku="childnodes">childNodes kartu 2</button>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">Output</div>
+      <pre id="output5">Tekan salah satu tombol di atas.</pre>
+    </div>
+
+    <aside class="tips">
+      <strong>closest itu Searches ke atas</strong>
+      <code>closest</code> tidak hanya memeriksa elemen itu sendiri, tapi
+      juga semua leluhurnya sampai <code>&lt;html&gt;</code>, lalu berhenti
+      di kecocokan pertama. Pola umum: memberi event listener ke satu
+      wadah besar, lalu memakai <code>closest</code> untuk tahu kartu mana
+      yang diklik.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan-11.html</code> dengan satu
+        <code>&lt;h1 id="judul"&gt;</code> dan satu
+        <code>&lt;p class="paragraf"&gt;</code>. Cetak
+        <code>nodeType</code>, <code>nodeName</code>, dan
+        <code>instanceof Element</code> untuk keduanya ke
+        <code>&lt;pre id="output"&gt;</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Cari elemen yang sama dengan tiga cara berbeda:
+        <code>getElementById</code>, <code>querySelector</code> dengan
+        <code>#id</code>, dan <code>querySelector</code> dengan
+        <code>[id="..."]</code>. Tuliskan hasilnya di halaman.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis selector CSS untuk mencari: elemen pertama bertipe
+        <code>input</code>, elemen dengan class <code>kartu</code>, dan
+        elemen <code>button</code> yang ada di dalam <code>footer</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat daftar 5 item HTML, lalu tampilkan <code>children.length</code>
+        dari <code>&lt;ul&gt;</code> tersebut dan isi setiap anak pakai
+        <code>textContent</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tampilkan perbandingan: panjang <code>getElementsByTagName("li")</code>
+        (live) dan panjang <code>querySelectorAll("li")</code> yang diambil
+        sebelum item baru ditambahkan. Jelaskan kenapa angka berbeda.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Ambil nilai dari satu <code>input</code>, lalu masukkan ke
+        <code>&lt;p&gt;</code> memakai <code>textContent</code>. Coba juga
+        dengan <code>innerHTML</code> memakai teks
+        <code>&lt;b&gt;tebal&lt;/b&gt;</code> dan jelaskan perbedaan
+        tampilannya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat satu event listener di <code>&lt;ul&gt;</code> yang, saat
+        salah satu <code>&lt;li&gt;</code> diklik, menampilkan nomor urut
+        item yang diklik. Gunakan <code>closest</code> untuk menemukan
+        <code>&lt;li&gt;</code> dari elemen yang diklik.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="../01_dasar/10_scope_closure.html">Materi 10: Scope &amp; Closure &rarr;</a>
+    <a href="12_event.html">Materi 12: Event &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 11 &middot; Mengenal DOM &middot; Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 11 - Mengenal DOM
+   ------------------------------------------------------------------ */
+
+/* ---------- Bagian 1: DOM berubah, file tidak ---------- */
+
+const btnUbahJudul = document.getElementById("btn-ubah-judul");
+const judulDemo = document.getElementById("judul-demo");
+const ketDemo = document.getElementById("ket.demo");
+
+btnUbahJudul.addEventListener("click", function () {
+  judulDemo.textContent = "Judul Baru (DOM berubah)";
+  ketDemo.textContent = "Teks di paragraf ini juga diganti lewat DOM.";
+  document.title = "Judul Baru - Materi 11";
+  console.log("Judul dokumen sekarang:", document.title);
+});
+
+/* ---------- Bagian 2: memeriksa node ---------- */
+
+/* Mencari node komentar dengan menelusuri childNodes secara rekursif. */
+function cariNodeKomentar(node) {
+  for (const anak of node.childNodes) {
+    if (anak.nodeType === 8) {
+      return anak;
+    }
+    const ditemukan = cariNodeKomentar(anak);
+    if (ditemukan !== null) {
+      return ditemukan;
+    }
+  }
+  return null;
+}
+
+const btnPeriksaNode = document.getElementById("btn-periksa-node");
+const output = document.getElementById("output");
+
+btnPeriksaNode.addEventListener("click", function () {
+  const h1 = document.getElementById("judul-demo");
+  const nodeTeks = h1.firstChild;
+  const nodeAtribut = h1.attributes.getNamedItem("data-info");
+  const nodeKomentar = cariNodeKomentar(document.body);
+
+  const baris = [];
+  baris.push("--- elemen ---");
+  baris.push("nodeType          : " + h1.nodeType);
+  baris.push("nodeName          : " + h1.nodeName);
+  baris.push("instanceof Element: " + (h1 instanceof Element));
+  baris.push("");
+  baris.push("--- node teks (firstChild) ---");
+  baris.push("nodeType   : " + nodeTeks.nodeType);
+  baris.push("nodeName   : " + nodeTeks.nodeName);
+  baris.push("nodeValue  : " + JSON.stringify(nodeTeks.nodeValue));
+  baris.push("nodeValue  : " + JSON.stringify(nodeTeks.nodeValue));
+  baris.push("");
+  baris.push("--- node atribut ---");
+  baris.push("nodeType   : " + nodeAtribut.nodeType);
+  baris.push("nodeName   : " + nodeAtribut.nodeName);
+  baris.push("nodeValue  : " + nodeAtribut.nodeValue);
+  baris.push("");
+  baris.push("--- node komentar ---");
+  if (nodeKomentar === null) {
+    baris.push("tidak ada node komentar di body");
+  } else {
+    baris.push("nodeType   : " + nodeKomentar.nodeType);
+    baris.push("nodeName   : " + nodeKomentar.nodeName);
+    baris.push("nodeValue  : " + JSON.stringify(nodeKomentar.nodeValue));
+  }
+
+  output.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+/* ---------- Bagian 3: live vs statis ---------- */
+
+const daftarLive = document.getElementById("daftar-live");
+const output2 = document.getElementById("output2");
+
+/* NodeList bersifat statis: diambil sekali, lalu tidak ikut berubah. */
+let snapshotNodeList = document.querySelectorAll("#daftar-live .baris");
+
+document.getElementById("btn-tambah-baris").addEventListener("click", function () {
+  const baru = document.createElement("p");
+  baru.className = "baris";
+  baru.textContent = "baris " + (daftarLive.children.length + 1);
+  daftarLive.appendChild(baru);
+});
+
+document.getElementById("btn-cek-koleksi").addEventListener("click", function () {
+  const live = document.getElementsByClassName("baris");
+  const baris = [];
+  baris.push("getElementsByClassName('baris').length = " + live.length + "   (live)");
+  baris.push("querySelectorAll('#daftar-live .baris').length = " + snapshotNodeList.length + "   (statis, snapshot lama)");
+  baris.push("");
+  baris.push("NodeList statis hanya diperbarui kalau diambil ulang.");
+  output2.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+});
+
+document.getElementById("btn-snapshot-baru").addEventListener("click", function () {
+  snapshotNodeList = document.querySelectorAll("#daftar-live .baris");
+  const pesan = "NodeList baru diambil. Panjang sekarang: " + snapshotNodeList.length + ".";
+  output2.textContent = pesan;
+  console.log(pesan);
+});
+
+/* ---------- Bagian 4: demo selector ---------- */
+
+const lab = document.getElementById("lab");
+const output3 = document.getElementById("output3");
+
+function deskripsi(el) {
+  let teks = el.tagName.toLowerCase();
+  if (el.id !== "") {
+    teks += "#" + el.id;
+  }
+  if (el.classList.length > 0) {
+    teks += "." + Array.from(el.classList).join(".");
+  }
+  return teks;
+}
+
+function bersihkanSorot() {
+  const disorot = lab.querySelectorAll("[data-sorot]");
+  for (const el of disorot) {
+    el.removeAttribute("data-sorot");
+    el.style.outline = "";
+    el.style.background = "";
+  }
+}
+
+const tombolSelector = document.querySelectorAll("[data-sel]");
+
+for (const tombol of tombolSelector) {
+  tombol.addEventListener("click", function () {
+    bersihkanSorot();
+    const selector = tombol.getAttribute("data-sel");
+    const hasil = lab.querySelectorAll(selector);
+
+    const baris = [];
+    baris.push("selector : " + selector);
+    baris.push("jumlah    : " + hasil.length);
+    baris.push("");
+
+    if (hasil.length === 0) {
+      baris.push("Tidak ada elemen yang cocok.");
+    } else {
+      for (const el of hasil) {
+        el.setAttribute("data-sorot", "1");
+        el.style.outline = "3px solid #f59e0b";
+        el.style.background = "#fef3c7";
+        baris.push("- " + deskripsi(el));
+      }
+    }
+
+    output3.textContent = baris.join("\n");
+    console.log(baris.join("\n"));
+  });
+}
+
+/* ---------- Bagian 5: membaca dan mengubah isi ---------- */
+
+const kotakEdit = document.getElementById("kotak-edit");
+const teksBaru = document.getElementById("teks-baru");
+const output4 = document.getElementById("output4");
+const isiAwalKotak = kotakEdit.innerHTML;
+
+function tulisIsiKotak(judul, isi) {
+  const baris = [];
+  baris.push(judul);
+  baris.push("textContent : " + JSON.stringify(kotakEdit.textContent.trim()));
+  baris.push("innerHTML   : " + JSON.stringify(kotakEdit.innerHTML));
+  baris.push("atribut data-info : " + JSON.stringify(kotakEdit.getAttribute("data-info")));
+  baris.push("style.color : " + JSON.stringify(kotakEdit.style.color));
+  output4.textContent = baris.join("\n");
+  console.log(baris.join("\n"));
+}
+
+document.getElementById("btn-set-text").addEventListener("click", function () {
+  kotakEdit.textContent = teksBaru.value;
+  tulisIsiKotak("--- setelah set textContent ---", "");
+});
+
+document.getElementById("btn-set-html").addEventListener("click", function () {
+  kotakEdit.innerHTML = teksBaru.value;
+  tulisIsiKotak("--- setelah set innerHTML ---", "");
+});
+
+document.getElementById("btn-set-atribut").addEventListener("click", function () {
+  kotakEdit.setAttribute("data-info", "diisi lewat setAttribute");
+  tulisIsiKotak("--- setelah setAttribute ---", "");
+});
+
+document.getElementById("btn-set-warna").addEventListener("click", function () {
+  kotakEdit.style.color = "crimson";
+  tulisIsiKotak("--- setelah style.color = 'crimson' ---", "");
+});
+
+document.getElementById("btn-reset-kotak").addEventListener("click", function () {
+  kotakEdit.innerHTML = isiAwalKotak;
+  kotakEdit.removeAttribute("data-info");
+  kotakEdit.style.color = "";
+  tulisIsiKotak("--- setelah reset ---", "");
+});
+
+/* ---------- Bagian 6: menelusuri DOM ---------- */
+
+const wrapper = document.getElementById("wrapper");
+const output5 = document.getElementById("output5");
+
+function namaNode(el) {
+  if (el === null) {
+    return "null";
+  }
+  return deskripsi(el);
+}
+
+const tombolTelusur = document.querySelectorAll("[data-perilaku]");
+
+for (const tombol of tombolTelusur) {
+  tombol.addEventListener("click", function () {
+    const perilaku = tombol.getAttribute("data-perilaku");
+    const kartu2 = document.getElementById("kartu2");
+    const baris = [];
+
+    if (perilaku === "parent") {
+      const induk = kartu2.parentElement;
+      baris.push("kartu2.parentElement      = " + namaNode(induk));
+      baris.push("induk.parentElement       = " + namaNode(induk.parentElement));
+    } else if (perilaku === "children") {
+      baris.push("wrapper.children.length   = " + wrapper.children.length);
+      baris.push("isi children:");
+      for (const anak of wrapper.children) {
+        baris.push("- " + namaNode(anak));
+      }
+    } else if (perilaku === "first") {
+      baris.push("wrapper.firstElementChild = " + namaNode(wrapper.firstElementChild));
+      baris.push("kartu2.firstElementChild  = " + namaNode(kartu2.firstElementChild));
+    } else if (perilaku === "next") {
+      baris.push("kartu2.nextElementSibling = " + namaNode(kartu2.nextElementSibling));
+      baris.push("kartu2.previousElementSibling = " + namaNode(kartu2.previousElementSibling));
+    } else if (perilaku === "closest") {
+      const tombolKartu = document.getElementById("tombol-di-kartu3");
+      baris.push("tombol.closest('.kartu')   = " + namaNode(tombolKartu.closest(".kartu")));
+      baris.push("tombol.closest('#wrapper') = " + namaNode(tombolKartu.closest("#wrapper")));
+      baris.push("tombol.closest('h3')      = " + namaNode(tombolKartu.closest("h3")));
+    } else if (perilaku === "childnodes") {
+      baris.push("kartu2.children.length    = " + kartu2.children.length);
+      baris.push("kartu2.childNodes.length  = " + kartu2.childNodes.length);
+      baris.push("isi childNodes:");
+      for (const anak of kartu2.childNodes) {
+        baris.push("- " + anak.nodeName + " (nodeType " + anak.nodeType + ")");
+      }
+    }
+
+    output5.textContent = baris.join("\n");
+    console.log(baris.join("\n"));
+  });
+}
+</script>
+
+</body>
+</html>

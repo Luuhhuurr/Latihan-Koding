@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 06 - GAMBAR
+  =============================================================================
+
+  PRASYARAT : Materi 05
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/06_gambar.html
+
+  PETA BAGIAN:
+    1. img, src, alt, width, height
+    2. Format gambar dan kapan memakainya
+    3. figure dan figcaption
+    4. Gambar responsif: srcset, sizes, picture
+    5. Loading, ukuran file, dan performa
+    6. Alt text yang benar
+    7. Kesalahan umum
+    +  Latihan
+
+  INTI:
+    alt BUKAN opsional. alt adalah teks pengganti gambar untuk pengguna
+    pembaca layar, mesin pencari, dan saat gambar gagal dimuat.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 06 — Gambar</title>
+  <meta name="description" content="Materi HTML 06: img, alt, width height, figure, picture, srcset, format gambar, lazy loading, dan alt text yang baik.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 06</p>
+    <h1>Gambar</h1>
+    <p class="ringkas">
+      Satu tag <code>&lt;img&gt;</code> terlihat sederhana, tetapi di dalamnya
+      ada keputusan format, ukuran, teks alternatif, dan performa. Materi ini
+      membahas semuanya tanpa perlu aplikasi edit gambar.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: Materi 05</li>
+      <li>Aset: folder <code>assets/</code></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">img, src, alt, ukuran</a></li>
+      <li><a href="#bagian-2">Format gambar</a></li>
+      <li><a href="#bagian-3">figure &amp; figcaption</a></li>
+      <li><a href="#bagian-4">Gambar responsif</a></li>
+      <li><a href="#bagian-5">Loading &amp; performa</a></li>
+      <li><a href="#bagian-6">Alt text</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menampilkan gambar dengan path dan ukuran yang benar.</li>
+      <li>Menulis <code>alt</code> sesuai fungsi gambar.</li>
+      <li>Memilih format file yang tepat.</li>
+      <li>Membuat gambar responsif tanpa merusak rasio.</li>
+      <li>Menunda pemuatan gambar yang tidak langsung terlihat.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> img, src, alt, width, height</h2>
+
+    <p>
+      <code>img</code> adalah elemen void: tidak punya tag penutup.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk dasar</div>
+<pre><code>&lt;img
+  src="../assets/pemandangan.svg"
+  alt="Pemandangan gunung saat matahari terbit"
+  width="800"
+  height="450"&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Atribut penting pada img</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Wajib?</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>src</code></td><td>Ya</td><td>Path file gambar.</td></tr>
+        <tr><td><code>alt</code></td><td>Ya (boleh kosong)</td><td>Teks alternatif jika gambar tidak bisa dibaca.</td></tr>
+        <tr><td><code>width</code> / <code>height</code></td><td>Sangat disarankan</td><td>Ukuran intrinsik; mencegah layout bergeser.</td></tr>
+        <tr><td><code>srcset</code> / <code>sizes</code></td><td>Opsional</td><td>Memilih versi gambar sesuai layar.</td></tr>
+        <tr><td><code>loading="lazy"</code></td><td>Opsional</td><td>Tunda pemuatan sampai gambar mendekati layar.</td></tr>
+        <tr><td><code>decoding="async"</code></td><td>Opsional</td><td>Izinkan browser mendekode gambar tanpa menunggu.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Hasil render</p>
+      <img src="../assets/pemandangan.svg"
+           alt="Pemandangan gunung biru dengan matahari terbit di atas danau"
+           width="800" height="450"
+           style="border-radius:10px">
+    </div>
+
+    <h3>Mengapa width dan height penting?</h3>
+    <p>
+      Browser memakai kedua nilai itu untuk menghitung <strong>rasio
+      aspek</strong> sebelum gambar selesai diunduh. Tanpa keduanya, halaman
+      bisa “melompat” saat gambar muncul (<em>layout shift</em>). Nilai
+      <code>width</code>/<code>height</code> sebaiknya ukuran intrinsik asli;
+      ukuran tampilan bisa diatur CSS (<code>max-width: 100%</code>).
+    </p>
+
+    <aside class="peringatan">
+      <strong>Jangan meregangkan gambar</strong>
+      Menulis <code>width="800" height="200"</code> pada gambar persegi akan
+      membuatnya gepeng. Jika perlu ukuran lain, pertahankan rasio atau
+      potong gambar dengan benar.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Format gambar dan kapan memakainya</h2>
+
+    <table>
+      <caption>Format gambar yang umum di web</caption>
+      <thead>
+        <tr><th scope="col">Format</th><th scope="col">Cocok untuk</th><th scope="col">Catatan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>SVG</strong></td><td>Logo, ikon, ilustrasi garis, diagram</td><td>Tajam di semua ukuran, ukuran file kecil, bisa diakses dengan teks di dalamnya.</td></tr>
+        <tr><td><strong>WebP</strong></td><td>Foto dan gambar umum</td><td>Kompresi bagus, dukungan luas, mendukung transparansi.</td></tr>
+        <tr><td><strong>AVIF</strong></td><td>Foto, ukuran paling kecil</td><td>Dukungan modern; sediakan fallback.</td></tr>
+        <tr><td><strong>PNG</strong></td><td>Transparansi, tangkapan layar, teks tajam</td><td>Ukuran lebih besar untuk foto.</td></tr>
+        <tr><td><strong>JPEG</strong></td><td>Foto</td><td>Kompresi lossy; tidak mendukung transparansi.</td></tr>
+        <tr><td><strong>GIF</strong></td><td>Animasi sederhana</td><td>Kualitas dan ukuran kurang efisien; pertimbangkan video.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Tiga ilustrasi SVG dari folder assets</p>
+      <div class="grid-3">
+        <figure style="margin:0">
+          <img src="../assets/produk-kopi.svg" alt="Ilustrasi cangkir kopi" width="400" height="300" loading="lazy">
+          <figcaption>Kopi</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="../assets/produk-headphone.svg" alt="Ilustrasi headphone biru" width="400" height="300" loading="lazy">
+          <figcaption>Headphone</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="../assets/produk-buku.svg" alt="Ilustrasi dua buku bertumpuk" width="400" height="300" loading="lazy">
+          <figcaption>Buku</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Aturan praktis</strong>
+      Foto → WebP/AVIF (fallback JPEG). Logo/ikon/diagram → SVG. Tangkapan
+      layar dengan teks → PNG atau WebP lossless. Hindari mengunggah foto
+      4000 px hanya untuk ditampilkan 400 px; ubah ukurannya lebih dulu.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> figure dan figcaption</h2>
+
+    <p>
+      <code>figure</code> mengelompokkan gambar dengan keterangannya.
+      <code>figcaption</code> adalah keterangan yang secara semantik terikat
+      pada gambar tersebut.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">gambar dengan keterangan</div>
+<pre><code>&lt;figure&gt;
+  &lt;img src="../assets/pemandangan.svg"
+       alt="Gunung dan danau saat matahari terbit"
+       width="800" height="450"&gt;
+  &lt;figcaption&gt;Matahari terbit di Danau Biru, ilustrasi.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <figure style="margin:0">
+        <img src="../assets/pemandangan.svg"
+             alt="Gunung dan danau saat matahari terbit"
+             width="800" height="450" loading="lazy"
+             style="border-radius:10px">
+        <figcaption style="font-size:.9rem;color:var(--muted)">
+          Matahari terbit di Danau Biru, ilustrasi.
+        </figcaption>
+      </figure>
+    </div>
+
+    <p>
+      <code>figure</code> tidak hanya untuk gambar: bisa juga untuk blok kode,
+      diagram, atau kutipan yang punya keterangan.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Gambar responsif: srcset, sizes, picture</h2>
+
+    <p>
+      Satu gambar besar yang diunduh ke ponsel membuang kuota. Ada dua alat:
+    </p>
+
+    <h3><code>srcset</code> — beberapa ukuran file</h3>
+    <p>
+      Browser memilih kandidat berdasarkan lebar layar dan kepadatan piksel.
+      <code>sizes</code> memberi tahu lebar tampilan gambar di layout.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">srcset dengan lebar file</div>
+<pre><code>&lt;img
+  src="foto-800.jpg"
+  srcset="foto-400.jpg 400w,
+          foto-800.jpg 800w,
+          foto-1600.jpg 1600w"
+  sizes="(max-width: 600px) 100vw, 600px"
+  alt="Pemandangan danau"
+  width="800" height="450"&gt;</code></pre>
+    </div>
+
+    <h3><code>picture</code> — seni arah dan format alternatif</h3>
+    <p>
+      <code>picture</code> memilih <code>source</code> pertama yang cocok.
+      Berguna untuk memotong gambar berbeda di layar sempit, atau memberi
+      fallback format.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">picture</div>
+<pre><code>&lt;picture&gt;
+  &lt;source media="(min-width: 700px)" srcset="pemandangan-lebar.avif" type="image/avif"&gt;
+  &lt;source media="(min-width: 700px)" srcset="pemandangan-lebar.jpg"&gt;
+  &lt;img src="pemandangan-sempit.jpg" alt="Pemandangan danau" width="800" height="450"&gt;
+&lt;/picture&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">
+        Demo picture: ubah lebar jendela. Di layar lebar tampil pemandangan;
+        di layar sempit tampil cangkir kopi.
+      </p>
+      <picture>
+        <source media="(min-width: 700px)" srcset="../assets/pemandangan.svg">
+        <img src="../assets/produk-kopi.svg"
+             alt="Ilustrasi pemandangan atau cangkir kopi, tergantung lebar layar"
+             width="800" height="450"
+             style="border-radius:10px">
+      </picture>
+      <p style="margin:.6rem 0 0;font-size:.9rem;color:var(--muted)">
+        Gambar yang dipilih browser adalah hasil “art direction”, bukan sekadar
+        mengecilkan gambar yang sama.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>srcset butuh gambar yang benar-benar berbeda ukuran</strong>
+      Menulis tiga nama file dengan isi yang sama tidak menghemat apa pun.
+      Buat versi 400/800/1600 px dari file asli.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Loading, ukuran file, dan performa</h2>
+
+    <ul>
+      <li><strong><code>loading="lazy"</code></strong> menunda gambar yang jauh
+        dari viewport. Jangan pasang pada gambar utama di atas layar (hero),
+        karena memperlambat tampilan pertama.</li>
+      <li><strong>Kompresi</strong> adalah penghematan terbesar. Turunkan
+        kualitas WebP/JPEG secukupnya dan ubah dimensi sesuai kebutuhan.</li>
+      <li><strong>width/height</strong> mencegah layout shift.</li>
+      <li><strong>Hindari hotlink</strong> (memakai URL gambar milik situs
+        lain): bisa diblokir, lambat, dan melanggar hak cipta.</li>
+      <li><strong>Gambar dekoratif</strong> tetap butuh <code>alt=""</code>
+        agar pembaca layar melewatinya.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">gambar di bawah halaman</div>
+<pre><code>&lt;img src="galeri-1.webp" alt="Koleksi cangkir keramik"
+     width="600" height="400" loading="lazy" decoding="async"&gt;</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Alt text yang benar</h2>
+
+    <p>
+      Tulis <code>alt</code> berdasarkan <strong>fungsi gambar</strong> di
+      halaman, bukan berdasarkan isi pixel-nya.
+    </p>
+
+    <table>
+      <caption>Jenis gambar dan alt-nya</caption>
+      <thead>
+        <tr><th scope="col">Jenis</th><th scope="col">Contoh alt</th><th scope="col">Alasan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Informatif</td>
+          <td><code>alt="Grafik penjualan naik 20% dari Januari ke Juni"</code></td>
+          <td>Menyampaikan informasi yang tidak ada di teks sekitar.</td>
+        </tr>
+        <tr>
+          <td>Dekoratif</td>
+          <td><code>alt=""</code></td>
+          <td>Tidak menambah informasi; pembaca layar melewatinya.</td>
+        </tr>
+        <tr>
+          <td>Fungsional (gambar di dalam link)</td>
+          <td><code>alt="Beranda"</code> untuk logo yang menuju beranda</td>
+          <td>Menjelaskan tujuan, bukan “logo perusahaan”.</td>
+        </tr>
+        <tr>
+          <td>Teks di dalam gambar</td>
+          <td>Pindahkan teks ke HTML; jika terpaksa, ulangi di alt</td>
+          <td>Teks di gambar tidak bisa dipilih, dicari, atau diperbesar.</td>
+        </tr>
+        <tr>
+          <td>Kompleks (grafik, diagram)</td>
+          <td>Alt singkat + penjelasan lengkap di teks sekitar</td>
+          <td>Alt tidak tempat untuk paragraf panjang.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Contoh nyata</p>
+      <p style="margin-top:0">
+        <img src="../assets/produk-kopi.svg" alt="" width="90" height="68"
+             style="vertical-align:middle">
+        <span>Kopi spesial hari ini. (Gambar di kiri dekoratif, jadi
+          <code>alt=""</code>.)</span>
+      </p>
+      <p style="margin-bottom:0">
+        <a href="../index.html">
+          <img src="../assets/favicon.svg" alt="Kembali ke daftar materi"
+               width="32" height="32" style="vertical-align:middle">
+        </a>
+        <span>(Gambar di dalam link: alt menjelaskan tujuan link.)</span>
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan menulis “gambar” atau “foto”</strong>
+      Pembaca layar sudah mengumumkan bahwa itu gambar. Langsung tulis
+      informasinya: “Pemandangan danau saat matahari terbit”, bukan
+      “Gambar pemandangan danau”.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Tidak ada <code>alt</code></strong> → pembaca layar
+        membacakan nama file, misalnya “IMG 2043 JPG”.</li>
+      <li><strong>Alt hanya “gambar”</strong> → tidak berguna.</li>
+      <li><strong>Alt dekoratif diisi deskripsi panjang</strong> → mengganggu;
+        gunakan <code>alt=""</code>.</li>
+      <li><strong>Mengatur ukuran lewat atribut sampai gepeng</strong> →
+        pertahankan rasio.</li>
+      <li><strong>Path salah</strong> → ikon gambar rusak; cek Network.</li>
+      <li><strong>Mengunggah file 5 MB</strong> → kompres dan ubah dimensi.</li>
+      <li><strong>Menaruh teks penting di gambar</strong> → tidak bisa dibaca
+        mesin pencari atau pembaca layar.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tampilkan <code>assets/produk-buku.svg</code> dengan
+        <code>width="400"</code> dan <code>height="300"</code>, lengkap dengan
+        alt yang menjelaskan isinya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat <code>figure</code> berisi gambar pemandangan dan
+        <code>figcaption</code> yang menyebut lokasi fiktif.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis tiga contoh alt: satu informatif, satu dekoratif, satu
+        fungsional. Jelaskan alasan masing-masing.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat galeri tiga gambar memakai <code>grid</code> sederhana di
+        <code>&lt;style&gt;</code>. Semua gambar harus punya alt yang tepat
+        dan <code>loading="lazy"</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat <code>picture</code> yang menampilkan gambar berbeda pada layar
+        di bawah 600 px dan di atas 600 px. Uji dengan mengubah lebar jendela.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Ambil satu halaman yang gambarnya rusak (path salah, alt kosong,
+        ukuran gepeng), lalu perbaiki semuanya. Dokumentasikan setiap
+        perubahan dalam komentar.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="05_link.html">&larr; Materi 05: Link &amp; Navigasi</a>
+    <a href="07_list.html">Materi 07: List &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 06 · Gambar · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

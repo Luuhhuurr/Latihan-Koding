@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 13 - LAYOUT RESPONSIF
+  =============================================================================
+
+  PRASYARAT : materi 11 (flexbox) dan materi 12 (grid)
+  ESTIMASI  : 55 menit
+  FILE      : 02_layout/13_responsive.html
+
+  PETA BAGIAN:
+    1. Kenapa layout harus responsif
+    2. Media query: anatomi dan cara kerja
+    3. Mobile-first: menulis dari kecil ke besar
+    4. Memilih titik perubahan layout
+    5. Unit responsif: %, vw/vh, clamp(), min(), max()
+    6. Media responsif: gambar, video, rasio
+    7. Demo: pratinjau ponsel, tablet, dan desktop
+    +  Latihan
+
+  CATATAN:
+    Media query TIDAK menambah breakpoint secara otomatis. Dia hanya
+   menyesuaikan rules yang kamu tulis sendiri. Pertanyaan yang sering muncul:
+    "lebar berapa yang harus saya pakai?" Jawabannya hampir selalu "coba
+    perkecil jendela sampai.layout rusak, lalu buat aturan di titik itu".
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 13 — Layout Responsif</title>
+  <meta name="description" content="Materi CSS 13: layout responsif. Media query, pendekatan mobile-first, pemilihan breakpoint, unit responsif seperti clamp() dan vw, serta media gambar yang menyesuaikan.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 13 --- */
+    .demo-13-kotak {
+      border: 2px dashed #7c8db5;
+      border-radius: 10px;
+      padding: .9rem 1rem;
+      background: #fff;
+      font-size: .9rem;
+    }
+
+    /* demo media query yang mengikuti jendela browser sungguhan */
+    .demo-13-langsung {
+      background: #eef0ff;
+      border: 2px solid #4f46e5;
+      border-radius: 10px;
+      padding: .9rem 1rem;
+      font-size: .9rem;
+      color: #312e81;
+    }
+    @media (max-width: 640px) {
+      .demo-13-langsung {
+        background: #fff7ed;
+        border-color: #c2410c;
+        color: #9a3412;
+      }
+    }
+
+    /* batas lebar container supaya layout di dalam demo tidak ikut melar */
+    .demo-13-tambah {
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      gap: .8rem;
+      margin-top: .8rem;
+    }
+    .demo-13-sisi {
+      background: #eef0ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 9px;
+      padding: .6rem;
+      font-size: .82rem;
+      color: #3730a3;
+    }
+    .demo-13-isi {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: .6rem;
+      font-size: .82rem;
+      color: var(--muted);
+    }
+    @media (max-width: 640px) {
+      .demo-13-tambah {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* pratinjau perangkat: container query membuat isi mengikuti lebar
+       kotaknya sendiri, bukan lebar jendela */
+    .demo-13-perangkat {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      align-items: center;
+    }
+    .demo-13-unit { text-align: center; }
+    .demo-13-nama {
+      margin: 0 0 .4rem;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .demo-13-bingkai {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #7c8db5;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(27, 36, 51, .08);
+    }
+    .demo-13-halaman {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      container-type: inline-size;
+      container-name: layar;
+      font-size: 15px;
+      background: #fff;
+    }
+    .demo-13-kepala {
+      background: #312e81;
+      color: #fff;
+      padding: .5rem .7rem;
+      font-weight: 700;
+      font-size: .8rem;
+    }
+    .demo-13-torso {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: .5rem;
+      padding: .6rem;
+    }
+    .demo-13-menu {
+      background: #eef0ff;
+      border-radius: 7px;
+      padding: .5rem;
+      font-size: .72rem;
+      color: #3730a3;
+    }
+    .demo-13-menu div {
+      padding: .12rem 0;
+      border-bottom: 1px solid #d5d8ff;
+    }
+    .demo-13-utama {
+      background: #f8fafc;
+      border-radius: 7px;
+      padding: .5rem;
+      font-size: .72rem;
+      color: #475569;
+    }
+    .demo-13-kaki {
+      background: #f1f5f9;
+      border-top: 1px solid var(--line);
+      padding: .45rem .7rem;
+      font-size: .7rem;
+      color: var(--muted);
+    }
+
+    /* aturan container query: inilah yang berubah-ubah sesuai lebar pratinjau */
+    @container layar (max-width: 500px) {
+      .demo-13-torso { grid-template-columns: 1fr; }
+      .demo-13-menu { display: none; }
+      .demo-13-kepala::after { content: " (menu disembunyikan)"; font-weight: 400; font-size: .72rem; }
+    }
+    @container layar (min-width: 501px) and (max-width: 900px) {
+      .demo-13-torso { grid-template-columns: 110px 1fr; }
+      .demo-13-kepala::after { content: " (dua kolom)"; font-weight: 400; font-size: .72rem; }
+    }
+    @container layar (min-width: 901px) {
+      .demo-13-torso { grid-template-columns: 140px 1fr 160px; }
+      .demo-13-kepala::after { content: " (tiga kolom, ada kolom kanan)"; font-weight: 400; font-size: .72rem; }
+      .demo-13-kanan { display: block; }
+    }
+    .demo-13-kanan {
+      display: none;
+      background: #ecfdf5;
+      border-radius: 7px;
+      padding: .5rem;
+      font-size: .72rem;
+      color: #115e59;
+    }
+
+    /* demo fluid typography */
+    .demo-13-fluid {
+      border: 2px dashed #7c8db5;
+      border-radius: 10px;
+      padding: 1rem;
+      background: #fff;
+    }
+    .demo-13-fluid p {
+      margin: 0;
+      font-size: clamp(1rem, 1rem + 2.5vw, 2rem);
+      line-height: 1.35;
+      color: #312e81;
+    }
+    .demo-13-fluid small {
+      display: block;
+      margin-top: .6rem;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* demo gambar responsif */
+    .demo-13-gambar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: .6rem;
+    }
+    .demo-13-gambar div {
+      background: linear-gradient(135deg, #4f46e5, #0e7490);
+      color: #fff;
+      border-radius: 9px;
+      padding: 1.2rem .6rem;
+      font-size: .8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 13</p>
+    <h1>Layout Responsif</h1>
+    <p class="ringkas">
+      Layout responsif membuat halaman yang sama tetap terbaca dan enak
+      dipakai di ponsel, tablet, maupun monitor lebar. Kuncinya ada dua:
+      media query untukMemberi tahu CSS "kalau ruangnya segitu, ubah
+      begini", dan satuan responsif supaya ukuran ikut menyesuaikan secara
+      halus tanpa titik henti yang terasa.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula–menengah</li>
+      <li>Estimasi: 55 menit</li>
+      <li>Prasyarat: materi 11 (flexbox), materi 12 (grid)</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Kenapa layout harus responsif</a></li>
+      <li><a href="#bagian-2">Media query: anatomi dan cara kerja</a></li>
+      <li><a href="#bagian-3">Mobile-first: menulis dari kecil ke besar</a></li>
+      <li><a href="#bagian-4">Memilih titik perubahan layout</a></li>
+      <li><a href="#bagian-5">Unit responsif</a></li>
+      <li><a href="#bagian-6">Gambar, video, dan rasio</a></li>
+      <li><a href="#bagian-7">Demo: pratinjau perangkat</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menulis media query dengan benar dan menjelaskan kapan aturannya ikut dijalankan.</li>
+      <li>Merangkai aturan CSS dari layar kecil ke layar besar (mobile-first) tanpa menyalin ulang gaya.</li>
+      <li>Menentukan titik perubahan layout berdasarkan isi halaman, bukan berdasarkan daftar perangkat.</li>
+      <li>Memakai satuan responsif seperti <code>%</code>, <code>vw</code>, dan <code>clamp()</code> supaya ukuran mengikuti ruang.</li>
+      <li>Membuat gambar dan video tidak keluar dari wadahnya di layar sempit.</li>
+      <li>Menguji halaman di beberapa lebar sekaligus tanpa berpindah perangkat.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Kenapa layout harus responsif</h2>
+
+    <p>
+      Ponsel kini dipakai lebih lama di tangan orang daripada di meja
+      kerja. Artinya halaman yang hanya dirancang untuk monitor lebar
+      memaksa pembaca untuk mengecilkan halaman, menggulir ke samping, dan
+      membaca teks yang terlalu kecil.
+    </p>
+
+    <p>
+      Layout responsif bukan berarti membuat beberapa halaman terpisah.
+      Itu ide yang salah dan mahal. Yang benar adalah <strong>satu</strong>
+      halaman dengan beberapa aturan yang berlaku pada lebar berbeda, lalu
+     -browser memilih aturan mana yang cocok saat halaman dibuka.
+    </p>
+
+    <h3>Tiga hal yang bisa menyesuaikan</h3>
+    <table>
+      <caption>Objek yang berubah mengikuti lebar layar</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Alat CSS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tata letak</td>
+          <td>Satu kolom di ponsel, dua kolom di tablet, tiga di desktop.</td>
+          <td>Media query, Grid, Flexbox</td>
+        </tr>
+        <tr>
+          <td>Ukuran teks dan spasi</td>
+          <td>Judul besar di monitor, lebih kecil di ponsel.</td>
+          <td><code>clamp()</code>, <code>vw</code>, <code>em</code></td>
+        </tr>
+        <tr>
+          <td>Isi media</td>
+          <td>Gambar mengecil, video menyusut, tabel bisa digulir.</td>
+          <td><code>max-width: 100%</code>, <code>aspect-ratio</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Perhatikan bahwa tidak ada satu pun yang memakai JavaScript. CSS
+      modern sudah cukup untuk hampir semua kebutuhan layout responsif, dan
+      jauh lebih cepat karena tidak perlu menunggu skrip selesai dimuat.
+    </p>
+
+    <aside class="catatan">
+      <strong>Responsif bukan berarti paling sempit</strong>
+      Banyak orang_EQ yang mengira responsif = "dibuat untuk ponsel".
+      Sebenarnya responsif berarti "nyaman dipakai di semua lebar".
+      Desktop tetap penting, dan sering jadi lebar yang paling menantang
+      karena teks jadi terlalu panjang kalau tidak dibatasi.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Media query: anatomi dan cara kerja</h2>
+
+    <p>
+      Media query adalah aturan CSS yang hanya berlaku ketika syaratnya
+      terpenuhi. Bentuk paling umum mengecek lebar area tampilan.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk paling umum</div>
+<pre><code>@media (max-width: 640px) {
+  .kartu-katalog {
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+    </div>
+
+    <p>
+      Bagian-bagian di dalamnya:
+    </p>
+
+    <ul>
+      <li><code>@media</code> — kata kunci yang membuka blok kondisi.</li>
+      <li><code>(max-width: 640px)</code> — syaratnya. Means "selama lebar
+        area tampilan tidak lebih dari 640 piksel".</li>
+      <li>Isi blok — aturan CSS biasa yang hanya dibaca kalau syaratnya
+        benar.</li>
+    </ul>
+
+    <p>
+      Syaratnya bisa digabung dengan <code>and</code>, dan ada beberapa tipe
+      media lain seperti <code>orientation</code>, <code>prefers-color-scheme</code>,
+      dan <code>hover</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menggabungkan syarat</div>
+<pre><code>@media (min-width: 700px) and (max-width: 1024px) {
+  .gambar { column-count: 2; }
+}
+
+@media (min-width: 1025px) {
+  .gambar { column-count: 3; }
+}
+
+@media print {
+  .sisi { display: none; }
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Media query yang mengikuti jendela browser sungguhan</p>
+      <div class="demo-13-langsung">
+        <strong>Kotak ini ikut berubah kalau kamu perkecil jendela.</strong>
+        <p style="margin:.4rem 0 0">
+          Di atas 640 piksel warnanya biru tua. Di bawah atau tepat 640 piksel
+          warnanya berubah jadi oranye dan rulesnya digaris ulang. Coba
+          seret tepi jendela ke kiri dan kanan.
+        </p>
+      </div>
+
+      <div class="demo-13-tambah">
+        <div class="demo-13-sisi">
+          <strong>Sidebar</strong>
+          <p style="margin:.3rem 0 0">Di bawah 640px sidebar ini turun ke
+            bawah konten, bukan samping.</p>
+        </div>
+        <div class="demo-13-isi">
+          <strong>Area konten</strong>
+          <p style="margin:.3rem 0 0">Saat jendela melebar, kolom konten
+            ikut melebar dan comfortable dibaca.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Media query lain yang berguna</h3>
+    <table>
+      <caption>Tipe media yang sering dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tipe</th>
+          <th scope="col">Contoh</th>
+          <th scope="col">Kegunaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>width</code></td>
+          <td><code>(min-width: 768px)</code></td>
+          <td>Pola paling umum untuk layout.</td>
+        </tr>
+        <tr>
+          <td><code>orientation</code></td>
+          <td><code>(orientation: landscape)</code></td>
+          <td>Tablet yang dimiringkan; sering dipakai untuk galeri.</td>
+        </tr>
+        <tr>
+          <td><code>prefers-color-scheme</code></td>
+          <td><code>(prefers-color-scheme: dark)</code></td>
+          <td>Mengikuti tema gelap bawaan sistem.</td>
+        </tr>
+        <tr>
+          <td><code>prefers-reduced-motion</code></td>
+          <td><code>(prefers-reduced-motion: reduce)</code></td>
+          <td>Menonaktifkan animasi untuk pembaca yang sensitif.</td>
+        </tr>
+        <tr>
+          <td><code>hover</code></td>
+          <td><code>(hover: hover)</code></td>
+          <td>Menyesuaikan efek hover yang hanya masuk akal di perangkat tikus.</td>
+        </tr>
+        <tr>
+          <td><code>print</code></td>
+          <td><code>@media print</code></td>
+          <td>Menyembunyikan navigasi saat halaman dicetak.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Aturan di dalam media query tetap ikut dihitung cascade</strong>
+      Media query tidakcreates prioritas baru. Kalau aturan di dalamnya
+      bentrok dengan aturan biasa, yang menang ditentukan spesifisitas dan
+      urutan penulisan, bukan karena berada di dalam blok
+      <code>@media</code>. Ini sering membuat orang mengira media query
+      selalu menang, padahal tidak.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Mobile-first: menulis dari kecil ke besar</h2>
+
+    <p>
+      Ada dua cara menyusun aturan responsif. Yang pertama namanya
+      <em>desktop-first</em>: kamu tulis gaya untuk monitor lebar, lalu
+      tambahkan media query <code>max-width</code> untuk memperbaiki
+      tampilan di layar kecil. Yang kedua <em>mobile-first</em>: gaya dasar
+      ditulis untuk layar kecil, lalu aturan tambahan ditambahkan untuk
+      layar yang lebih lebar.
+    </p>
+
+    <p>
+      Mobile-first hampir selalu lebih baik. Alasannya sederhana: gaya dasar
+      yang ditulis tanpa media query adalah gaya yang berlaku di semua
+      perangkat. Kalau gaya dasar itu sudah benar untuk layar sempit,
+      kamu tidak perlu menyalin ulang apa pun untuk layar lebar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">desktop-first (kurang disarankan)</div>
+<pre><code>.galeri { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 900px) {
+  .galeri { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 600px) {
+  .galeri { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 400px) {
+  .galeri { grid-template-columns: 1fr; }
+}</code></pre>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">mobile-first (disarankan)</div>
+<pre><code>.galeri { grid-template-columns: 1fr; }
+
+@media (min-width: 400px) {
+  .galeri { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 600px) {
+  .galeri { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 900px) {
+  .galeri { grid-template-columns: repeat(4, 1fr); }
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan bedanya. Versi mobile-first tidak pernah menulis ulang
+      aturan <code>grid-template-columns</code> dari nol; setiap media query
+      hanya menambah satu tingkat. Waktu yang dihemat bisa dipakai untuk
+      hal yang lebih penting.
+    </p>
+
+    <h3>Kenapa mobile-first lebih tahan rusak</h3>
+    <p>
+      Dengan gaya dasar satu kolom, halaman tetap terbaca di perangkat
+      mana pun, termasuk perangkat yang belum kamu pikirkan. Media query
+      lalu <em>menambah</em> kemampuan, bukan memperbaiki kemacetan. Kalau
+      ada satu media query yang gagal dimuat karena salah ketik, halaman
+      tetap utuh di ponsel.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh penerapan mobile-first</p>
+      <div class="demo-13-kotak">
+        <p style="margin:0 0 .6rem"><strong>Galeri kartu</strong></p>
+        <div class="demo-13-gambar">
+          <div>Kartu 1</div>
+          <div>Kartu 2</div>
+          <div>Kartu 3</div>
+          <div>Kartu 4</div>
+          <div>Kartu 5</div>
+          <div>Kartu 6</div>
+        </div>
+        <p style="margin:.7rem 0 0">
+          Galeri ini memakai <code>repeat(auto-fit, minmax(140px, 1fr))</code>,
+          jadi jumlah kolom menyesuaikan sendiri tanpa media query sama
+          sekali. Ini contoh layout yang paling hemat: tidak ada breakpoint
+          yang perlu ditulis.
+        </p>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Trik: pakai auto-fit untuk hal yang berulang</strong>
+      Kalau yang kamu ubah hanya "berapa kolom", sering kali
+      <code>auto-fit</code> dengan <code>minmax()</code> sudah cukup dan
+      media query tidak perlu ada sama sekali. Media query baru benar-benar
+      diperlukan ketika urutan, posisi, atau perbandingan antarbagian
+      berubah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Memilih titik perubahan layout</h2>
+
+    <p>
+      Pertanyaan yang paling sering muncul: "lebar berapa yang harus saya
+      pakai untuk breakpoint?" Jawabannya bukan angka dari daftar, tapi
+      titik di mana layout mulai terlihat rusak.
+    </p>
+
+    <h3>Cara mem pragmatically mencari titik</h3>
+    <ol>
+      <li>Buka halaman di layar sempit, lalu perbesar perlahan.</li>
+      <li>Catat lebar ketika teks mulai jadi terlalu panjang, kolom mulai
+        menjauhi isinya, atau elemen mulai saling bertumpuk.</li>
+      <li>Pasang breakpoint sedikit di bawah lebar itu.</li>
+      <li>Ulangi dari layar lebar ke sempit untuk memastikan tidak ada
+        celah yang terlewat.</li>
+    </ol>
+
+    <p>
+      Angka yang sering dipakai (320, 480, 768, 1024, 1280) bukan %.
+      Titik-titik itu adalah titik awal yang masuk akal, bukan standar
+      wajib. Yang penting breakpoint itu muncul dari isi halamanmu
+      sendiri.
+    </p>
+
+    <h3>Fluid, bukan melompat</h3>
+    <p>
+      Salah satu masalah klasik breakpoint adalah halaman berubah drastis:
+      di 767 piksel masih dua kolom, di 768 piksel langsung berubah total.
+      Pembaca yang sedang membaca bisa kehilangan tempat.
+    </p>
+
+    <p>
+      Solusinya: gunakan lebar fluid untuk bagian yang boleh berubah
+      halus (judul, jarak, ukuran gambar), dan biarkan media query hanya
+      menangani perubahan yang memang struktural (jumlah kolom, susunan
+      halaman).
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Judul fluid dengan clamp()</p>
+      <div class="demo-13-fluid">
+        <p>Belajar CSS secara bertahap</p>
+        <small>
+          Ukuran teks ini dihitung dengan
+          <code>clamp(1rem, 1rem + 2.5vw, 2rem)</code>: minimal 1rem,
+          maksimal 2rem, dan di antaranya mengikuti lebar jendela. Tidak ada
+          titik henti sama sekali.
+        </small>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai <code>vw</code> langsung untuk ukuran font</strong>
+      <code>font-size: 5vw</code> membuat teks di ponsel terlalu kecil dan
+      di monitor terlalu besar, dan zoom browser tidak bekerja seperti
+      seharusnya. Yang aman adalah membungkus <code>vw</code> di dalam
+      <code>clamp()</code> supaya ada batas bawah dan batas atas yang
+      kamu tentukan sendiri.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Unit responsif</h2>
+
+    <p>
+      Media query mengubah aturan saat melewati titik tertentu. Satuan
+      responsif bekerja lebih halus: ukurannya bergeser terus mengikuti
+      ruang yang tersedia.
+    </p>
+
+    <table>
+      <caption>Satuan yang umum dipakai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Satuan</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>%</code></td>
+          <td>Persen dari elemen induk.</td>
+          <td>Untuk lebar. Persen tinggi butuh tinggi induk yang pasti.</td>
+        </tr>
+        <tr>
+          <td><code>vw</code> / <code>vh</code></td>
+          <td>Persen dari lebar atau tinggi area tampilan.</td>
+          <td><code>vw</code> juga memperhitungkan scrollbar, jadi
+            <code>100vw</code> bisa sedikit melebar.</td>
+        </tr>
+        <tr>
+          <td><code>vmin</code> / <code>vmax</code></td>
+          <td>Sisi yang lebih kecil atau lebih besar.</td>
+          <td>Cocok untuk ukuran yang harus muat di orientasi apa pun.</td>
+        </tr>
+        <tr>
+          <td><code>rem</code></td>
+          <td>Berdasarkan ukuran font elemen akar.</td>
+          <td>Satuan paling aman untuk teks dan jarak.</td>
+        </tr>
+        <tr>
+          <td><code>em</code></td>
+          <td>Berdasarkan ukuran font elemen itu sendiri.</td>
+          <td>Bagus untuk padding yang ikut membesar bersama teks.</td>
+        </tr>
+        <tr>
+          <td><code>ch</code></td>
+          <td>Lebar karakter nol.</td>
+          <td>Perkiraan lebar kolom teks yang enak dibaca.</td>
+        </tr>
+        <tr>
+          <td><code>svh</code> / <code>dvh</code> / <code>lvh</code></td>
+          <td>Tinggi viewport saat address bar tersembunyi atau tampil.</td>
+          <td>Menyelesaikan masalah bilah browser di ponsel.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Fungsi clamp(), min(), dan max()</h3>
+    <p>
+      Tiga fungsi ini membuat aturan tanpa perlu media query:
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menyatukan batas minimum, ideal, dan maksimum</div>
+<pre><code>/* minimal 1rem, ideal 1rem + 2.5vw, maksimal 2rem */
+font-size: clamp(1rem, 1rem + 2.5vw, 2rem);
+
+/* lebar minimal 280px, maksimal 640px, di tengah-tengah ruang */
+width: min(640px, 100%);
+
+/* jarak minimal 1rem, tapi selalu minimal 8% dari lebar */
+padding: max(1rem, 8%);</code></pre>
+    </div>
+
+    <p>
+      <code>clamp()</code> membaca dari kiri ke kanan: nilai paling kiri
+      adalah batas bawah, nilai tengah adalah nilai ideal, nilai paling
+      kanan adalah batas atas. Karena itu <code>clamp(1rem, ..., 2rem)</code>
+      selalu menghasilkan sesuatu di antara 1rem dan 2rem, apa pun lebar
+      layarnya.
+    </p>
+
+    <aside class="catatan">
+      <strong>min() dan max() bukan kebalikan</strong>
+      <code>min(640px, 100%)</code> mengambil nilai yang <em>paling
+      kecil</em> dari keduanya, sedangkan <code>max(1rem, 8%)</code>
+      mengambil yang <em>paling besar</em>. Untuk lebar container,
+      <code>min()</code> berguna karena hasilnya tidak akan pernah melebihi
+      ruang yang ada.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Gambar, video, dan rasio</h2>
+
+    <p>
+      Media di dalam halaman sering kali merusak layout paling cepat.
+      Gambar berukuran asli 2000 piksel di dalam kolom 600 piksel akan
+      meluber dan membuat seluruh halaman bisa digulir ke samping.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perlindungan minimum untuk media</div>
+<pre><code>img, video, svg {
+  max-width: 100%;
+  height: auto;
+}</code></pre>
+    </div>
+
+    <p>
+      Aturan ini hampir selalu ada di reset CSS modern. Tanpa
+      <code>height: auto</code>, gambar hanya akan mengecilkan lebarnya
+      tetapi tingginya tetap, jadi bentuknya berubah.
+    </p>
+
+    <h3>Menjaga rasio gambar tetap</h3>
+    <p>
+      Kalau kamu menentukan tinggi dan lebar secara manual, rasio gambar
+      bisa berubah dan fotomu jadi gepeng. Properti
+      <code>aspect-ratio</code> menyelesaikan itu: kamu menentukan satu
+      sisi, sisi lain mengikuti.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menjaga rasio 16:9</div>
+<pre><code>.video {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  object-fit: cover;
+}
+
+.gambar-avatar {
+  aspect-ratio: 1 / 1;
+  width: 3.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}</code></pre>
+    </div>
+
+    <h3>Tabel yang meluber</h3>
+    <p>
+      Tabel adalah satu-satunya bagian halaman yang secara wajar lebih
+      lebar dari layar ponsel. Dua pilihan: ubah tabel menjadi daftar
+      bertumpuk di layar kecil, atau bungkus tabel dengan wadah yang bisa
+      digulir mendatar.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">wadah tabel yang bisa digulir</div>
+<pre><code>.wadah-tabel {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Cek satu halaman denganzoom 200%</strong>
+      Salah satu syarat aksesibilitas yang paling sering terlewat. Buka
+      halaman, tekan <kbd>Ctrl</kbd> + <kbd>+</kbd> sampai 200%, lalu
+      periksa apakah ada teks yang terpotong atau tumpang tindih. Layout
+      yang baik di layar 360 piksel biasanya juga baik di zoom 200%.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Demo: pratinjau ponsel, tablet, dan desktop</h2>
+
+    <p>
+      Menguji responsif biasanya berarti berpindah perangkat atau
+      menggeser jendela browser. Supaya lebih cepat, halaman ini
+      menampilkan tiga lebar sekaligus dalam bentuk perangkat tiruan.
+    </p>
+
+    <p>
+      Isi di dalam setiap bingkai dirender pada lebar aslinya (360, 768,
+      dan 1200 piksel), lalu hanya diperkecil dengan
+      <code>transform: scale()</code> supaya muat di halaman. Karena
+      penempatan dihitung pada lebar asli, tata letaknya persis seperti
+      di perangkat sungguhan.
+    </p>
+
+    <aside class="catatan">
+      <strong>Kenapa demo ini memakai container query</strong>
+      Media query selalu mengacu pada lebar jendela browser, jadi di dalam
+      halaman ini media query hanya akan melihat satu lebar saja.
+      <strong>Container query</strong> (<code>@container</code>) berbeda:
+      dia menanyakan lebar wadahnya sendiri. Karena itu pratinjau di bawah
+      bisa menampilkan tiga lebar berbeda sekaligus di halaman yang sama.
+      Aturan responsive yang kamu tulis di materi ini tetap sama
+      bentuknya, hanya objek yang jadi sumber keadaannya berbeda.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Tiga lebar, satu sumber kode</p>
+      <div class="demo-13-perangkat">
+
+        <div class="demo-13-unit">
+          <p class="demo-13-nama">Ponsel — 360 px</p>
+          <div class="demo-13-bingkai" style="width:288px;height:272px">
+            <div class="demo-13-halaman" style="width:360px;height:340px;transform:scale(.8)">
+              <div class="demo-13-kepala">Judul Aplikasi</div>
+              <div class="demo-13-torso">
+                <div class="demo-13-menu">
+                  <div>Beranda</div>
+                  <div>Produk</div>
+                  <div>Artikel</div>
+                </div>
+                <div class="demo-13-utama">
+                  Konten utama. Di lebar 360 piksel, kolom menu disembunyikan
+                  dan konten memakai lebar penuh.
+                </div>
+                <div class="demo-13-kanan">Konten tambahan</div>
+              </div>
+              <div class="demo-13-kaki">© 2026 · Halaman satu kolom</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-13-unit">
+          <p class="demo-13-nama">Tablet — 768 px</p>
+          <div class="demo-13-bingkai" style="width:422px;height:187px">
+            <div class="demo-13-halaman" style="width:768px;height:340px;transform:scale(.55)">
+              <div class="demo-13-kepala">Judul Aplikasi</div>
+              <div class="demo-13-torso">
+                <div class="demo-13-menu">
+                  <div>Beranda</div>
+                  <div>Produk</div>
+                  <div>Artikel</div>
+                </div>
+                <div class="demo-13-utama">
+                  Konten utama. Di lebar 768 piksel, menu muncul kembali di
+                  sebelah kiri dan konten menjadi dua kolom.
+                </div>
+                <div class="demo-13-kanan">Konten tambahan</div>
+              </div>
+              <div class="demo-13-kaki">© 2026 · Halaman dua kolom</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-13-unit">
+          <p class="demo-13-nama">Desktop — 1200 px</p>
+          <div class="demo-13-bingkai" style="width:504px;height:143px">
+            <div class="demo-13-halaman" style="width:1200px;height:340px;transform:scale(.42)">
+              <div class="demo-13-kepala">Judul Aplikasi</div>
+              <div class="demo-13-torso">
+                <div class="demo-13-menu">
+                  <div>Beranda</div>
+                  <div>Produk</div>
+                  <div>Artikel</div>
+                </div>
+                <div class="demo-13-utama">
+                  Konten utama. Di lebar 1200 piksel, muncul kolom tambahan
+                  di sebelah kanan sehingga halaman jadi tiga kolom.
+                </div>
+                <div class="demo-13-kanan">
+                  Konten tambahan. Di desktop, ruang kosong di samping bisa
+                  diisi kolom ketiga tanpa membuat teks terlalu lebar.
+                </div>
+              </div>
+              <div class="demo-13-kaki">© 2026 · Halaman tiga kolom</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <p style="margin:.8rem 0 0">
+        Perhatikan judul di setiap kepala: kalimatnya berubah mengikuti
+        lebar wadahnya, dan itu semua berasal dari tiga aturan
+        <code>@container</code> yang saling menimpa. Tidak ada JavaScript
+        dan tidak ada gambar yang di-<em>resize</em> oleh browser.
+      </p>
+    </div>
+
+    <h3>Cara menguji milikmu sendiri</h3>
+    <ol>
+      <li>Buka DevTools lalu aktifkan mode perangkat (ikon ponsel di pojok
+        DevTools).</li>
+      <li>Pilih beberapa lebar yang mewakili kelas perangkat: 360, 768,
+        1200, dan 1440.</li>
+      <li>Urutkan lebarnya dari kecil ke besar, lalu periksa di mana
+        layout mulai terasa janggal.</li>
+      <li>Tulis breakpoint berdasarkan temuan itu, bukan berdasarkan
+        daftar perangkat.</li>
+    </ol>
+
+    <aside class="tips">
+      <strong>Uji juga kondisi yang tidak menyenangkan</strong>
+      Tampilan dengan font diperbesar 200%, tampilan dengan teks sangat
+      panjang (tidak ada kata yang bisa dipecah), dan tampilan dengan
+      zoom browser 150% sering menentukan breakpoint akhirmu. Layout yang
+      hanya rapi pada kondisi ideal akan pecah begitu pembaca mengubah
+      pengaturannya sendiri.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di folder
+      <code>latihan-13/</code>, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat satu kotak yang warnanya berubah ketika lebar jendela kurang
+        dari 640 piksel. Jelaskan bedanya <code>max-width</code> dan
+        <code>min-width</code> dalam satu kalimat.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis aturan <code>mobile-first</code> untuk galeri yang memiliki
+        satu kolom di ponsel, dua kolom di tablet, dan empat kolom di
+        desktop. Berapa banyak kali kamu menulis ulang
+        <code>grid-template-columns</code>?
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah aturan galeri tadi menjadi <code>desktop-first</code>.
+        Bandingkan jumlah aturan yang kamu tulis dan jelaskan kenapa
+        versi <code>mobile-first</code> lebih mudah dirawat.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis satu aturan <code>font-size</code> dengan <code>clamp()</code>
+        yang membesar dari 1rem ke 2,4rem. Uji dengan menggeser jendela,
+        lalu jelaskan nilai mana yang berperan sebagai batas bawah dan batas
+        atas.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat halaman artikel dengan sidebar dan konten. Cari lebar di mana
+        sidebar mulai membuat teks konten terasa sempit, lalu buat
+        breakpoint berdasarkan temuan itu. Tuliskan angka breakpoint yang
+        kamu pakai dan alasannya.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun pratinjau tiga lebar di dalam satu halaman seperti bagian 7.
+        Gunakan <code>@container</code> agar ketiga pratinjau bisa punya
+        tata letak berbeda. Jelaskan secara singkat apa yang membuat
+        <code>@container</code> lebih cocok untuk pratinjau internal
+        dibanding <code>@media</code>.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="12_grid.html">&larr; Materi 12: CSS Grid</a>
+    <a href="14_variabel_tema.html">Materi 14: Variabel &amp; Tema &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 13 · Layout Responsif · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

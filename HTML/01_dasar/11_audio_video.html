@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 11 - AUDIO & VIDEO
+  =============================================================================
+
+  PRASYARAT : Materi 10
+  ESTIMASI  : 35 menit
+  FILE      : 01_dasar/11_audio_video.html
+
+  PETA BAGIAN:
+    1. Elemen audio
+    2. Elemen video
+    3. Sumber alternatif dan format
+    4. Subtitle dengan track
+    5. Autoplay, preload, dan kebijakan browser
+    6. Aksesibilitas media
+    7. Kesalahan umum
+    +  Latihan
+
+  ASET:
+    ../assets/audio-contoh.wav
+    ../assets/video-contoh.mp4
+    ../assets/video-contoh.jpg   (poster)
+    ../assets/video-contoh.vtt   (subtitle)
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 11 — Audio &amp; Video</title>
+  <meta name="description" content="Materi HTML 11: audio, video, source, controls, poster, track, format media, autoplay, dan aksesibilitas.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 11</p>
+    <h1>Audio &amp; Video</h1>
+    <p class="ringkas">
+      HTML bisa memutar media tanpa plugin. Materi ini memakai file lokal di
+      folder <code>assets/</code>, jadi semua demo tetap berjalan tanpa
+      internet.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: Materi 10</li>
+      <li>Aset: audio, video, poster, subtitle</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Elemen audio</a></li>
+      <li><a href="#bagian-2">Elemen video</a></li>
+      <li><a href="#bagian-3">Format &amp; sumber</a></li>
+      <li><a href="#bagian-4">Subtitle</a></li>
+      <li><a href="#bagian-5">Autoplay &amp; preload</a></li>
+      <li><a href="#bagian-6">Aksesibilitas</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menampilkan audio dan video dengan kontrol bawaan.</li>
+      <li>Menyediakan beberapa format sumber.</li>
+      <li>Menambahkan poster dan subtitle.</li>
+      <li>Memahami kebijakan autoplay dan implikasi aksesibilitas.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Elemen audio</h2>
+
+    <div class="kode">
+      <div class="kode-judul">audio sederhana</div>
+<pre><code>&lt;audio controls&gt;
+  &lt;source src="../assets/audio-contoh.wav" type="audio/wav"&gt;
+  Browser kamu tidak mendukung elemen audio.
+  &lt;a href="../assets/audio-contoh.wav"&gt;Unduh file audio&lt;/a&gt;
+&lt;/audio&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Coba putar (contoh melodi 2 detik)</p>
+      <audio controls>
+        <source src="../assets/audio-contoh.wav" type="audio/wav">
+        Browser kamu tidak mendukung elemen audio.
+        <a href="../assets/audio-contoh.wav">Unduh file audio</a>
+      </audio>
+      <p style="margin:.6rem 0 0;font-size:.9rem;color:var(--muted)">
+        Tanpa atribut <code>controls</code>, audio tetap dimuat tetapi tidak
+        ada tombol putar — hampir tidak berguna bagi pengunjung.
+      </p>
+    </div>
+
+    <table>
+      <caption>Atribut audio</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>controls</code></td><td>Menampilkan kontrol putar, volume, progres.</td></tr>
+        <tr><td><code>preload</code></td><td><code>none</code>, <code>metadata</code>, atau <code>auto</code>.</td></tr>
+        <tr><td><code>loop</code></td><td>Mengulang otomatis.</td></tr>
+        <tr><td><code>muted</code></td><td>Mulai dalam keadaan tanpa suara.</td></tr>
+        <tr><td><code>autoplay</code></td><td>Mencoba memutar otomatis (sering diblokir).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Elemen video</h2>
+
+    <div class="kode">
+      <div class="kode-judul">video dengan poster</div>
+<pre><code>&lt;video controls width="480" height="270"
+       poster="../assets/video-contoh.jpg"&gt;
+  &lt;source src="../assets/video-contoh.mp4" type="video/mp4"&gt;
+  &lt;track src="../assets/video-contoh.vtt"
+         kind="captions" srclang="id"
+         label="Bahasa Indonesia" default&gt;
+  Browser kamu tidak mendukung elemen video.
+&lt;/video&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Contoh video lokal (pola uji 4 detik)</p>
+      <video controls width="480" height="270"
+             poster="../assets/video-contoh.jpg"
+             style="max-width:100%;border-radius:10px;background:#000">
+        <source src="../assets/video-contoh.mp4" type="video/mp4">
+        <track src="../assets/video-contoh.vtt"
+               kind="captions" srclang="id"
+               label="Bahasa Indonesia" default>
+        Browser kamu tidak mendukung elemen video.
+        <a href="../assets/video-contoh.mp4">Unduh video</a>
+      </video>
+      <p style="margin:.6rem 0 0;font-size:.9rem;color:var(--muted)">
+        Klik tombol <strong>CC</strong> di kontrol untuk mengaktifkan subtitle
+        dari file <code>.vtt</code>.
+      </p>
+    </div>
+
+    <table>
+      <caption>Atribut video</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>controls</code></td><td>Kontrol pemutaran.</td></tr>
+        <tr><td><code>width</code>, <code>height</code></td><td>Ukuran tampilan; jaga rasio 16:9.</td></tr>
+        <tr><td><code>poster</code></td><td>Gambar sebelum video diputar.</td></tr>
+        <tr><td><code>playsinline</code></td><td>Putar di dalam halaman pada iOS (tidak otomatis layar penuh).</td></tr>
+        <tr><td><code>muted</code></td><td>Tanpa suara; syarat umum autoplay.</td></tr>
+        <tr><td><code>loop</code></td><td>Ulang terus-menerus.</td></tr>
+        <tr><td><code>preload</code></td><td>Seberapa banyak data dimuat di awal.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Format &amp; sumber alternatif</h2>
+
+    <p>
+      Browser berbeda dalam mendukung codec. Sediakan beberapa
+      <code>&lt;source&gt;</code>; browser memakai yang pertama didukung.
+    </p>
+
+    <table>
+      <caption>Format media umum</caption>
+      <thead>
+        <tr><th scope="col">Media</th><th scope="col">Format</th><th scope="col">MIME type</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Video</td><td>MP4 (H.264 + AAC)</td><td><code>video/mp4</code></td></tr>
+        <tr><td>Video</td><td>WebM (VP9/AV1)</td><td><code>video/webm</code></td></tr>
+        <tr><td>Audio</td><td>MP3</td><td><code>audio/mpeg</code></td></tr>
+        <tr><td>Audio</td><td>AAC / M4A</td><td><code>audio/mp4</code></td></tr>
+        <tr><td>Audio</td><td>Ogg Vorbis</td><td><code>audio/ogg</code></td></tr>
+        <tr><td>Audio</td><td>WAV</td><td><code>audio/wav</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">beberapa sumber</div>
+<pre><code>&lt;video controls width="480" height="270"&gt;
+  &lt;source src="video.webm" type="video/webm"&gt;
+  &lt;source src="video.mp4" type="video/mp4"&gt;
+  Teks ini muncul jika tidak ada format yang didukung.
+&lt;/video&gt;</code></pre>
+    </div>
+
+    <p>
+      Urutan <code>source</code> bukan jaminan kualitas terbaik; browser memilih
+      yang didukung. Letakkan format yang paling Anda inginkan lebih dulu, tetapi
+      pastikan semuanya benar-benar tersedia.
+    </p>
+
+    <aside class="tips">
+      <strong>Ukuran file</strong>
+      Video adalah aset terberat. Kompres dengan resolusi sesuai tampilan
+      (misalnya 720p), bitrate wajar, dan jangan memuat video yang tidak
+      ditonton. Untuk video latar pendek, pertimbangkan <code>muted</code> +
+      <code>loop</code> + <code>playsinline</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Subtitle dengan track</h2>
+
+    <p>
+      <code>track</code> menempelkan berkas subtitle berformat WebVTT
+      (<code>.vtt</code>) ke media. Ini penting untuk pengguna tunarungu dan
+      siapa pun yang menonton tanpa suara.
+    </p>
+
+    <table>
+      <caption>Nilai kind pada track</caption>
+      <thead>
+        <tr><th scope="col">kind</th><th scope="col">Isi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>captions</code></td><td>Transkripsi + efek suara, untuk tunarungu.</td></tr>
+        <tr><td><code>subtitles</code></td><td>Terjemahan dialog.</td></tr>
+        <tr><td><code>descriptions</code></td><td>Deskripsi visual untuk tunanetra.</td></tr>
+        <tr><td><code>chapters</code></td><td>Penanda bab.</td></tr>
+        <tr><td><code>metadata</code></td><td>Data untuk JavaScript.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">video-contoh.vtt</div>
+<pre><code>WEBVTT
+
+00:00:00.000 --&gt; 00:00:02.000
+Contoh video lokal untuk latihan elemen video.
+
+00:00:02.000 --&gt; 00:00:04.000
+Video ini tetap bisa diputar tanpa internet.</code></pre>
+    </div>
+
+    <p>
+      Atribut <code>default</code> membuat track langsung aktif (jika
+      pengaturan browser mengizinkan). <code>srclang</code> menyatakan bahasa,
+      <code>label</code> adalah nama yang muncul di menu.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Subtitle bukan transkrip lengkap</strong>
+      Untuk aksesibilitas terbaik, sediakan juga transkrip teks di bawah
+      video. Subtitle hanya menampilkan potongan dialog pada waktunya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Autoplay, preload, dan kebijakan browser</h2>
+
+    <p>
+      Browser modern memblokir autoplay bersuara agar tidak mengagetkan
+      pengguna. Autoplay biasanya hanya berhasil jika video <code>muted</code>
+      atau pengguna sudah berinteraksi dengan halaman.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">latar video yang aman</div>
+<pre><code>&lt;video autoplay muted loop playsinline
+       width="640" height="360" poster="poster.jpg"&gt;
+  &lt;source src="latar.mp4" type="video/mp4"&gt;
+&lt;/video&gt;</code></pre>
+    </div>
+
+    <p>
+      <code>preload</code> mengatur pemuatan awal:
+    </p>
+    <ul>
+      <li><code>none</code> — hemat kuota; pengguna menekan play dulu.</li>
+      <li><code>metadata</code> — memuat durasi/ukuran saja (sering jadi
+        default).</li>
+      <li><code>auto</code> — browser boleh memuat sebanyak mungkin.</li>
+    </ul>
+
+    <p>
+      Gunakan <code>preload="none"</code> untuk media yang tidak langsung
+      ditonton, terutama di halaman dengan banyak video.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Aksesibilitas media</h2>
+
+    <ul>
+      <li><strong>Selalu sediakan <code>controls</code></strong> agar pengguna
+        bisa menjeda, mengatur volume, dan mencari posisi.</li>
+      <li><strong>Subtitle/caption</strong> untuk setiap video berisi dialog.</li>
+      <li><strong>Transkrip</strong> untuk audio dan video penting.</li>
+      <li><strong>Jangan autoplay bersuara</strong>; jika terpaksa, mulai
+        <code>muted</code> dan beri tombol unmute.</li>
+      <li><strong>Hindari kilatan</strong> lebih dari tiga kali per detik
+        (risiko fotosensitif).</li>
+      <li><strong>Judul/konteks</strong>: jelaskan video tentang apa sebelum
+        pemutar, bukan hanya “video.mp4”.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Pola yang baik</p>
+      <p style="margin-top:0">
+        <strong>Demo: pola uji 4 detik</strong> — video pendek tanpa dialog
+        untuk mencoba kontrol pemutar.
+      </p>
+      <video controls width="480" height="270"
+             poster="../assets/video-contoh.jpg"
+             preload="metadata"
+             style="max-width:100%;border-radius:10px;background:#000">
+        <source src="../assets/video-contoh.mp4" type="video/mp4">
+        <track src="../assets/video-contoh.vtt" kind="captions"
+               srclang="id" label="Bahasa Indonesia" default>
+        Browser kamu tidak mendukung elemen video.
+      </video>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Lupa <code>controls</code></strong> → media tidak bisa
+        dimainkan pengunjung.</li>
+      <li><strong>Autoplay bersuara</strong> → diblokir browser dan mengganggu.</li>
+      <li><strong>Satu format saja</strong> → sebagian browser tidak bisa
+        memutar.</li>
+      <li><strong>Rasio video gepeng</strong> → <code>width</code> dan
+        <code>height</code> tidak sesuai rasio asli.</li>
+      <li><strong>Tanpa <code>poster</code></strong> → kotak hitam sebelum
+        diputar.</li>
+      <li><strong>Tanpa caption</strong> → tidak dapat diakses pengguna
+        tunarungu.</li>
+      <li><strong>Path <code>.vtt</code> salah</strong> → subtitle tidak muncul
+        tanpa pesan jelas.</li>
+      <li><strong>Meng-host video besar</strong> → lambat; pertimbangkan
+        layanan video atau kompresi.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tampilkan <code>audio-contoh.wav</code> dengan kontrol dan teks
+        fallback berisi link unduhan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tampilkan <code>video-contoh.mp4</code> ukuran 480×270 dengan poster.
+        Jelaskan fungsi poster.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tambahkan track subtitle dari <code>video-contoh.vtt</code> dan aktifkan
+        <code>default</code>. Uji tombol CC.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat dua <code>source</code> video (MP4 dan WebM) memakai file yang
+        sama. Jelaskan mengapa menyediakan dua format itu penting.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat video latar yang autoplay, muted, loop, playsinline, dan
+        <code>preload="none"</code>. Jelaskan mengapa tanpa <code>muted</code>
+        biasanya gagal.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Galeri Media” berisi satu audio, dua video, caption, dan
+        transkrip teks. Semua media harus punya konteks yang jelas dan bisa
+        diputar tanpa internet.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="10_karakter_entity.html">&larr; Materi 10: Karakter &amp; Entity</a>
+    <a href="12_form_dasar.html">Materi 12: Form Dasar &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 11 · Audio &amp; Video · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

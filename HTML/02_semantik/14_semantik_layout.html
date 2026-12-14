@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 14 - LAYOUT SEMANTIK
+  =============================================================================
+
+  PRASYARAT : Materi 13
+  ESTIMASI  : 40 menit
+  FILE      : 02_semantik/14_semantik_layout.html
+
+  PETA BAGIAN:
+    1. Mengapa elemen semantik
+    2. Peta elemen layout
+    3. article vs section vs div
+    4. Aturan landmark dan heading
+    5. Wireframe halaman
+    6. Studi kasus blog
+    7. Kesalahan umum
+    +  Latihan
+
+  FILE TERKAIT:
+    contoh-layout.html  - halaman utuh yang bisa dibuka
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 14 — Layout Semantik</title>
+  <meta name="description" content="Materi HTML 14: header, nav, main, section, article, aside, footer, landmark, dan perbedaan section article div.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 02_semantik · Materi 14</p>
+    <h1>Layout Semantik</h1>
+    <p class="ringkas">
+      Halaman yang semua bagiannya <code>div</code> tetap bisa tampil bagus.
+      Tetapi hanya halaman semantik yang bisa dinavigasi pembaca layar, dipahami
+      mesin pencari, dan dirawat manusia.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: Materi 13</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Mengapa semantik</a></li>
+      <li><a href="#bagian-2">Peta elemen</a></li>
+      <li><a href="#bagian-3">article, section, div</a></li>
+      <li><a href="#bagian-4">Landmark &amp; heading</a></li>
+      <li><a href="#bagian-5">Wireframe</a></li>
+      <li><a href="#bagian-6">Studi kasus</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Memilih elemen layout berdasarkan makna, bukan tampilan.</li>
+      <li>Membedakan <code>article</code>, <code>section</code>, dan <code>div</code>.</li>
+      <li>Menyusun landmark halaman yang benar.</li>
+      <li>Membuat outline heading yang konsisten dengan layout.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Mengapa elemen semantik</h2>
+
+    <p>
+      <code>&lt;div class="header"&gt;</code> dan <code>&lt;header&gt;</code>
+      bisa terlihat sama setelah diberi CSS. Bedanya ada pada informasi yang
+      dibawa ke browser dan alat bantu:
+    </p>
+
+    <table>
+      <caption>Manfaat elemen semantik</caption>
+      <thead>
+        <tr><th scope="col">Pihak</th><th scope="col">Yang didapat</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pembaca layar</td><td>Daftar landmark: “navigasi”, “konten utama”, “pelengkap”.</td></tr>
+        <tr><td>Mesin pencari</td><td>Petunjuk bagian mana konten utama dan mana navigasi.</td></tr>
+        <tr><td>Pengembang</td><td>Kode lebih mudah dibaca tanpa menghafal nama class.</td></tr>
+        <tr><td>Mode pembaca</td><td>Browser bisa menampilkan hanya artikel, melewati menu.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Semantik tidak otomatis “bagus”</strong>
+      Memakai <code>section</code> untuk semua hal juga salah. Elemen semantik
+      harus mencerminkan <strong>peran</strong> bagian itu, bukan sekadar
+      pengganti <code>div</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Peta elemen layout</h2>
+
+    <table>
+      <caption>Elemen layout dan perannya</caption>
+      <thead>
+        <tr><th scope="col">Elemen</th><th scope="col">Peran</th><th scope="col">Catatan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>header</code></td><td>Pembuka bagian: logo, judul, navigasi.</td><td>Boleh lebih dari satu (header artikel juga boleh).</td></tr>
+        <tr><td><code>nav</code></td><td>Kumpulan tautan navigasi.</td><td>Beri <code>aria-label</code> jika ada beberapa nav.</td></tr>
+        <tr><td><code>main</code></td><td>Konten utama halaman.</td><td>Hanya satu per halaman, tidak di dalam <code>header</code>/<code>footer</code>.</td></tr>
+        <tr><td><code>article</code></td><td>Konten mandiri: postingan, berita, kartu produk.</td><td>Harus bermakna jika dipindah ke halaman lain.</td></tr>
+        <tr><td><code>section</code></td><td>Kelompok tematik dengan judul.</td><td>Sebaiknya punya heading sendiri.</td></tr>
+        <tr><td><code>aside</code></td><td>Konten pelengkap: sidebar, catatan, iklan.</td><td>Bukan bagian alur utama.</td></tr>
+        <tr><td><code>footer</code></td><td>Penutup: hak cipta, kontak, tautan sekunder.</td><td>Boleh lebih dari satu.</td></tr>
+        <tr><td><code>div</code></td><td>Tidak punya makna; hanya wadah.</td><td>Untuk layout/CSS ketika tidak ada elemen yang cocok.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">kerangka halaman</div>
+<pre><code>&lt;body&gt;
+  &lt;header&gt;
+    &lt;h1&gt;Nama Situs&lt;/h1&gt;
+    &lt;nav aria-label="Navigasi utama"&gt;...&lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;article&gt;...&lt;/article&gt;
+    &lt;aside&gt;...&lt;/aside&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;...&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> article vs section vs div</h2>
+
+    <div class="grid-3">
+      <div class="kartu">
+        <h3>article</h3>
+        <p>Mandiri dan bisa berdiri sendiri: satu postingan blog, satu berita,
+          satu kartu produk, satu komentar.</p>
+      </div>
+      <div class="kartu">
+        <h3>section</h3>
+        <p>Bagian tematik di dalam halaman/artikel, biasanya punya heading:
+          “Bahan”, “Langkah”, “FAQ”.</p>
+      </div>
+      <div class="kartu">
+        <h3>div</h3>
+        <p>Tidak punya makna. Dipakai jika hanya butuh wadah CSS atau
+          JavaScript.</p>
+      </div>
+    </div>
+
+    <p>Uji sederhana: <strong>apakah bagian ini masih masuk akal jika dipindah
+      ke halaman lain?</strong></p>
+    <ul>
+      <li>Ya → kemungkinan <code>article</code>.</li>
+      <li>Tidak, tetapi punya topik dan judul → <code>section</code>.</li>
+      <li>Tidak, dan hanya untuk tata letak → <code>div</code>.</li>
+    </ul>
+
+    <div class="kode">
+      <div class="kode-judul">contoh blog</div>
+<pre><code>&lt;main&gt;
+  &lt;article&gt;
+    &lt;header&gt;
+      &lt;h2&gt;Cara Menyeduh Kopi&lt;/h2&gt;
+      &lt;p&gt;&lt;time datetime="2026-11-28"&gt;28 November 2026&lt;/time&gt;&lt;/p&gt;
+    &lt;/header&gt;
+
+    &lt;section&gt;
+      &lt;h3&gt;Bahan&lt;/h3&gt;
+      &lt;ul&gt;...&lt;/ul&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;h3&gt;Langkah&lt;/h3&gt;
+      &lt;ol&gt;...&lt;/ol&gt;
+    &lt;/section&gt;
+  &lt;/article&gt;
+
+  &lt;aside&gt;
+    &lt;h2&gt;Artikel lain&lt;/h2&gt;
+    ...
+  &lt;/aside&gt;
+&lt;/main&gt;</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong><code>section</code> tanpa heading</strong>
+      Jika tidak ada judul dan tidak ada tema jelas, jangan pakai
+      <code>section</code>. Gunakan <code>div</code>. Pembaca layar bisa
+      menampilkan daftar section yang isinya membingungkan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Aturan landmark dan heading</h2>
+
+    <ul>
+      <li><strong>Satu <code>main</code></strong> per halaman. Jangan menaruhnya
+        di dalam <code>header</code>, <code>nav</code>, <code>aside</code>, atau
+        <code>footer</code>.</li>
+      <li><strong>Semua konten utama</strong> ada di dalam <code>main</code>;
+        menu, sidebar, dan footer di luarnya.</li>
+      <li><strong>Beberapa <code>nav</code></strong> boleh, tetapi beri
+        <code>aria-label</code> berbeda: “Navigasi utama”, “Navigasi footer”.</li>
+      <li><strong>Heading mengikuti struktur</strong>: h1 di header, h2 untuk
+        bagian utama, h3 untuk sub-bagian.</li>
+      <li><strong>Jangan memakai heading untuk memperbesar teks</strong>; itu
+        tugas CSS.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Landmark yang bisa kamu temui di halaman ini</p>
+      <ul style="margin:0">
+        <li><code>header</code> — judul materi (bukan bagian konten utama).</li>
+        <li><code>nav</code> — daftar isi.</li>
+        <li><code>main</code> — seluruh penjelasan materi.</li>
+        <li><code>section</code> — setiap “Bagian 1..7”.</li>
+        <li><code>footer</code> — penutup halaman.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Wireframe halaman</h2>
+
+    <p>
+      Ini gambaran kasar tata letak yang akan kamu bangun di proyek. Kotak
+      berlabel menunjukkan elemen semantiknya.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Wireframe (bukan halaman sungguhan)</p>
+      <div style="border:2px solid #94a3b8;border-radius:8px;padding:.6rem;background:#fff">
+        <div style="border:2px dashed #4f46e5;padding:.6rem;margin-bottom:.5rem;background:#eef0ff">
+          <strong>&lt;header&gt;</strong> — logo + judul situs
+          <div style="border:1px solid #94a3b8;padding:.4rem;margin-top:.4rem;background:#fff">
+            <strong>&lt;nav&gt;</strong> — Beranda · Tentang · Kontak
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:.5rem">
+          <div style="border:2px dashed #0e7490;padding:.6rem;background:#ecfeff">
+            <strong>&lt;main&gt;</strong>
+            <div style="border:1px solid #94a3b8;padding:.4rem;margin-top:.4rem;background:#fff">
+              <strong>&lt;article&gt;</strong> — konten utama
+            </div>
+            <div style="border:1px solid #94a3b8;padding:.4rem;margin-top:.4rem;background:#fff">
+              <strong>&lt;section&gt;</strong> — sub-bagian
+            </div>
+          </div>
+          <div style="border:2px dashed #b45309;padding:.6rem;background:#fffbeb">
+            <strong>&lt;aside&gt;</strong><br>sidebar
+          </div>
+        </div>
+        <div style="border:2px dashed #4f46e5;padding:.6rem;margin-top:.5rem;background:#eef0ff">
+          <strong>&lt;footer&gt;</strong> — hak cipta · kontak
+        </div>
+      </div>
+    </div>
+
+    <p>
+      <a href="contoh-layout.html">Buka halaman contoh lengkap &rarr;</a>
+      (file <code>contoh-layout.html</code> di folder yang sama).
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Studi kasus: blog sederhana</h2>
+
+    <p>Perhatikan bagaimana setiap elemen mendapat peran yang jelas:</p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur blog</div>
+<pre><code>&lt;body&gt;
+  &lt;header&gt;
+    &lt;a href="/"&gt;Logo&lt;/a&gt;
+    &lt;nav aria-label="Navigasi utama"&gt;...&lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;h1&gt;Artikel Terbaru&lt;/h1&gt;
+
+    &lt;article&gt;
+      &lt;h2&gt;Judul Artikel&lt;/h2&gt;
+      &lt;p&gt;Ringkasan...&lt;/p&gt;
+      &lt;a href="artikel.html"&gt;Baca selengkapnya&lt;/a&gt;
+    &lt;/article&gt;
+
+    &lt;article&gt;
+      &lt;h2&gt;Judul Artikel Lain&lt;/h2&gt;
+      &lt;p&gt;Ringkasan...&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;&amp;copy; 2026 Nama Situs&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+    </div>
+
+    <p>
+      Halaman ini punya satu <code>main</code>, dua <code>article</code> yang
+      mandiri, dan heading h1 yang jelas. Bandingkan dengan versi
+      <code>div class="post"</code> — secara visual sama, tetapi maknanya
+      hilang.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Semua <code>div</code></strong> → tidak ada landmark.</li>
+      <li><strong>Lebih dari satu <code>main</code></strong> → membingungkan
+        pembaca layar.</li>
+      <li><strong><code>main</code> di dalam <code>header</code></strong> →
+        struktur tidak valid.</li>
+      <li><strong><code>section</code> tanpa judul</strong> → gunakan
+        <code>div</code>.</li>
+      <li><strong><code>article</code> untuk potongan kecil</strong> yang tidak
+        mandiri → gunakan <code>section</code>.</li>
+      <li><strong><code>nav</code> untuk semua kumpulan link</strong> → nav
+        khusus navigasi utama/sekunder, bukan daftar link di dalam artikel.</li>
+      <li><strong>Heading melompat</strong> → outline rusak.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buka <code>contoh-layout.html</code>, lalu tandai lima landmark yang
+        kamu temukan. Sebutkan elemen dan isinya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah kerangka <code>div class="header"</code>, <code>div class="nav"</code>,
+        <code>div class="main"</code>, <code>div class="footer"</code> menjadi
+        elemen semantik.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat halaman profil dengan <code>header</code>, <code>nav</code>,
+        <code>main</code>, dua <code>section</code>, dan <code>footer</code>.
+        Setiap section harus punya heading.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tentukan elemen yang tepat: (a) satu postingan blog, (b) daftar bahan
+        resep, (c) sidebar tautan, (d) bungkus grid kartu. Jelaskan alasan.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat halaman dengan dua <code>nav</code>: navigasi utama dan navigasi
+        footer. Beri <code>aria-label</code> yang berbeda.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Beranda Blog” lengkap: header, nav, main, tiga article,
+        aside, footer. Satu article boleh berisi beberapa section. Validasi di
+        W3C dan pastikan hanya ada satu <code>main</code>.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../01_dasar/13_form_lanjutan.html">&larr; Materi 13: Form Lanjutan</a>
+    <a href="15_metadata_seo.html">Materi 15: Metadata &amp; SEO &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 14 · Layout Semantik · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

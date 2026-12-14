@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 11 - FLEXBOX
+  =============================================================================
+
+  PRASYARAT : materi 09 (display) dan materi 10 (position)
+  ESTIMASI  : 40 menit
+  FILE      : 02_layout/11_flexbox.html
+
+  PETA BAGIAN:
+    1. Model Flexbox: container dan item
+    2. Sumbu utama dan sumbu lintas
+    3. justify-content vs align-items
+    4. flex-grow, flex-shrink, flex-basis
+    5. align-self, order, dan gap
+    6. Pola nyata: navigasi, kartu, baris form
+    +  Latihan
+
+  CATATAN:
+    Sumbu utama flexbox bukan selalu horizontal. Kalau flex-direction diubah
+    column, sumbu utama pindah ke vertikal dan justify-content ikut
+    bekerja ke arah itu. Asumsi "kiri-kanan = justify" adalah sumber
+    kebingungan paling sering pada materi ini.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 11 — Flexbox</title>
+  <meta name="description" content="Materi CSS 11: Flexbox dari dalam. Container dan item, sumbu utama dan sumbu lintas, justify-content vs align-items, flex-grow/shrink/basis, align-self, order, gap, dan pola layout satu dimensi.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 11 --- */
+    .fx-box {
+      background: #eef0ff;
+      border: 2px solid #4f46e5;
+      border-radius: 8px;
+      padding: .6rem .75rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #312e81;
+      text-align: center;
+    }
+    .fx-box--alt { background: #ecfdf5; border-color: #0f766e; color: #115e59; }
+    .fx-box--warn { background: #fff7ed; border-color: #c2410c; color: #9a3412; }
+
+    .fx-row { display: flex; gap: .5rem; }
+    .fx-col { display: flex; flex-direction: column; gap: .5rem; }
+    .fx-wrap { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    /* sumbu utama & lintas */
+    .fx-axis { position: relative; border: 2px dashed #0e7490; border-radius: 8px; padding: .7rem; }
+    .fx-axis::after {
+      content: "sumbu utama →";
+      position: absolute; left: .5rem; bottom: .15rem;
+      font-size: .68rem; color: #0e7490; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .fx-axis--col::after { content: "sumbu utama ↓"; }
+    .fx-axis--col::before {
+      content: "sumbu lintas →";
+      position: absolute; right: .5rem; top: .15rem;
+      font-size: .68rem; color: #b45309; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .fx-axis--row::before {
+      content: "sumbu lintas ↓";
+      position: absolute; right: .5rem; top: .15rem;
+      font-size: .68rem; color: #b45309; letter-spacing: .06em; text-transform: uppercase;
+    }
+
+    /* justify vs align */
+    .fx-stage {
+      display: flex;
+      height: 130px;
+      gap: .4rem;
+      border: 2px dashed #c7cede;
+      border-radius: 8px;
+      padding: .5rem;
+      background: #fbfcff;
+    }
+    .fx-stage--main { justify-content: space-between; }
+    .fx-stage--cross { align-items: center; }
+    .fx-stage .fx-box { width: 4.5rem; }
+
+    /* grow / basis */
+    .fx-grow .fx-box { flex: 1 1 0; }
+    .fx-grow .fx-box:nth-child(2) { flex: 2 1 0; }
+    .fx-grow .fx-box:nth-child(3) { flex: 3 1 0; }
+    .fx-basis .fx-box { flex: 0 0 8rem; }
+
+    /* self / order */
+    .fx-self { display: flex; height: 150px; gap: .4rem; border: 2px dashed #c7cede; border-radius: 8px; padding: .5rem; }
+    .fx-self .fx-box { width: 5rem; }
+    .fx-self .fx-box--tall { align-self: flex-end; background: #fef3c7; border-color: #b45309; color: #92400e; }
+    .fx-order .fx-box:nth-child(1) { order: 3; }
+    .fx-order .fx-box:nth-child(2) { order: 1; }
+    .fx-order .fx-box:nth-child(3) { order: 2; }
+
+    /* pola nyata */
+    .fx-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .6rem .8rem;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+    }
+    .fx-nav__brand { font-weight: 700; }
+    .fx-nav__menu { display: flex; gap: .9rem; margin-left: auto; font-size: .88rem; }
+    .fx-nav__cta { background: #4f46e5; color: #fff; border-radius: 7px; padding: .25rem .6rem; font-size: .82rem; }
+
+    .fx-cards { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .fx-cards > * { flex: 1 1 12rem; border: 1px solid var(--line); border-radius: 9px; padding: .7rem; background: #fff; font-size: .86rem; }
+
+    .fx-form-row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+    .fx-form-row label { font-size: .88rem; }
+    .fx-form-row input { flex: 1 1 10rem; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 11</p>
+    <h1>Flexbox</h1>
+    <p class="ringkas">
+      Flexbox adalah sistem tata letak satu dimensi untuk menyusun anak-anak
+      elemen dalam satu baris atau satu kolom, laluébecara presisi mengatur
+      ruang kosong di antara mereka.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula–menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 09 &amp; 10</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Model Flexbox: container dan item</a></li>
+      <li><a href="#bagian-2">Sumbu utama dan sumbu lintas</a></li>
+      <li><a href="#bagian-3">justify-content vs align-items</a></li>
+      <li><a href="#bagian-4">flex-grow, flex-shrink, flex-basis</a></li>
+      <li><a href="#bagian-5">align-self, order, dan gap</a></li>
+      <li><a href="#bagian-6">Pola nyata dalam halaman</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menentukan elemen mana yang menjadi flex container dan mana yang menjadi flex item.</li>
+      <li>Menjelaskan perbedaan sumbu utama dan sumbu lintas, dan mengaitkannya dengan <code>flex-direction</code>.</li>
+      <li>Memilih <code>justify-content</code> atau <code>align-items</code> berdasarkan sumbu yang pendek.</li>
+      <li>Memprediksi hasil dari <code>flex-grow</code>, <code>flex-shrink</code>, dan <code>flex-basis</code> pada tiga nilai yang berbeda.</li>
+      <li>Merakit tiga pola layout satu dimensi: navigasi, kartu bertingkat, dan baris form.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Model Flexbox: container dan item</h2>
+
+    <p>
+      Flexbox bekerja dengan dua peran. <strong>Flex container</strong> adalah
+      elemen yang diberi <code>display: flex</code>. Semua <strong>flex item</strong>
+      adalah anak <em>langsung</em> dari container itu. Bukan anak cucu, bukan
+      anak dari anak — hanya anak satu level.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur flexbox</div>
+<pre><code>&lt;div class="fx-row"&gt;              &lt;!-- flex container --&gt;
+  &lt;div class="fx-box"&gt;A&lt;/div&gt;        &lt;!-- flex item --&gt;
+  &lt;div class="fx-box"&gt;B&lt;/div&gt;        &lt;!-- flex item --&gt;
+  &lt;div class="fx-box"&gt;C&lt;/div&gt;        &lt;!-- flex item --&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Efek display: flex pada container</p>
+      <div class="fx-row">
+        <div class="fx-box">A</div>
+        <div class="fx-box">B</div>
+        <div class="fx-box">C</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Ketiganya jadi item sejajar dalam satu baris dan mengikuti lebar
+        konten masing-masing.
+      </p>
+    </div>
+
+    <h3>Hanya anak langsung</h3>
+    <p>
+      Perhatikan demo kedua. <code>.fx-box</code> di dalam <code>.fx-row</code>
+      adalah item. Tapi <code>.fx-box</code> yang ada di dalam wrapper
+      <strong>tidak</strong> menjadi item — wrapper itu yang menjadi satu item.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Anak langsung vs anak tidak langsung</p>
+      <div class="fx-row">
+        <div class="fx-box">Item 1</div>
+        <div class="fx-box">
+          Item 2 (di dalamnya ada
+          <span class="fx-box fx-box--alt" style="display:inline-block;padding:.2rem .45rem">cucu</span>
+          yang bukan item)
+        </div>
+        <div class="fx-box">Item 3</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Ada <strong>3</strong> item, bukan 4. Cucu itu di dalam item kedua.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kenapa harus anak langsung?</strong>
+      Karena flexbox menghitung ukuran item untuk membagi ruang. Elemen yang
+      berada di dalam item perlu participating penuh dalam layout item itu,
+      bukan ikut dihitung sebagai item terpisah. Kalau kamu butuh elemen
+      terdalam ikut flex, jadikan elemen itu anak langsung container-nya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Sumbu utama dan sumbu lintas</h2>
+
+    <p>
+      Flexbox selalu punya dua sumbu. <strong>Sumbu utama</strong> adalah arah
+      item-item diletakkan. <strong>Sumbu lintas</strong> adalah arah
+      perpendicular-nya. Yang mana yang jadi sumbu utama ditentukan oleh
+      <code>flex-direction</code>, bukan oleh orientasi layar.
+    </p>
+
+    <table>
+      <caption>Nilai flex-direction dan sumbu utamanya</caption>
+      <thead>
+        <tr>
+          <th scope="col">flex-direction</th>
+          <th scope="col">Sumbu utama</th>
+          <th scope="col">Tujuan umum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>row</code> (default)</td><td>Horizontal, kiri → kanan</td><td>Baris navigasi, deretan tombol</td></tr>
+        <tr><td><code>row-reverse</code></td><td>Horizontal, kanan → kiri</td><td>Urutan terbalik tanpa mengubah urutan HTML</td></tr>
+        <tr><td><code>column</code></td><td>Vertikal, atas → bawah</td><td>Stack kartu, sidebar</td></tr>
+        <tr><td><code>column-reverse</code></td><td>Vertikal, bawah → atas</td><td>Jarang; tahu saja bahwa ini ada</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Dua container, arah berbeda</p>
+      <div class="fx-row" style="align-items:flex-start">
+        <div class="fx-axis fx-axis--row" style="flex:1">
+          <div class="fx-row">
+            <div class="fx-box">1</div>
+            <div class="fx-box">2</div>
+            <div class="fx-box">3</div>
+          </div>
+        </div>
+        <div class="fx-axis fx-axis--col" style="flex:1">
+          <div class="fx-col">
+            <div class="fx-box">1</div>
+            <div class="fx-box">2</div>
+            <div class="fx-box">3</div>
+          </div>
+        </div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Kiri: <code>row</code>, sumbu utama horizontal. Kanan:
+        <code>column</code>, sumbu utama vertikal. Kotak item-nya sama persis,
+        yang berbeda cuma arah sumbunya.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Kesalahan paling umum</strong>
+      Menulis “<code>justify-content</code> itu kiri-kanan, <code>align-items</code>
+      itu atas-bawah”. Salah. Yang benar: <code>justify-content</code> selalu
+      bekerja pada <strong>sumbu utama</strong>, <code>align-items</code> selalu
+      bekerja pada <strong>sumbu lintas</strong>. Kalau sumbu utamanya vertikal,
+      <code>justify-content</code> yang menggerakkan item ke atas/bawah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> justify-content vs align-items</h2>
+
+    <p>
+      Setelah tahu sumbunya, dua properti ini jadi mudah. Ingat: kata
+      <em>justify</em> = sepanjang sumbu utama, kata <em>align</em> =
+      sepanjang sumbu lintas.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu">
+        <h3>justify-content</h3>
+        <p>Membagi ruang <strong>di sepanjang sumbu utama</strong>: sisa ruang
+          di antara item, dan posisi awal/akhir.</p>
+      </div>
+      <div class="kartu">
+        <h3>align-items</h3>
+        <p>Menyamakan <strong>tinggi/lebar item di sumbu lintas</strong>
+          satu sama lain dandecided posisinya terhadap baris.</p>
+      </div>
+    </div>
+
+    <h3>Nilai justify-content</h3>
+    <table>
+      <caption>Nilai justify-content</caption>
+      <thead>
+        <tr><th scope="col">Nilai</th><th scope="col">Arti</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>flex-start</code> (default)</td><td>Item dikumpulkan di awal sumbu utama.</td></tr>
+        <tr><td><code>flex-end</code></td><td>Item dikumpulkan di akhir sumbu utama.</td></tr>
+        <tr><td><code>center</code></td><td>Item dipusatkan sepanjang sumbu utama.</td></tr>
+        <tr><td><code>space-between</code></td><td>Ruang sisa dibagi rata di <em>antara</em> item, tanpa ruang di ujung.</td></tr>
+        <tr><td><code>space-around</code></td><td>Setiap item dapat ruang sama, ujungnya setengah dari ruang antar-item.</td></tr>
+        <tr><td><code>space-evenly</code></td><td>Semua jarak sama, termasuk jarak ke ujung.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">justify-content: space-between</p>
+      <div class="fx-stage fx-stage--main">
+        <div class="fx-box">1</div>
+        <div class="fx-box">2</div>
+        <div class="fx-box">3</div>
+      </div>
+      <p style="margin:.7rem 0 .4rem">align-items: center (default: stretch)</p>
+      <div class="fx-stage fx-stage--cross">
+        <div class="fx-box">1</div>
+        <div class="fx-box">2</div>
+        <div class="fx-box">3</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Kotak pertama: ruang dibagi di antara item (sumbu utama horizontal).
+        Kotak kedua: item disejajarkan di tengah tinggi baris (sumbu lintas
+        vertikal).
+      </p>
+    </div>
+
+    <h3>Kenapa align-items default-nya stretch</h3>
+    <p>
+      Default <code>align-items: stretch</code> membuat setiap item mengisi
+      seluruh tinggi baris. Itulah yang membuat deretan kartu terlihat sama
+      tinggi tanpa menulis tinggi manual. Kalau kamu ingin isi item menentukan
+      ukurannya sendiri, ubah ke <code>flex-start</code>.
+    </p>
+
+    <aside class="tips">
+      <strong>Trik hafal cepat</strong>
+      Kalau halamanmu vertikal (item turun ke bawah), <code>justify-content</code>
+      yang mengatur jarak atas–bawah. Kalau halamanmu horizontal, yang
+      mengatur jarak atas–bawah adalah <code>align-items</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> flex-grow, flex-shrink, flex-basis</h2>
+
+    <p>
+      Tiga properti ini menentukan <strong>berapa lebar item</strong> ketika
+      ruang tidak cukup atau lebih. correspondingly flex shorthand
+      menggabungkan ketiganya.
+    </p>
+
+    <table>
+      <caption>Arti tiga properti flex</caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti</th>
+          <th scope="col">Arti</th>
+          <th scope="col">Nilai umum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>flex-grow</code></td><td>Berapa kali item boleh tumbuh menambah ruang kosong.</td><td><code>0</code> (default) / <code>1</code></td></tr>
+        <tr><td><code>flex-shrink</code></td><td>Berapa kali item boleh menyusut saat ruang kurang.</td><td><code>1</code> (default) / <code>0</code></td></tr>
+        <tr><td><code>flex-basis</code></td><td>Lebar awal item sebelum ruang dibagi (seperti <code>width</code>).</td><td><code>auto</code> / <code>0</code> / satuan panjang</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">shorthand flex</div>
+<pre><code>flex: grow shrink basis;
+
+flex: 1        /* grow 1, shrink 1, basis 0%  */
+flex: 1 0 200px /* grow 1, shrink 0, basis 200px */
+flex: 0 0 12rem  /* lebar tetap 12rem, tidak melar/mengempis */</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">flex-grow 1 / 2 / 3</p>
+      <div class="fx-row fx-grow">
+        <div class="fx-box">grow 1</div>
+        <div class="fx-box">grow 2</div>
+        <div class="fx-box">grow 3</div>
+      </div>
+      <p style="margin:.7rem 0 .4rem">flex: 0 0 8rem (lebar tetap, tidak ikut melar)</p>
+      <div class="fx-row fx-basis">
+        <div class="fx-box">tetap</div>
+        <div class="fx-box">tetap</div>
+        <div class="fx-box">tetap</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Di baris pertama, ruang sisa dibagi 1:2:3 sehingga item ketiga jadi
+        paling lebar. Di baris kedua, <code>flex-grow: 0</code> membuat
+        semua item tetap 8rem dan ruang sisa menganggur di kanan.
+      </p>
+    </div>
+
+    <h3>Kenapa basis penting</h3>
+    <p>
+      Flexbox menghitung ukuran mulai dari <code>flex-basis</code>, bukan
+      langsung dari <code>width</code>. Karena itu menulis
+      <code>flex: 1</code> (basis <code>0</code>) lebih konsisten daripada
+      menulis <code>flex: 1 1 auto</code> — dengan basis <code>0</code>,
+      pembagian ruang tidak dipengaruhi oleh panjang teks masing-masing item.
+      Item dengan teks panjang tidak akan mendapat ruang lebih besar.
+    </p>
+
+    <aside class="catatan">
+      <strong>Butuh lebar tetap?</strong>
+      Pakai <code>flex: 0 0 12rem</code>. Pakai <code>flex: 0 1 auto</code>
+      kalau item boleh menyusut tapi mengikuti lebar kontennya. Pakai
+      <code>flex: 1</code> untuk tombol di baris form yang harus rata membagi
+      sisa ruang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> align-self, order, dan gap</h2>
+
+    <p>
+      Tiga properti kecil yang sering memperbaiki masalah tanpa mengubah
+      struktur HTML.
+    </p>
+
+    <ul>
+      <li><strong><code>align-self</code></strong> — menimpa <code>align-items</code>
+        untuk satu item saja. Nilai <code>flex-start</code>,
+        <code>center</code>, <code>flex-end</code>, <code>stretch</code>.</li>
+      <li><strong><code>order</code></strong> — mengubah urutan visual item
+        tanpa mengubah urutan di HTML. Nilai default <code>0</code>; angka
+        lebih kecil tampil lebih dulu.</li>
+      <li><strong><code>gap</code></strong> — jarak antar item. Lebih rapi
+        daripada <code>margin-right</code> pada setiap item, karena
+        <code>gap</code> tidak menambah jarak di ujung container.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">align-self dan order</p>
+      <div class="fx-self">
+        <div class="fx-box">tinggi normal</div>
+        <div class="fx-box fx-box--tall">align-self: flex-end</div>
+        <div class="fx-box">tinggi normal</div>
+      </div>
+      <p style="margin:.7rem 0 .4rem">order: item 1 diberi order 3 (tampil paling kanan)</p>
+      <div class="fx-row fx-order">
+        <div class="fx-box">A (order 3)</div>
+        <div class="fx-box">B (order 1)</div>
+        <div class="fx-box">C (order 2)</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Urutan di DOM tetap A–B–C, tapi yang tampil di layar B–C–A. Ini tetap
+      </p>
+    </div>
+
+    <h3>Kenapa gap lebih baik daripada margin</h3>
+    <p>
+      Dengan <code>margin-right</code> pada setiap item, item terakhir juga
+      membawa margin sehingga ada jarak berlebih di sisi kanan container.
+      <code>gap</code> hanya menyisipkan jarak <em>di antara</em> item, jadi
+      ujungnya selalu bersih. Ini juga alasan <code>gap</code> dipakai
+      bersama <code>flex-wrap</code> untuk baris yang membungkus.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">flex-wrap + gap</p>
+      <div class="fx-wrap">
+        <div class="fx-box" style="flex:0 0 8rem">1</div>
+        <div class="fx-box" style="flex:0 0 8rem">2</div>
+        <div class="fx-box" style="flex:0 0 8rem">3</div>
+        <div class="fx-box" style="flex:0 0 8rem">4</div>
+        <div class="fx-box" style="flex:0 0 8rem">5</div>
+        <div class="fx-box" style="flex:0 0 8rem">6</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Container sempit akan membuat item turun ke baris baru dengan jarak
+        yang konsisten karena <code>gap</code> berlaku di kedua arah.
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>order bukan semantik</strong>
+      <code>order</code> hanya mengubah urutan <em>visual</em>. Pembaca
+      layar dan navigasi keyboard masih mengikuti urutan DOM. Kalau urutan
+      visual benar-benar penting (misalnya langkah wizard), ubah urutan di
+      HTML, bukan dengan CSS.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Pola nyata dalam halaman</h2>
+
+    <p>
+      Flexbox paling kuat untuk layout satu dimensi. Tiga pola berikut
+      menutup 80% kebutuhan harian.
+    </p>
+
+    <h3>Pola 1 — navigasi dengan brand di kiri, menu di kanan</h3>
+    <div class="demo">
+      <p class="demo-label">Navigasi fleksibel</p>
+      <div class="fx-nav">
+        <span class="fx-nav__brand">Logo</span>
+        <div class="fx-nav__menu">
+          <span>Beranda</span><span>Produk</span><span>About</span>
+        </div>
+        <span class="fx-nav__cta">Masuk</span>
+      </div>
+      <p style="margin:.7rem 0 0">
+        <code>margin-left: auto</code> pada menu mendorongnya ke kanan sisa
+        ruang. Teknik ini sering dipakai dan layak dikuasai.
+      </p>
+    </div>
+
+    <h3>Pola 2 — deretan kartu yang otomatis membungkus</h3>
+    <div class="demo">
+      <p class="demo-label">Kartu fleksibel</p>
+      <div class="fx-cards">
+        <div><strong>Kartu 1</strong><br>Konten kartu pertama.</div>
+        <div><strong>Kartu 2</strong><br>Konten kartu kedua.</div>
+        <div><strong>Kartu 3</strong><br>Konten kartu ketiga.</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        <code>flex: 1 1 12rem</code> berarti: boleh tumbuh, boleh menyusut,
+        dan lebar minimum 12rem. Quando layar menyempit, kartu otomatis
+        turun ke baris bawah.
+      </p>
+    </div>
+
+    <h3>Pola 3 — baris form yang rapi</h3>
+    <div class="demo">
+      <p class="demo-label">Form satu baris</p>
+      <form>
+        <div class="fx-form-row">
+          <label for="fx-nama">Nama</label>
+          <input id="fx-nama" type="text" placeholder="Ketik nama">
+          <button type="button">Kirim</button>
+        </div>
+      </form>
+      <p style="margin:.7rem 0 0">
+        Input pakai <code>flex: 1 1 10rem</code> supaya mengisi ruang sisa,
+        sementara label dan tombol mempertahankan ukurannya sendiri.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Kapan bukan flexbox?</strong>
+      Flexbox mengatur <strong>satu dimensi</strong>. Kalau kamu butuh baris
+      <em>dan</em> kolom yang sejajar (misalnya sidebar + konten, atau
+      kisi kartu yang harus rata baris dan rata kolom), pakai CSS Grid —
+      dibahas di materi 12.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru
+      <code>latihan-11/</code>, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat file <code>latihan-11/index.html</code> berisi satu container
+        <code>display: flex</code> dengan tiga anak. Tanpa <code>gap</code>
+        dan tanpa <code>justify-content</code>, apa yang terjadi pada jarak
+        antar kotak? Jelaskan dengan istilah sumbu utama.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah container tadi menjadi <code>flex-direction: column</code>.
+        Sekarang properti apa yang menggerakkan kotak ke bawah? Jelaskan
+        kenapa <code>justify-content</code> berubah makna.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tuliskan nilai <code>justify-content</code> yang membuat tiga kotak
+        berjarak sama di antara semuanya dan juga sama ke kedua ujung. Mana yang
+        dipakai untuk menu navigasi, dan mana yang dipakai untuk footer?
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat baris berisi tiga tombol. Gunakan <code>flex: 1</code> agar
+        semua tombol sama lebar dan rata membagi lebar container. Jelaskan
+        apa gunanya <code>flex-basis: 0</code> di sini.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Bangun navigasi sederhana: logo di kiri, tiga tautan di tengah, dan
+        tombol di kanan. Gunakan <code>gap</code> dan <code>margin-left:
+        auto</code>. Jelaskan mengapa <code>justify-content: space-between</code>
+        saja tidak cukup.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat galeri lima kartu yang membungkus otomatis dengan
+        <code>flex-wrap</code> dan <code>flex-basis</code>. Jelaskan
+        bedanya dengan <code>flex-basis: auto</code>, dan Predict apa yang
+        terjadi kalau satu judul kartu jauh lebih panjang dari yang lain.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="../01_dasar/10_position.html">&larr; Materi 10: Position</a>
+    <a href="12_grid.html">Materi 12: CSS Grid &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 11 · Flexbox · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

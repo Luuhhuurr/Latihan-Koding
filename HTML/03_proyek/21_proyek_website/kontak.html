@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  PROYEK 21 - WEBSITE 3 HALAMAN / KONTAK
+  =============================================================================
+  Halaman : kontak.html
+  Menunjukkan: informasi kontak, iframe srcdoc (peta ilustrasi), form
+  bervalidasi, tabel jam buka, dan FAQ dengan details/summary.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontak &amp; Kunjungan — Kopi Nusantara</title>
+  <meta name="description" content="Alamat, jam buka, dan form kontak Kopi Nusantara Bandung. Atur kunjungan atau tanyakan stok batch minggu ini.">
+  <meta name="theme-color" content="#14432f">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img src="../../assets/produk-kopi.svg" alt="" width="38" height="38">
+      <span class="brand-name">
+        Kopi Nusantara
+        <small>Sangrai kecil, rasa jujur</small>
+      </span>
+    </a>
+    <nav class="nav-main" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+        <li><a href="kontak.html" aria-current="page">Kontak</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="page-hero" aria-labelledby="judul-halaman">
+    <div class="container">
+      <p class="eyebrow">Kontak &amp; kunjungan</p>
+      <h1 id="judul-halaman">Mampir, tanya stok, atau atur sesi seduh</h1>
+      <p>
+        Ruang seduh kami kecil, jadi kunjungan kelompok sebaiknya diatur
+        lebih dulu. Semua data di halaman ini fiktif dan tidak dikirim ke
+        mana pun.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="judul-kontak">
+    <div class="container contact-layout">
+
+      <!-- ===================== INFO ===================== -->
+      <div>
+        <h2 class="visually-hidden" id="judul-kontak">Informasi kontak</h2>
+
+        <ul class="info-list">
+          <li id="kunjungi">
+            <h2>Alamat</h2>
+            <address>
+              Kopi Nusantara<br>
+              Jl. Merdeka No. 10<br>
+              Bandung 40115, Jawa Barat
+            </address>
+          </li>
+          <li>
+            <h2>Email &amp; telepon</h2>
+            <p>
+              <a href="mailto:halo@kopinusantara.contoh">halo@kopinusantara.contoh</a><br>
+              <a href="tel:+622212345678">+62 22 1234 5678</a>
+            </p>
+          </li>
+          <li>
+            <h2>Jam buka</h2>
+            <table class="hours">
+              <caption>Jam operasional ruang seduh</caption>
+              <tbody>
+                <tr><th scope="row">Selasa–Jumat</th><td>09.00–18.00</td></tr>
+                <tr><th scope="row">Sabtu</th><td>09.00–15.00</td></tr>
+                <tr><th scope="row">Minggu–Senin</th><td>Tutup</td></tr>
+              </tbody>
+            </table>
+          </li>
+        </ul>
+
+        <h2 style="font-size:1.1rem;margin:0 0 .5rem">Peta ilustrasi</h2>
+        <iframe class="map-frame"
+                title="Peta ilustrasi lokasi Kopi Nusantara di Jalan Merdeka"
+                sandbox
+                loading="lazy"
+                srcdoc='<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><style>body{margin:0;font-family:system-ui,sans-serif;background:#e8f0e9;color:#1b2a23;display:grid;place-items:center;height:100vh} .peta{position:relative;width:100%;height:100%;background:linear-gradient(90deg,transparent 48%,#cfdcd0 48%,#cfdcd0 52%,transparent 52%),linear-gradient(0deg,transparent 42%,#cfdcd0 42%,#cfdcd0 46%,transparent 46%),#e8f0e9} .jalan{position:absolute;font-size:11px;color:#5f6f65} .j1{left:8px;top:46%} .j2{right:8px;bottom:58%} .titik{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50% 50% 50% 0;background:#14432f;rotate:-45deg;box-shadow:0 0 0 6px rgba(20,67,47,.16)} .label{position:absolute;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#fffdf8;border:1px solid #ded5c2;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;text-align:center;white-space:nowrap} .label small{display:block;font-weight:500;color:#5f6f65;font-size:10px}</style></head><body><div class="peta"><span class="jalan j1">Jl. Merdeka</span><span class="jalan j2">Jl. Braga</span><span class="titik" aria-hidden="true"></span><span class="label">Kopi Nusantara<small>Peta ilustrasi, bukan lokasi nyata</small></span></div></body></html>'>
+          <p>Browser tidak mendukung iframe. Alamat lengkap ada di atas.</p>
+        </iframe>
+        <p style="margin:.5rem 0 0;font-size:.8rem;color:var(--muted)">
+          Peta ini dibuat dengan <code>srcdoc</code> dan <code>sandbox</code>,
+          jadi tetap tampil tanpa internet.
+        </p>
+      </div>
+
+      <!-- ===================== FORM ===================== -->
+      <div>
+        <form class="contact-form" id="form" action="#form" method="get">
+          <h2>Kirim pesan</h2>
+          <p class="form-intro">Kami membalas pada hari kerja, biasanya dalam 1×24 jam.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="k-nama">Nama</label>
+              <input type="text" id="k-nama" name="nama" autocomplete="name"
+                     placeholder="Nama lengkap" required>
+            </div>
+
+            <div class="field">
+              <label for="k-email">Email</label>
+              <input type="email" id="k-email" name="email" autocomplete="email"
+                     placeholder="nama@contoh.id" required>
+            </div>
+
+            <div class="field">
+              <label for="k-topik">Topik</label>
+              <select id="k-topik" name="topik" required>
+                <option value="">-- Pilih topik --</option>
+                <option value="stok">Ketersediaan stok</option>
+                <option value="kunjungan">Kunjungan kelompok</option>
+                <option value="kerja">Kerja sama</option>
+                <option value="lain">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="k-orang">Jumlah orang</label>
+              <input type="number" id="k-orang" name="orang" min="1" max="6"
+                     step="1" value="1">
+              <small>Ruang seduh maksimal 6 orang.</small>
+            </div>
+
+            <div class="field span-2">
+              <label for="k-tanggal">Rencana tanggal kunjungan (opsional)</label>
+              <input type="date" id="k-tanggal" name="tanggal"
+                     aria-describedby="bantuan-tanggal">
+              <small id="bantuan-tanggal">Kosongkan jika hanya ingin bertanya lewat pesan.</small>
+            </div>
+
+            <div class="field span-2">
+              <label for="k-pesan">Pesan</label>
+              <textarea id="k-pesan" name="pesan" rows="5" minlength="15"
+                        maxlength="600" required
+                        aria-describedby="bantuan-pesan"
+                        placeholder="Tulis pertanyaan atau rencana kunjunganmu..."></textarea>
+              <small id="bantuan-pesan">Minimal 15 karakter, maksimal 600.</small>
+            </div>
+
+            <div class="span-2">
+              <div class="check-row">
+                <input type="checkbox" id="k-setuju" name="setuju" value="ya" required>
+                <label for="k-setuju">
+                  Saya memahami bahwa ini situs latihan dan data tidak dikirim
+                  ke server mana pun.
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn" type="submit">Kirim pesan</button>
+            <button class="btn btn-outline" type="reset">Bersihkan</button>
+          </div>
+
+          <p class="form-note">
+            Setelah submit, parameter form muncul di URL. Itulah cara kerja
+            <code>method="get"</code>; data belum diproses.
+          </p>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="section section-soft" aria-labelledby="judul-faq">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Sebelum datang</p>
+        <h2 id="judul-faq">Pertanyaan yang sering muncul</h2>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Apakah bisa datang tanpa reservasi?</summary>
+          <p>
+            Bisa untuk 1–2 orang jika ada meja kosong. Untuk kelompok 3 orang
+            atau lebih, kirim pesan lewat form di atas agar kami menyiapkan alat.
+          </p>
+        </details>
+
+        <details>
+          <summary>Apakah menyediakan kopi susu?</summary>
+          <p>
+            Ya, tetapi menu utama kami adalah kopi seduh manual. Kopi susu
+            memakai gula aren dan tersedia terbatas setiap hari.
+          </p>
+        </details>
+
+        <details>
+          <summary>Bisakah membeli biji tanpa datang?</summary>
+          <p>
+            Bisa. Tulis jenis dan jumlah di pesan, lalu kami konfirmasi stok
+            serta biaya kirim lewat email. Pembayaran belum tersedia di situs
+            latihan ini.
+          </p>
+        </details>
+
+        <details>
+          <summary>Mengapa peta di halaman ini bukan peta asli?</summary>
+          <p>
+            Alamat dan usaha ini fiktif. Peta dibuat dengan <code>srcdoc</code>
+            agar halaman tetap berfungsi offline dan tidak memuat data pihak
+            ketiga.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="../../assets/produk-kopi.svg" alt="" width="34" height="34">
+          <strong>Kopi Nusantara</strong>
+        </div>
+        <p>
+          Roastery kecil yang percaya bahwa kopi terbaik adalah kopi yang
+          bisa dinikmati pelan-pelan.
+        </p>
+      </div>
+
+      <div>
+        <h2>Halaman</h2>
+        <ul>
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="tentang.html">Tentang kami</a></li>
+          <li><a href="kontak.html">Kontak &amp; kunjungan</a></li>
+          <li><a href="../../index.html">Daftar materi HTML</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Alamat</h2>
+        <address>
+          Jl. Merdeka No. 10<br>
+          Bandung 40115<br>
+          <a href="mailto:halo@kopinusantara.contoh">halo@kopinusantara.contoh</a>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Kopi Nusantara. Situs fiktif untuk latihan HTML.</p>
+      <p><a href="../20_proyek_data_form.html">Lihat proyek sebelumnya</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

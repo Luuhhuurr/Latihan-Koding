@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 15 - ERROR HANDLING
+  =============================================================================
+
+  PRASYARAT : materi 02 (variabel & scope) dan materi 14 (form & validasi)
+  ESTIMASI  : 40 menit
+  FILE      : 02_dom/15_error_handling.html
+
+  PETA BAGIAN:
+    1. Apa yang terjadi tanpa penanganan error
+    2. try, catch, finally
+    3. finally: pembersihan yang selalu jalan
+    4. Melempar error sendiri dengan throw
+    5. Jenis error dan cara membedakannya
+    6. Menampilkan error ke pengguna dengan baik
+    +  Latihan
+
+  CATATAN:
+    Error bukan musuh. Error itu pesan dari program yang memberi tahu kode
+    kamu salah di titik tertentu. Yang berbahaya(error) adalah error yang
+    tidak pernah tertangani, karena seluruh sisa skrip ikut mati.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 15 — Error Handling</title>
+  <meta name="description" content="Materi JS 15: error runtime vs sintaks, try/catch/finally, melempar error sendiri dengan throw, custom error, jenis error, dan cara menampilkan pesan error yang ramah ke pengguna.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">JS · 02_dom · Materi 15</p>
+    <h1>Error, try/catch, dan throw</h1>
+    <p class="ringkas">
+      Program yang berhasil bukan program yang tidak pernah error, tapi
+      program yang tahu harus apa saat error terjadi. Di materi ini kamu
+      menangkap error, membersihkan diri dengan <code>finally</code>, melempar
+      error sendiri, dan menampilkan pesan yang ramah ke pengguna.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: variabel &amp; validasi form</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Tanpa penanganan error</a></li>
+      <li><a href="#bagian-2">try, catch, finally</a></li>
+      <li><a href="#bagian-3">finally: pembersihan yang selalu jalan</a></li>
+      <li><a href="#bagian-4">Melempar error sendiri dengan throw</a></li>
+      <li><a href="#bagian-5">Jenis error dan cara membedakannya</a></li>
+      <li><a href="#bagian-6">Menampilkan error ke pengguna</a></li>
+      <li><a href="#latihan">Latihan</li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan bedanya error sintaks dan error runtime.</li>
+      <li>Menulis blok <code>try</code>, <code>catch</code>, dan <code>finally</code> dengan urutan yang benar.</li>
+      <li>Menentukan kapan <code>finally</code> wajib dipakai untuk pembersihan.</li>
+      <li>Melempar error sendiri dengan <code>throw</code> dan membuat kelas error kustom.</li>
+      <li>Membedakan jenis error menggunakan <code>instanceof</code> dan <code>error.name</code>.</li>
+      <li>Menampilkan pesan error yang ramah ke pengguna tanpa membocorkan <code>error.stack</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Apa yang terjadi tanpa penanganan error</h2>
+
+    <p>
+      Script JavaScript dijalankan <strong>berurutan dari atas ke bawah</strong>.
+      Begitu satu errorruntime terjadi, seluruh baris setelahnya
+      <strong>tidak dieksekusi</strong>. Bukan hanya fungsi yang gagal, tapi
+      semua kode yang seharusnya berjalan sesudahnya ikut mati.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">tanpa penanganan error</div>
+      <pre><code>console.log("baris 1: jalan");
+
+const profil = null;
+console.log(profil.nama);   // TypeError -&gt; berhenti di sini
+
+console.log("baris 3: TIDAK PERNAH TERCETAK");</code></pre>
+    </div>
+
+    <p>
+      Baris pertama tercetak. Baris kedua memicu <code>TypeError</code> karena
+      <code>null</code> bukan objek yang punya properti <code>nama</code>.
+      Baris ketiga tidak pernah dijalankan.
+    </p>
+
+    <h3>Error sintaks vs error runtime</h3>
+
+    <table>
+      <caption>Dua jenis error yang sering bertemu</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jenis</th>
+          <th scope="col">Kapan ketahuan</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Error sintaks</strong></td>
+          <td>Sebelum jalan sama sekali. Browser tidak mau menerima kodenya.</td>
+          <td>Kurung kurawal tidak ditutup, <code>const 1 = 2;</code></td>
+        </tr>
+        <tr>
+          <td><strong>Error runtime</strong></td>
+          <td>Saat program sudah berjalan, di baris tertentu.</td>
+          <td>Membaca properti dari <code>null</code>, memanggil fungsi yang tidak ada</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Error sintaks tidak bisa ditangkap</strong>
+      <code>try/catch</code> hanya menangkap error yang muncul saat program
+      sedang berjalan. Kalau kodenya tidak bisa di-parse, browser menolaknya
+      sebelum <code>try</code> pertama kamu dieksekusi. Perbaiki error sintaks
+      dulu di editor (biasanya ditandai warna merah atau garis bawah).
+    </aside>
+
+    <h3>Pesan error yang sering kamu temui</h3>
+
+    <table>
+      <caption>Empat pesan error umum di browser</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nama error</th>
+          <th scope="col">Arti singkat</th>
+          <th scope="col">Contoh penyebab</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>TypeError</code></td>
+          <td>Jenis atau bentuk datanya tidak sesuai.</td>
+          <td><code>profil.nama</code> saat <code>profil</code> bernilai <code>null</code></td>
+        </tr>
+        <tr>
+          <td><code>ReferenceError</code></td>
+          <td>Nama variabel tidak pernah dideklarasi.</td>
+          <td>Memakai <code>harga</code> yang belum pernah dibuat</td>
+        </tr>
+        <tr>
+          <td><code>SyntaxError</code></td>
+          <td>Kode tidak valid secara tata bahasa.</td>
+          <td>Tanda kurung tidak seimbang, <code>JSON.parse</code> menerima teks rusak</td>
+        </tr>
+        <tr>
+          <td><code>RangeError</code></td>
+          <td>Nilai di luar jangkauan yang diperbolehkan.</td>
+          <td><code>new Array(-1)</code>, <code>toFixed(200)</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Demo — satu error menghentikan sisa skrip</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol. Perhatikan: <strong>langkah 3 tidak pernah muncul</strong>,
+        karena langkah 2 gagal. Buka DevTools tab <strong>Console</strong> untuk
+        melihat <code>TypeError</code> yang lepas ke sana.
+      </p>
+      <button id="btn-ranjang">Jalankan langkah</button>
+      <div class="kode" style="margin-top:.9rem">
+        <div class="kode-judul">Output</div>
+        <pre id="output">Tekan tombol "Jalankan langkah".</pre>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Singgung: var, let, const, dan == vs ===</strong>
+      Pakai <code>const</code> untuk nilai yang tidak berubah setelah dibuat,
+      <code>let</code> untuk nilai yang memang akan berubah, dan
+      <code>var</code> hampir tidak dipakai lagi karena sifatnya yang,
+      berantakan (scope-nya fungsi, bukan blok). Untuk perbandingan, selalu
+      pakai <code>===</code> (identik, tipe ikut diperiksa), bukan
+      <code>==</code> (hanya nilai yang dibandingkan, sehingga
+      <code>0 == "0"</code> bernilai <code>true</code>).
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> try, catch, finally</h2>
+
+    <p>
+      <code>try/catch</code> adalah cara memisahkan kode yang "mungkin gagal"
+      dari kode pemulihannya. Kalau tidak ada error, blok <code>catch</code>
+      dilewati. Kalau ada error, baris yang sedang berjalan dihentikan,
+      custardigan, lalu browser melompat ke <code>catch</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bentuk dasar try/catch/finally</div>
+      <pre><code>try {
+  // kode yang mungkin gagal
+} catch (error) {
+  // jalan HANYA kalau try gagal
+} finally {
+  // jalan SELALU, sukses atau gagal
+}</code></pre>
+    </div>
+
+    <p>
+      Isi blok <code>catch</code> boleh berupa apa saja, tapi best practice-nya
+      satu: <strong>tangani error itu</strong>. Minimal catat detailnya ke
+      console, lalu-beri tahu pengguna dengan bahasa yang mudah dipahami.
+    </p>
+
+    <h3>Urutan eksekusi</h3>
+
+    <ol>
+      <li><code>try</code> selalu dijalankan lebih dulu.</li>
+      <li>Kalau <code>try</code> selesai tanpa error, <code>catch</code>
+        <strong>dilewati</strong> dan alur lanjut ke <code>finally</code>.</li>
+      <li>Kalau <code>try</code> error, <code>catch</code> dijalankan dengan
+        objek error sebagai parameternya.</li>
+      <li><code>finally</code> selalu dijalankan, apa pun yang terjadi
+        sebelumnya.</li>
+    </ol>
+
+    <div class="kode">
+      <div class="kode-judul">catch tanpa parameter</div>
+      <pre><code>try {
+  JSON.parse("{ ini bukan JSON }");
+} catch {
+  // error tidak butuh variabel, blok ini tetap berguna
+  tampilkanPesan("Format data tidak terbaca.");
+}</code></pre>
+    </div>
+
+    <p>
+      Bentuk <code>catch { }</code> tanpa parameter didukung browser modern
+      (ES2019). Pakai bentuk ini kalau error tidak perlu dibedakannya dari
+      mana. Kalau error perlu diperiksa tipenya, tetap tulis
+      <code>catch (error)</code>.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Demo — urutan try, catch, finally</p>
+      <p style="margin-bottom:.5rem">
+        Jalankan sekali dengan data valid, sekali dengan data rusak, lalu
+        bandingkan urutan barisnya.
+      </p>
+      <button id="btn-sukses">Jalankan (sukses)</button>
+      <button id="btn-gagal">Jalankan (gagal)</button>
+      <div class="kode" style="margin-top:.9rem">
+        <div class="kode-judul">Output</div>
+        <pre id="output2">Tekan salah satu tombol.</pre>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan sembunyikan error</strong>
+      <code>catch (error) { }</code> yang kosong membuat program terlihat
+      berjalan padahal ada yang tidak beres. Kalau memang perlu menunda
+      kesalahan, tulis minimal <code>console.error(error)</code> supaya jejaknya
+      tidak hilang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> finally: pembersihan yang selalu jalan</h2>
+
+    <p>
+      Ada pekerjaan yang harus dilakukan <strong>apa pun yang terjadi</strong>:
+      mengaktifkan kembali tombol yang sedang nonaktif, menutup koneksi, menyembunyikan
+      spinner, mengembalikan cursor ke mode panah. Jika itu ditulis di
+      <code>catch</code>, ia hanya jalan saat gagal. Kalau ditulis setelah
+      <code>try/catch</code>, ia tidak jalan sama sekali saat error.
+    </p>
+
+    <p>
+      <code>finally</code> adalah tempat yang tepat untuk pekerjaan seperti
+      itu: <strong>selalu jalan</strong>, baik <code>try</code> sukses maupun
+      gagal.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">pola pembersihan dengan finally</div>
+      <pre><code>tombol.disabled = true;
+status.textContent = "memproses...";
+
+try {
+  hapusData();
+  status.textContent = "selesai";
+} catch (error) {
+  status.textContent = "gagal: " + pesanRamah(error);
+} finally {
+  // selalu jalan, berhasil atau gagal
+  tombol.disabled = false;
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>finally dan nilai return</strong>
+      Kalau ada <code>return</code> di dalam <code>try</code>, blok
+      <code>finally</code> <strong>tetap dijalankan</strong> sebelum fungsi
+      benar-benar mengembalikan nilai. Tapi kalau <code>finally</code> juga
+      punya <code>return</code>, nilai itulah yang dikembalikan dan nilai
+      dari <code>try</code> dibuang. Jangan pernah menulis <code>return</code>
+      di <code>finally</code>:
+    </aside>
+
+    <div class="kode">
+      <div class="kode-judul">return di finally menimpa nilai</div>
+      <pre><code>function angkaA() {
+  try {
+    return 1;
+  } finally {
+    return 2;   // fungsi mengembalikan 2, bukan 1
+  }
+}
+
+console.log(angkaA());   // 2</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo — tombol hapus data dengan finally</p>
+      <p style="margin-bottom:.5rem">
+        Tombol di bawah dinonaktifkan saat proses berjalan, lalu
+        <strong>selalu aktif kembali</strong> berkat <code>finally</code>.
+        Coba versi normal dan versi yang server menolak.
+      </p>
+      <button id="btn-hapus">Hapus data</button>
+      <button id="btn-hapus-gagal">Hapus data (server menolak)</button>
+      <p style="margin:.8rem 0 .3rem">
+        Status: <strong id="status-hapus">siap</strong>
+      </p>
+      <div class="kode">
+        <div class="kode-judul">Output</div>
+        <pre id="output3">Tekan salah satu tombol hapus.</pre>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Tip</strong>
+      Kalau <code>finally</code> selalu berisi satu baris yang sama, pindahkan
+      baris itu ke fungsi kecil seperti <code>selesaiProses()</code> dan
+      panggil dari <code>finally</code>.more
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Melempar error sendiri dengan throw</h2>
+
+    <p>
+      Tidak semua error berasal dari browser. Kadang kamu sendiri yang
+      tahu kondisi ini tidak boleh terjadi: input wajib kosong, nilai harus
+      positif, data harus sudah ada. Kasus itu ditandai dengan
+      <strong><code>throw</code></strong>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">throw Error biasa</div>
+      <pre><code>function validasiUmur(umur) {
+  if (umur &lt; 17) {
+    throw new Error("Umur minimal 17 tahun.");
+  }
+  return umur;
+}</code></pre>
+    </div>
+
+    <p>
+      <code>throw new Error("pesan")</code> melempar objek error yang punya
+      pesan. Setiap <code>throw</code> <strong>menghentikan eksekusi</strong>
+      di tempat itu dan/Control-alir-nya melompat ke <code>catch</code> terdekat.
+      Kalau tidak ada <code>catch</code>, error-nya lepas ke console.
+    </p>
+
+    <aside class="catatan">
+      <strong>Bisa melempar apa saja, tapi jangan</strong>
+      Secara teknis <code>throw "kazuza"</code> atau <code>throw 42</code>
+      memang jalan. Tapi objek error punya <code>.message</code>,
+      <code>.name</code>, dan <code>.stack</code> yang bisa dibaca perkakas
+      debugging. Melempar string membuat kita kehilangan semua itu, jadi
+      selalu melempar objek <code>Error</code>.
+    </aside>
+
+    <h3>Membuat error kustom dengan class</h3>
+
+    <p>
+      Untuk kasus yang berulang, buat kelas error sendiri. Kelas error
+      mewarisi <code>Error</code>, jadi tetap punya <code>.message</code> dan
+      <code>.stack</code>, tapi sekarang punya <strong>nama sendiri</strong>
+      sehingga bisa dibedakan dengan <code>instanceof</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membuat kelas error kustom</div>
+      <pre><code>class InputKosongError extends Error {
+  constructor(nama) {
+    super(`Field ${nama} kosong`);
+    this.nama = nama;
+    this.name = "InputKosongError";
+  }
+}</code></pre>
+    </div>
+
+    <ul>
+      <li><code>extends Error</code> berarti kelas ini mewarisi semua perilaku
+        error bawaan browser.</li>
+      <li><code>super(pesan)</code> wajib dipanggil pertama di
+        <code>constructor</code> untuk mengisi <code>.message</code>.</li>
+      <li><code>this.nama</code> adalah data tambahan kita sendiri;
+        <code>this.name</code> adalah nama jenis error-nya.</li>
+    </ul>
+
+    <div class="demo">
+      <p class="demo-label">Demo — validasi dengan custom error</p>
+      <p style="margin-bottom:.5rem">
+        Isi kolom nama lalu tekan tombol. Kolom yang kosong akan melempar
+        <code>InputKosongError</code> yang dikenali lewat
+        <code>instanceof</code>.
+      </p>
+      <input id="in-nama" type="text" placeholder="Tulis nama" aria-label="Nama">
+      <button id="btn-validasi">Validasi nama</button>
+      <div class="kode" style="margin-top:.9rem">
+        <div class="kode-judul">Output</div>
+        <pre id="output4">Tekan tombol validasi.</pre>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Melempar error itu langkah</strong>
+      Melempar error bukan berarti program gagal. Itu cara kamuihu
+      berhentikan aliran yang tidak valid dan menyerahkan kendali ke
+      <code>catch</code>. Justru kode yang rapi <em>menyiratakan</em>
+      kesalahan sendiri sejak awal, bukan membiarkan browser yang
+      menemukan masalah.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Jenis error dan cara membedakannya</h2>
+
+    <p>
+      Di dalam <code>catch</code>, objek <code>error</code> biasanya punya
+      tiga properti yang berguna:
+    </p>
+
+    <table>
+      <caption>Properti objek error</caption>
+      <thead>
+        <tr>
+          <th scope="col">Properti</th>
+          <th scope="col">Isi</th>
+          <th scope="col">Untuk siapa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>error.name</code></td>
+          <td>Nama jenis error, misalnya <code>"TypeError"</code></td>
+          <td>Untuk kamu dan log</td>
+        </tr>
+        <tr>
+          <td><code>error.message</code></td>
+          <td>Penjelasan singkat masalahnya</td>
+          <td>Untuk log, dan bisa disaring untuk pengguna</td>
+        </tr>
+        <tr>
+          <td><code>error.stack</code></td>
+          <td>Jejak baris kode tempat error muncul</td>
+          <td>Hanya untuk console</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Cara membedakan jenis error</h3>
+
+    <table>
+      <caption>Cara deteksi jenis error</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jenis error</th>
+          <th scope="col">Cara deteksi</th>
+          <th scope="col">Contoh kasus</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>TypeError</code></td>
+          <td><code>error instanceof TypeError</code></td>
+          <td>Properti dibaca dari <code>null</code> atau <code>undefined</code></td>
+        </tr>
+        <tr>
+          <td><code>ReferenceError</code></td>
+          <td><code>error instanceof ReferenceError</code></td>
+          <td>Variabel belum pernah dideklarasi</td>
+        </tr>
+        <tr>
+          <td><code>SyntaxError</code></td>
+          <td><code>error.name === "SyntaxError"</code></td>
+          <td>Data JSON yang di-<code>parse</code> rusak</td>
+        </tr>
+        <tr>
+          <td><code>RangeError</code></td>
+          <td><code>error instanceof RangeError</code></td>
+          <td>Ukuran array atau desimal di luar jangkauan</td>
+        </tr>
+        <tr>
+          <td>Error kustom</td>
+          <td><code>error instanceof InputKosongError</code></td>
+          <td>Validasi form gagal</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      <code>instanceof</code> adalah cara paling aman: ia memeriksa
+      "apakah objek ini berasal dari kelas ini atau turunannya", termasuk
+      kelas kustom milikmu. Perbandingan <code>error.name === "..."</code>
+      juga lazim, tapi it'll gagal kalau nama error-nya kamu ubah di
+      kemudian hari.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Demo — mendeteksi jenis error</p>
+      <p style="margin-bottom:.5rem">
+        Tekan tombol: program sengaja memicu empat jenis error, menangkap
+        masing-masing, lalu melaporkannya.
+      </p>
+      <button id="btn-jenis">Uji jenis error</button>
+      <div class="kode" style="margin-top:.9rem">
+        <div class="kode-judul">Output</div>
+        <pre id="output5">Tekan tombol "Uji jenis error".</pre>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>instanceof punya batas</strong>
+      <code>instanceof</code> akan gagal kalau error berasal dari realm lain
+      (misalnya dari iframe atau dari pustaka yang membawa salinan
+      <code>Error</code>-nya sendiri). Untuk kode yang keluar dari browser,
+     langle memeriksa <code>error.name</code> sering lebih aman.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menampilkan error ke pengguna dengan baik</h2>
+
+    <p>
+      Dua kelompok audience yang berbeda membaca error yang sama:
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu">
+        <h3>Developer (kamu)</h3>
+        <p>Butuh detail lengkap: nama error, pesan teknis, dan jejak
+          baris (<code>error.stack</code>). Semua ini masuk ke console.</p>
+      </div>
+      <div class="kartu">
+        <h3>Pengguna</h3>
+        <p>Butuh satu kalimat yang bisa ditindaklanjuti: apa yang terjadi
+          dan apa yang harus dia lakukan berikutnya.</p>
+      </div>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">pola Handle: log detail, pesan ramah ke layar</div>
+      <pre><code>try {
+  jalankan();
+} catch (error) {
+  // detail untuk developer
+  console.error(error);
+
+  // pesan ramah untuk pengguna
+  const pesan = error instanceof InputKosongError
+    ? "Kolom " + error.nama + " belum diisi."
+    : "Terjadi masalah. Silakan coba lagi.";
+
+  tampilkanPesan(pesan);
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pernah tampilkan error.stack ke pengguna</strong>
+      Isi <code>stack</code> membocorkan nama file, baris kode, dan struktur
+      internal aplikasi. Untuk development, ini sangat berharga. Untuk
+      pengguna, ini clutter yang tidak berguna danpotentially berisiko
+      keamanan. Tampilkan <code>error.message</code> yang sudah kamu
+      saring, atau pesan umum.
+    </aside>
+
+    <div class="demo">
+      <p class="demo-label">Demo — picu TypeError dan tangani dengan baik</p>
+      <p style="margin-bottom:.5rem">
+        Tombol di bawah memicu <code>TypeError</code> (membaca properti dari
+        <code>null</code>). Error-nya ditangkap, detailnya masuk console, dan
+        pengguna melihat pesan yang bisa dipahami.
+      </p>
+      <button id="btn-picu">Picu error</button>
+      <div class="kode" style="margin-top:.9rem">
+        <div class="kode-judul">Output</div>
+        <pre id="output6">Tekan tombol "Picu error".</pre>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Tip</strong>
+      Bikin satu fungsi pengubah error jadi pesan, misalnya
+      <code>pesanUntukPengguna(error)</code>. Semua <code>catch</code> di
+      aplikasimu tinggal memanggil fungsi itu, sehingga gaya bahasa pesan
+      konsisten di seluruh aplikasi.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di file baru, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis program yang membaca properti <code>nama</code> dari variabel
+        bernilai <code>null</code> tanpa <code>try/catch</code>. Jelaskan
+        pada catatan sendiri mengapa baris setelahnya tidak jalan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah program tadi dengan <code>try/catch</code> sehingga baris
+        setelahnya tetap jalan. Cetak pesan error ke halaman memakai
+        <code>error.name</code> dan <code>error.message</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tambahkan blok <code>finally</code> yang mencetak
+        <code>"selesai diproses"</code>. Ujiah dua skenario: program sukses
+        dan program gagal.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat fungsi <code>ambilData(id)</code> yang melempar
+        <code>new Error("Data tidak ditemukan")</code> kalau <code>id</code>
+        kosong, dan melempar <code>TypeError</code> kalau <code>id</code>
+        bukan angka. Tangani keduanya dengan pesan berbeda.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat kelas <code>StokHabisError</code> yang mewarisi
+        <code>Error</code> dengan properti <code>sku</code>. Tangkap dengan
+        <code>instanceof</code> dan tampilkan pesan "Stok untuk SKU ... habis".
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat formulir pemesanan sederhana. Tiap field punya aturan
+        (wajib diisi, minimal 3 karakter, angka positif). Semua aturan
+        violated dilempar sebagai custom error, lalu satu blok
+        <code>catch</code>łuż mengubahnya menjadi pesan per field.
+        Tampilkan juga <code>error.stack</code> ke console saja.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="14_form_validasi.html">&larr; Materi 14: Form &amp; Validasi</a>
+    <a href="16_async_fetch.html">Materi 16: Async &amp; Fetch &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 15 · Error Handling · Kurikulum JS
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Demo materi 15 - Error Handling
+   ------------------------------------------------------------------ */
+
+/* Helper kecil: menulis baris ke <pre> sekaligus ke console. */
+function tulis(el, baris) {
+  el.textContent += baris + "\n";
+  console.log(baris);
+}
+
+function bersihkan(el) {
+  el.textContent = "";
+}
+
+/* ------------------------------------------------------------------
+   BAGIAN 1 - tanpa try/catch, error menghentikan sisa skrip
+   ------------------------------------------------------------------ */
+const out1 = document.getElementById("output");
+const btnRanjang = document.getElementById("btn-ranjang");
+
+const langkah = ["menyiapkan data", "membaca profil pengguna", "mengirim laporan"];
+
+function bacaProfil(pengguna) {
+  return pengguna.nama;   // TypeError kalau pengguna bernilai null
+}
+
+function jalankanLangkah(i) {
+  if (i >= langkah.length) {
+    tulis(out1, "Selesai tanpa error.");
+    return;
+  }
+  tulis(out1, "Langkah " + (i + 1) + ": " + langkah[i] + "...");
+  setTimeout(function () {
+    if (i === 1) {
+      tulis(out1, "  (baris ini memicu error runtime, tanpa try/catch)");
+      // Sengaja tidak dibungkus try/catch: error lepas ke console
+      // dan baris di bawah ini tidak pernah dijalankan.
+      bacaProfil(null);
+    }
+    tulis(out1, "  -> selesai");
+    jalankanLangkah(i + 1);
+  }, 600);
+}
+
+btnRanjang.addEventListener("click", function () {
+  bersihkan(out1);
+  jalankanLangkah(0);
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 2 - urutan try, catch, finally
+   ------------------------------------------------------------------ */
+const out2 = document.getElementById("output2");
+const btnSukses = document.getElementById("btn-sukses");
+const btnGagal = document.getElementById("btn-gagal");
+
+function prosesData(harusGagal) {
+  bersihkan(out2);
+  try {
+    tulis(out2, "try: mulai memproses data");
+    if (harusGagal) {
+      JSON.parse("{ ini bukan JSON }");   // memicu SyntaxError
+    }
+    tulis(out2, "try: data berhasil diproses");
+  } catch (error) {
+    tulis(out2, "catch: menangkap " + error.name);
+    tulis(out2, "catch: pesan -> " + error.message);
+  } finally {
+    tulis(out2, "finally: blok ini selalu jalan");
+  }
+  tulis(out2, "selesai (baris setelah try/catch/finally)");
+}
+
+btnSukses.addEventListener("click", function () {
+  prosesData(false);
+});
+
+btnGagal.addEventListener("click", function () {
+  prosesData(true);
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 3 - finally selalu mengaktifkan kembali tombol
+   ------------------------------------------------------------------ */
+const out3 = document.getElementById("output3");
+const statusHapus = document.getElementById("status-hapus");
+const btnHapus = document.getElementById("btn-hapus");
+const btnHapusGagal = document.getElementById("btn-hapus-gagal");
+
+function hapusData(akanGagal) {
+  bersihkan(out3);
+  statusHapus.textContent = "memproses...";
+  btnHapus.disabled = true;
+  btnHapusGagal.disabled = true;
+
+  // Tunggu sebentar supaya status "memproses..." terlihat oleh pengguna.
+  setTimeout(function () {
+    try {
+      if (akanGagal) {
+        throw new Error("Server menolak: data masih terkunci.");
+      }
+      tulis(out3, "try: data berhasil dihapus");
+      statusHapus.textContent = "selesai";
+    } catch (error) {
+      tulis(out3, "catch: " + error.name + " - " + error.message);
+      statusHapus.textContent = "gagal";
+    } finally {
+      // finally: apa pun hasil try/catch, tombol aktif kembali.
+      btnHapus.disabled = false;
+      btnHapusGagal.disabled = false;
+      tulis(out3, "finally: tombol aktif kembali, status -> " + statusHapus.textContent);
+    }
+  }, 600);
+}
+
+btnHapus.addEventListener("click", function () {
+  hapusData(false);
+});
+
+btnHapusGagal.addEventListener("click", function () {
+  hapusData(true);
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 4 - custom error
+   ------------------------------------------------------------------ */
+class InputKosongError extends Error {
+  constructor(nama) {
+    super(`Field ${nama} kosong`);
+    this.nama = nama;
+    this.name = "InputKosongError";
+  }
+}
+
+function validasiNama(nilai, namaField) {
+  if (typeof nilai !== "string" || nilai.trim() === "") {
+    throw new InputKosongError(namaField);
+  }
+  return nilai.trim();
+}
+
+const out4 = document.getElementById("output4");
+const inNama = document.getElementById("in-nama");
+const btnValidasi = document.getElementById("btn-validasi");
+
+btnValidasi.addEventListener("click", function () {
+  bersihkan(out4);
+  try {
+    const hasil = validasiNama(inNama.value, "nama");
+    tulis(out4, "try: nama valid -> " + hasil);
+  } catch (error) {
+    console.error(error);
+    if (error instanceof InputKosongError) {
+      tulis(out4, "catch: InputKosongError terdeteksi");
+      tulis(out4, "catch: kolom yang bermasalah -> " + error.nama);
+      tulis(out4, "pesan untuk pengguna: Kolom nama belum diisi.");
+    } else {
+      tulis(out4, "catch: error lain -> " + error.message);
+    }
+  }
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 5 - mendeteksi jenis error
+   ------------------------------------------------------------------ */
+const out5 = document.getElementById("output5");
+const btnJenis = document.getElementById("btn-jenis");
+
+function picsuTypeError() {
+  const profil = null;
+  return profil.nama;
+}
+
+function picsuReferenceError() {
+  return variabelYangBelumPernahDibuat;
+}
+
+function picsuSyntaxError() {
+  return JSON.parse("{ ini bukan JSON }");
+}
+
+function picsuRangeError() {
+  return new Array(-1);
+}
+
+const daftarUji = [
+  { label: "TypeError", fn: picsuTypeError },
+  { label: "ReferenceError", fn: picsuReferenceError },
+  { label: "SyntaxError", fn: picsuSyntaxError },
+  { label: "RangeError", fn: picsuRangeError }
+];
+
+btnJenis.addEventListener("click", function () {
+  bersihkan(out5);
+  daftarUji.forEach(function (uji) {
+    try {
+      uji.fn();
+      tulis(out5, uji.label + ": tidak terjadi error (aneh!)");
+    } catch (error) {
+      let terdeteksi = "tidak dikenali";
+      if (error instanceof TypeError) terdeteksi = "instanceof TypeError";
+      else if (error instanceof ReferenceError) terdeteksi = "instanceof ReferenceError";
+      else if (error instanceof SyntaxError) terdeteksi = "instanceof SyntaxError";
+      else if (error instanceof RangeError) terdeteksi = "instanceof RangeError";
+      tulis(out5, uji.label + ": error.name = " + error.name + " -> " + terdeteksi);
+      tulis(out5, "   pesan: " + error.message);
+    }
+  });
+});
+
+/* ------------------------------------------------------------------
+   BAGIAN 6 - log detail ke console, pesan ramah ke pengguna
+   ------------------------------------------------------------------ */
+const out6 = document.getElementById("output6");
+const btnPicu = document.getElementById("btn-picu");
+
+btnPicu.addEventListener("click", function () {
+  bersihkan(out6);
+  try {
+    const data = null;
+    tulis(out6, "try: mencoba membaca data.nama...");
+    tulis(out6, "  -> " + data.nama);   // memicu TypeError
+    tulis(out6, "try: baris ini tidak pernah dijalankan");
+  } catch (error) {
+    // Detail lengkap hanya untuk developer.
+    console.error("Rincian error:", error);
+    console.error("Stack trace:\n" + error.stack);
+
+    // Pesan ramah untuk pengguna.
+    const pesanRamah =
+      error instanceof TypeError
+        ? "Data belum tersedia. Silakan muat ulang halaman."
+        : "Terjadi masalah. Silakan coba lagi.";
+
+    tulis(out6, "catch: error tertangkap, tipe = " + error.name);
+    tulis(out6, "PESAN UNTUK PENGGUNA: " + pesanRamah);
+    tulis(out6, "(rincian teknis hanya ada di console browser)");
+  }
+});
+</script>
+
+</body>
+</html>

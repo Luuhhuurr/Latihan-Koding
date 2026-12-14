@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 09 - DISPLAY
+  =============================================================================
+
+  PRASYARAT : materi 08 (margin, padding, border, outline)
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/09_display.html
+
+  PETA BAGIAN:
+    1. Apa itu properti display
+    2. display block
+    3. display inline
+    4. display inline-block
+    5. display none
+    6. Nilai display lain yang sering dipakai
+    +  Latihan
+
+  CATATAN:
+    Hampir semua;"kok teksnya berdempet?" atau "kok kotaknya
+    melebar sendiri?" bisa dijelaskan oleh satu properti ini.
+    Display menentukan cara browser menata elemen, bukan
+    tampilan luarnya.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 09 — Display</title>
+  <meta name="description" content="Materi CSS 09: properti display, display block, inline, inline-block, none, perbandingan keempatnya, dan nilai display lain seperti flex serta grid.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 09 --- */
+    .demo-09-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .9rem;
+      align-items: flex-start;
+    }
+
+    .demo-09-panel {
+      flex: 1 1 190px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .7rem;
+      background: #fff;
+    }
+
+    .demo-09-judul {
+      margin: 0 0 .55rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-09-kotak {
+      background: #eef2ff;
+      border: 2px solid #4f46e5;
+      border-radius: 7px;
+      color: #1e1b4b;
+      font-size: .85rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      margin-bottom: .5rem;
+    }
+
+    .demo-09-kotak.demo-09-hijau {
+      background: #ecfdf5;
+      border-color: #0f766e;
+      color: #134e4a;
+    }
+
+    .demo-09-kotak.demo-09-amber {
+      background: #fff7ed;
+      border-color: #b45309;
+      color: #7c2d12;
+    }
+
+    .demo-09-teks-inline {
+      display: inline;
+      background: #eef2ff;
+      border: 1px solid #4f46e5;
+      border-radius: 6px;
+      color: #1e1b4b;
+      font-size: .85rem;
+      padding: 2px 6px;
+    }
+
+    .demo-09-teks-inline-block {
+      display: inline-block;
+      background: #eef2ff;
+      border: 1px solid #4f46e5;
+      border-radius: 6px;
+      color: #1e1b4b;
+      font-size: .85rem;
+      padding: 6px 10px;
+      margin: 3px;
+    }
+
+    .demo-09-alas {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: .8rem;
+      margin-top: .6rem;
+      font-size: .88rem;
+      color: #334155;
+    }
+
+    .demo-09-tersembunyi {
+      display: none;
+    }
+
+    .demo-09-visibel {
+      display: inline-block;
+      background: #ecfdf5;
+      border: 1px solid #0f766e;
+      color: #134e4a;
+      border-radius: 6px;
+      font-size: .85rem;
+      padding: 6px 10px;
+    }
+
+    .demo-09-tombol-alat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: .8rem;
+    }
+
+    .demo-09-pil {
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      padding: .32rem .7rem;
+      border: 1px solid #c7cede;
+      border-radius: 999px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .demo-09-pil[aria-pressed="true"] {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #fff;
+    }
+
+    .demo-09-status {
+      margin: .6rem 0 0;
+      font-size: .88rem;
+      color: #334155;
+      min-height: 1.4rem;
+    }
+
+    .demo-09-sembunyi-hingga {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #b45309;
+      border-radius: 8px;
+      padding: .7rem .9rem;
+      font-size: .88rem;
+      color: #7c2d12;
+    }
+
+    .demo-09-sembunyi-hingga.demo-09-terbuka {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 01_dasar · Materi 09</p>
+    <h1>Display</h1>
+    <p class="ringkas">
+      Display menentukan bagaimana browser menata sebuah
+      elemen di dalam halaman: mengambil baris penuh seperti
+      block, mengalir di dalam baris seperti inline, atau
+      kombinasi keduanya seperti inline-block. Materi ini
+      membandingkan keempat nilai itu secara berdampingan,
+      lalu menutupnya dengan display none untuk menyembunyikan
+      elemen sepenuhnya.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 08</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Apa itu properti display</a></li>
+      <li><a href="#bagian-2">display block</a></li>
+      <li><a href="#bagian-3">display inline</a></li>
+      <li><a href="#bagian-4">display inline-block</a></li>
+      <li><a href="#bagian-5">display none</a></li>
+      <li><a href="#bagian-6">Nilai display lain yang sering dipakai</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan peran properti <code>display</code> dalam penataan elemen.</li>
+      <li>Membedakan perilaku elemen <code>block</code> dan <code>inline</code>.</li>
+      <li>Memakai <code>inline-block</code> untuk menggabungkan dua perilaku sekaligus.</li>
+      <li>Menyembunyikan elemen sepenuhnya dengan <code>display: none</code>.</li>
+      <li>Mengenali nilai <code>flex</code> dan <code>grid</code> sebagai pintu masuk ke materi layout.</li>
+      <li>Memilih nilai display yang tepat untuk setiap komponen yang dibuat.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Apa itu properti display</h2>
+
+    <p>
+      Setiap elemen punya dua sifat yang berbeda. Yang satu
+      perilaku atau tata letak: apakah elemen ini punya kotak,
+      apakah bisa diberi lebar dan tinggi. Yang kedua adalah
+      penataannya: apakah elemen ini mengambil baris sendiri
+      atau mengalir di dalam baris.
+    </p>
+
+    <p>
+      Properti <code>display</code> mengatur keduanya sekaligus.
+      Karena itu, mengganti satu nilai display bisa mengubah
+      secara drastis tampilan elemen yang tidak kamu sentuh
+      sama sekali, termasuk elemen turunannya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">display.css</div>
+<pre><code>.kotak {
+  display: block;
+}</code></pre>
+    </div>
+
+    <p>
+      Yang perlu diingat, nilai bawaan tiap elemen sudah
+      ditentukan oleh browser. Kotak paragraf, heading, dan
+      daftar bawaannya adalah <code>block</code>, sedangkan
+      tautan, <code>span</code>, dan <code>strong</code> bawaannya
+      adalah <code>inline</code>.
+    </p>
+
+    <table>
+      <caption>Nilai display bawaan beberapa elemen</caption>
+      <thead>
+        <tr>
+          <th scope="col">Elemen</th>
+          <th scope="col">Display bawaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>div</code>, <code>p</code>, <code>h1</code> sampai <code>h6</code></td><td>block</td></tr>
+        <tr><td><code>ul</code>, <code>ol</code>, <code>li</code></td><td>block</td></tr>
+        <tr><td><code>section</code>, <code>article</code>, <code>header</code></td><td>block</td></tr>
+        <tr><td><code>span</code>, <code>a</code>, <code>strong</code>, <code>em</code></td><td>inline</td></tr>
+        <tr><td><code>img</code></td><td>inline-block</td></tr>
+        <tr><td><code>input</code>, <code>button</code></td><td>inline-block</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Display bukan soal tampilan</strong>
+      Elemen <code>inline</code> dan <code>block</code> sama-sama
+      bisa punya warna, border, dan padding. Perbedaannya ada
+      di cara browser menempatkannya, bukan di kelihatannya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> display block</h2>
+
+    <p>
+      Elemen <code>block</code> selalu mulai di baris baru dan
+      mengambil lebar penuh yang tersedia. Elemen setelahnya
+      akan turun ke baris berikutnya, tidak pernah deseorang
+      di sampingnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">block.css</div>
+<pre><code>.kotak {
+  display: block;
+  width: 200px;
+}</code></pre>
+    </div>
+
+    <p>
+      Kadangkala elemen <code>block</code> dengan lebar tetap
+      terlihat seperti satu kolom sempit di tengah halaman.
+      Itu normal, dan bukan berarti elemen itu inline.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Elemen block mengambil lebar penuh</p>
+      <div class="demo-09-panel" style="max-width:340px">
+        <p class="demo-09-judul">display: block</p>
+        <div class="demo-09-kotak">Kotak pertama</div>
+        <div class="demo-09-kotak demo-09-hijau">Kotak kedua</div>
+        <div class="demo-09-kotak demo-09-amber">Kotak ketiga</div>
+        <div class="demo-09-alas">
+          Ketiga kotak berbaris ke bawah, masing-masing selebar
+          wadah. Ketiganya tetap melebar penuh.
+        </div>
+      </div>
+    </div>
+
+    <p>
+      Elemen <code>block</code> juga bisa diberi
+      <code>width</code> dan <code>height</code> secara langsung.
+      Kalau lebarnya tidak ditentukan, elemen itu mengikuti
+      lebar induknya sampai ke ujung.
+    </p>
+
+    <aside class="tips">
+      <strong>Block dipakai saat elemen mengisi baris</strong>
+      Paragraf, heading, daftar, section, dan article hampir
+      selalu block. Bonesan halaman umumnya dibangun dari
+      elemen-elemen block yang kemudian ditata lagi dengan
+      flex atau grid.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> display inline</h2>
+
+    <p>
+      Elemen <code>inline</code> mengalir di dalam baris teks
+      seperti kata-kata dalam kalimat. Elemen berikutnya tetap
+      berada di baris yang sama selama masih ada ruang.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">inline.css</div>
+<pre><code>.sorot {
+  display: inline;
+  background: #eef2ff;
+}</code></pre>
+    </div>
+
+    <p>
+      Karena.flowing, elemen inline punya dua keterbatasan
+      penting. Pertama, <code>width</code> dan <code>height</code>
+      pada elemen inline <strong>tidak berlaku</strong>. Kedua,
+      elemen inline tidak bisa memiliki <code>margin</code> atas
+      dan bawah yang benar-benar memberi jarak vertikal.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Tiga elemen inline mengalir dalam satu baris</p>
+      <div class="demo-09-alas">
+        Teks biasa di awal,
+        <span class="demo-09-teks-inline">span pertama</span>
+        lalu teks di tengah,
+        <span class="demo-09-teks-inline">span kedua</span>
+        dan
+        <span class="demo-09-teks-inline">span ketiga</span>
+        di akhir baris ini.
+      </div>
+    </div>
+
+    <p>
+      Perhatikan bahwa <code>padding</code> pada elemen inline
+      masih terlihat, tetapi hanya ke arah horizontal dan
+      vertikal secukupnya. Yang tidak bekerja adalah
+      <code>margin-top</code> dan <code>margin-bottom</code>,
+      karena baris tempat elemen itu berada punya tinggi yang
+      ditentukan oleh isi baris, bukan oleh elemen itu sendiri.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Kenapa <code>width</code> inline diabaikan</strong>
+      Elemen inline bukan kotak yang bisa berukuran. Ia adalah
+      potongan teks di dalam alur. Kalau kamu butuh kotak yang
+      bisa diberi lebar dan tinggi, ubah display-nya menjadi
+      <code>inline-block</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> display inline-block</h2>
+
+    <p>
+      <code>inline-block</code> menggabungkan dua sifat.
+      Elemennya masih mengalir di dalam baris seperti inline,
+      tetapi ia sudah menjadi kotak yang bisa diberi
+      <code>width</code>, <code>height</code>, dan margin di
+      keempat sisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">inline-block.css</div>
+<pre><code>.tombol {
+  display: inline-block;
+  padding: 10px 16px;
+  background: #4f46e5;
+  color: #fff;
+  border-radius: 8px;
+}</code></pre>
+    </div>
+
+    <p>
+      Inilah alasan banyak tombol di internet memakai
+      <code>inline-block</code>. Tombol ini bisa diberi padding
+      yang nyaman dan bisa diletakkan berdampingan dengan
+      tombol lain dalam satu baris.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">inline-block mengalir, tetapi tetap kotak</p>
+      <div class="demo-09-alas">
+        <span class="demo-09-teks-inline-block">Tombol satu</span>
+        <span class="demo-09-teks-inline-block">Tombol dua</span>
+        <span class="demo-09-teks-inline-block">Tombol tiga</span>
+      </div>
+      <div class="demo-09-alas">
+        <span class="demo-09-teks-inline-block" style="width:120px;height:60px;display:inline-grid;place-items:center">
+         Lebar tetap 120px
+        </span>
+        <span class="demo-09-teks-inline-block" style="width:120px;height:60px;display:inline-grid;place-items:center">
+          dan tinggi 60px
+        </span>
+      </div>
+    </div>
+
+    <table>
+      <caption>Ringkasan perbedaan empat nilai display</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col">block</th>
+          <th scope="col">inline</th>
+          <th scope="col">inline-block</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Baris baru</td>
+          <td>Selalu</td>
+          <td>Tidak</td>
+          <td>Tidak</td>
+        </tr>
+        <tr>
+          <td>Lebar dan tinggi</td>
+          <td>Bisa</td>
+          <td>Diabaikan</td>
+          <td>Bisa</td>
+        </tr>
+        <tr>
+          <td>Margin atas dan bawah</td>
+          <td>Bekerja</td>
+          <td>Tidak)</td>
+          <td>Bekerja</td>
+        </tr>
+        <tr>
+          <td>Berdampingan</td>
+          <td>Tidak</td>
+          <td>Ya</td>
+          <td>Ya</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="catatan">
+      <strong>Elemen turunannya ikut terpengaruh</strong>
+      Mengubah <code>display</code> elemen induk juga mengubah
+      cara elemen turunannya ditata, karena anak-anak elemen
+      block diposisikan relatif terhadap kotak induknya. Saat
+      induk berubah dari block menjadi inline-block, anak
+      block-nya ikut menjadi inline.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> display none</h2>
+
+    <p>
+      <code>display: none</code> menghapus elemen dari tampilan
+      sepenuhnya. Elemennya tidak terlihat, tidak mengambil
+      tempat, dan tidak bisa diklik maupun difokus.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">none.css</div>
+<pre><code>.pesan {
+  display: none;
+}
+
+.pesan.aktif {
+  display: block;
+}</code></pre>
+    </div>
+
+    <p>
+      Pola ini dipakai untuk membuka dan menutup pesan, menu,
+      atau panel. Elemennya tetap ada di dokumen HTML, tetapi
+      browser tidak menampilkannya sampai kelas tambahan
+      diberikan.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Elemen yang disembunyikan dan ditampilkan kembali</p>
+      <div class="demo-09-tombol-alat">
+        <button type="button" class="demo-09-pil" id="demo-09-alih" aria-pressed="false">
+          Tampilkan pesan
+        </button>
+        <button type="button" class="demo-09-pil" id="demo-09-hapus">
+          Hapus pesan
+        </button>
+      </div>
+      <div class="demo-09-sembunyi-hingga" id="demo-09-pesan">
+        Pesan ini memakai <code>display: none</code> sampai
+        tombol pertama ditekan. Saat tampil, elemen ini
+        langsung mengambil tempat di dalam alur halaman.
+      </div>
+      <p class="demo-09-status" id="demo-09-status">Pesan sedang disembunyikan.</p>
+    </div>
+
+    <h3>none dan visibility hidden</h3>
+
+    <p>
+      Ada dua cara menyembunyikan elemen, dan bedanya terasa
+      pada ruang yang tersisa. <code>display: none</code>
+      menghapus elemen beserta tempatnya. Sementara
+      <code>visibility: hidden</code> menyembunyikan isinya
+      tetapi tetap menyisakan ruang kosong seukuran elemen itu.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Dua cara menyembunyikan, dua hasil berbeda</p>
+      <div class="demo-09-lajur">
+        <div class="demo-09-panel">
+          <p class="demo-09-judul">display: none</p>
+          <div class="demo-09-kotak">Tetap terlihat</div>
+          <div class="demo-09-kotak demo-09-tersembunyi">Tersembunyi</div>
+          <div class="demo-09-kotak demo-09-amber">Langsung naik ke atas</div>
+        </div>
+        <div class="demo-09-panel">
+          <p class="demo-09-judul">visibility: hidden</p>
+          <div class="demo-09-kotak">Tetap terlihat</div>
+          <div class="demo-09-kotak" style="visibility:hidden">Tersembunyi</div>
+          <div class="demo-09-kotak demo-09-amber">Tempatnya masih ada</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai none untuk menyembunyikan sementara</strong>
+      Elemen dengan <code>display: none</code> tidak bisa
+      difokus dan tidak dibaca pembaca layar. Kalau tujuannya
+      hanya menyembunyikan lalu menampilkannya kembali, pakai
+      <code>visibility: hidden</code> atau gerakkan elemen
+      keluar layar dengan <code>position</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Nilai display lain yang sering dipakai</h2>
+
+    <p>
+      Selain empat nilai tadi, ada beberapa nilai display lain
+      yang sering muncul. Semuanya punya nama yang menjelaskan
+      bentuk tata letaknya.
+    </p>
+
+    <table>
+      <caption>Nilai display lain</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nilai</th>
+          <th scope="col">Arti</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>flex</code></td><td>Anak-anak elemen ditata secara fleksibel satu arah</td></tr>
+        <tr><td><code>inline-flex</code></td><td>Flex yang ikut mengalir di dalam baris</td></tr>
+        <tr><td><code>grid</code></td><td>Anak-anak elemen ditata dalam baris dan kolom</td></tr>
+        <tr><td><code>inline-grid</code></td><td>Grid yang ikut mengalir di dalam baris</td></tr>
+        <tr><td><code>flow-root</code></td><td>Block yang mencegah margin anak bocor keluar</td></tr>
+        <tr><td><code>contents</code></td><td>Elemen hilang, anak-anaknya masuk ke dalam induknya</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Nilai <code>flex</code> dan <code>grid</code> akan dibahas
+      terpisah pada bagian layout kurikulum ini. Yang perlu
+      kamu pahami sekarang hanya satu hal: <code>display</code>
+      pada elemen induk-lah yang menentukan cara anak-anak
+      elemennya ditata.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Elemen induk yang menentukan tata letak</p>
+      <div class="demo-09-lajur">
+        <div class="demo-09-panel">
+          <p class="demo-09-judul">induk display: block</p>
+          <div style="display:block">
+            <div class="demo-09-kotak" style="margin:0">Anak 1</div>
+            <div class="demo-09-kotak" style="margin:0">Anak 2</div>
+          </div>
+        </div>
+        <div class="demo-09-panel">
+          <p class="demo-09-judul">induk display: flex</p>
+          <div style="display:flex;gap:.4rem">
+            <div class="demo-09-kotak" style="margin:0;flex:1">Anak 1</div>
+            <div class="demo-09-kotak" style="margin:0;flex:1">Anak 2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tips">
+      <strong>Urutan belajar yang masuk akal</strong>
+      Kuasai dulu block, inline, inline-block, dan none. Setelah
+      itu, langsung lanjut ke flexbox. Evaluasi CSS modern
+      hampir selalu dibangun di atas display flex atau grid.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga elemen <code>span</code> yang diberi kelas
+        berbeda. Ubah satu menjadi <code>inline-block</code>,
+        satu tetap <code>inline</code>, dan satu menjadi
+        <code>block</code>. Jelaskan perubahan tata letaknya.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tombol sederhana yang bisa diletakkan berdampingan
+        dalam satu baris, lalu diberi padding 10px dan
+        <code>border-radius</code> 8px. Pastikan tinggi tombol
+        tetap sama meski panjang teksnya berbeda.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat satu pesan galat yang disembunyikan dengan
+        <code>display: none</code>, lalu tampilkan dan
+        sembunyikan lagi memakai tombol. Jelaskan bedanya
+        dengan memakai <code>visibility: hidden</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Susun sebuah baris yang berisi tiga <code>span</code>
+        yang masing-masing punya lebar berbeda. Atur agar
+        ketiganya tetap bisa diberi <code>width</code> dan
+        <code>height</code> tanpa saling menimpa.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Ubah sebuah daftar <code>ul</code> yang semula
+        <code>block</code> menjadi <code>flex</code> sehingga
+        butir-butirnya tersusun mendatar. Jelaskan apa yang
+        terjadi pada <code>li</code> di dalamnya dan kenapa.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun komponen tag yang bisa disalin dan ditempel
+        di dalam paragraf mana pun. Tag harus_flowing bersama
+        teks di sekitarnya, punya padding vertikal yang terasa
+        nyaman, background yang tidak ikut hilang saat baris
+        penuh, dan bisa disembunyikan dengan satu kelas tambahan
+        tanpa mengubah elemen lain.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="08_margin_padding_border.html">Materi 08: Margin, Padding, Border</a>
+    <a href="10_position.html">Materi 10: Position &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 09 · Display · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var alih = document.getElementById('demo-09-alih');
+    var hapus = document.getElementById('demo-09-hapus');
+    var pesan = document.getElementById('demo-09-pesan');
+    var status = document.getElementById('demo-09-status');
+
+    alih.addEventListener('click', function () {
+      var terbuka = pesan.classList.toggle('demo-09-terbuka');
+      alih.setAttribute('aria-pressed', terbuka ? 'true' : 'false');
+      alih.textContent = terbuka ? 'Sembunyikan pesan' : 'Tampilkan pesan';
+      status.textContent = terbuka
+        ? 'Pesan sedang ditampilkan.'
+        : 'Pesan sedang disembunyikan.';
+    });
+
+    hapus.addEventListener('click', function () {
+      pesan.classList.remove('demo-09-terbuka');
+      alih.setAttribute('aria-pressed', 'false');
+      alih.textContent = 'Tampilkan pesan';
+      status.textContent = 'Pesan disembunyikan lewat display: none.';
+    });
+  })();
+</script>
+
+</body>
+</html>

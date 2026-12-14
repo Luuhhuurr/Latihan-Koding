@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "judul": "Menyusun rencana belajar yang masuk akal",
+    "kategori": "Belajar",
+    "tanggal": "2026-01-12",
+    "ringkas": "Cara membagi waktu belajar agar tidak menumpuk di akhir pekan.",
+    "isi": "Rencana belajar yang baik dimulai dari target mingguan yang kecil dan bisa diukur. Pecah target besar menjadi sesi harian, lalu cantumkan jam selesai tiap sesi supaya terlihat hasilnya."
+  },
+  {
+    "id": 2,
+    "judul": "Catatan cepat tentang JavaScript modern",
+    "kategori": "Teknologi",
+    "tanggal": "2026-02-03",
+    "ringkas": "Ringkasan perubahan penting dalam beberapa tahun terakhir.",
+    "isi": "JavaScript modern memakai deklarasi const dan let, arrow function, dan modul ES. Semua itu beruara lebih baik untuk menulis kode yang mudah dibaca dan dipelihara."
+  },
+  {
+    "id": 3,
+    "judul": "Menulis pesan error yang tidak membingungkan",
+    "kategori": "Pengalaman",
+    "tanggal": "2026-02-21",
+    "ringkas": "Pedoman singkat menampilkan kegagalan program kepada pengguna.",
+    "isi": "Pesan error yang baik menyebutkan apa yang terjadi, di mana, dan langkah berikutnya. Hindari pesan yang hanya teknis tanpa penjelasan."
+  },
+  {
+    "id": 4,
+    "judul": "Menyimpan data di browser tanpa server",
+    "kategori": "Teknologi",
+    "tanggal": "2026-03-08",
+    "ringkas": "localStorage dan sessionStorage menyimpan data di sisi klien.",
+    "isi": "Penyimpanan lokal memudahkan aplikasi ringan tetap berfungsi tanpa koneksi. Ingat, datanya hanya ada di peramban itu dan di perangkat itu."
+  },
+  {
+    "id": 5,
+    "judul": "Mengenalkan class dan pewarisan",
+    "kategori": "Belajar",
+    "tanggal": "2026-03-27",
+    "ringkas": "Class mengelompokkan data dan perilaku yang saling berkaitan.",
+    "isi": "Class menyatukan data dan fungsi yang bekerja pada data itu. Pewarisan memungkinkan kelas anak memakai bagian yang sudah ada di kelas induk."
+  }
+]

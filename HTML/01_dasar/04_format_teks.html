@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 04 - FORMAT TEKS
+  =============================================================================
+
+  PRASYARAT : Materi 03
+  ESTIMASI  : 40 menit
+  FILE      : 01_dasar/04_format_teks.html
+
+  PETA BAGIAN:
+    1. strong dan em (makna) vs b dan i (gaya)
+    2. mark, small, del, ins, sub, sup
+    3. Teks teknis: code, kbd, samp, var, pre
+    4. Kutipan: blockquote, q, cite
+    5. abbr, dfn, time, address
+    6. Ringkasan pemilihan tag
+    7. Kesalahan umum
+    +  Latihan
+
+  INTI:
+    Pilih tag berdasarkan MAKNA, bukan berdasarkan bentuk tampilannya.
+    Bentuk (tebal, miring, warna) adalah tugas CSS.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 04 — Format Teks</title>
+  <meta name="description" content="Materi HTML 04: strong, em, mark, small, del, ins, sub, sup, code, kbd, blockquote, abbr, time, dan address.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 04</p>
+    <h1>Format Teks</h1>
+    <p class="ringkas">
+      “Tebal” dan “miring” bukan satu tag. HTML punya tag berbeda untuk
+      kepentingan, penekanan, kutipan, kode, dan perubahan isi. Memilih yang
+      tepat membuat halaman lebih bermakna dan lebih ramah pembaca layar.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: Materi 03</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">strong, em, b, i</a></li>
+      <li><a href="#bagian-2">Penanda isi</a></li>
+      <li><a href="#bagian-3">Teks teknis</a></li>
+      <li><a href="#bagian-4">Kutipan</a></li>
+      <li><a href="#bagian-5">abbr, dfn, time, address</a></li>
+      <li><a href="#bagian-6">Ringkasan</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membedakan tag semantik dan tag gaya.</li>
+      <li>Memakai tag yang tepat untuk kode, kutipan, singkatan, dan waktu.</li>
+      <li>Menghindari <code>b</code>/<code>i</code> sebagai pengganti CSS.</li>
+      <li>Menyusun teks teknis yang tetap terbaca di browser.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> strong dan em (makna) vs b dan i (gaya)</h2>
+
+    <p>
+      Empat tag ini sama-sama mengubah bentuk teks, tetapi maknanya berbeda.
+    </p>
+
+    <table>
+      <caption>Empat tag penekanan</caption>
+      <thead>
+        <tr><th scope="col">Tag</th><th scope="col">Makna</th><th scope="col">Kapan dipakai</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>&lt;strong&gt;</code></td>
+          <td>Kepentingan tinggi, peringatan, hal krusial.</td>
+          <td>“Simpan file <strong>sebelum</strong> menutup aplikasi.”</td>
+        </tr>
+        <tr>
+          <td><code>&lt;em&gt;</code></td>
+          <td>Penekanan pada kata tertentu; bisa mengubah arti kalimat.</td>
+          <td>“Saya <em>tidak</em> bilang begitu.”</td>
+        </tr>
+        <tr>
+          <td><code>&lt;b&gt;</code></td>
+          <td>Tebal tanpa makna khusus: kata kunci, nama produk di daftar.</td>
+          <td>Label visual singkat.</td>
+        </tr>
+        <tr>
+          <td><code>&lt;i&gt;</code></td>
+          <td>Miring tanpa penekanan: istilah asing, nama ilmiah, pikiran.</td>
+          <td><i>corpus luteum</i>, <i>et cetera</i>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Bandingkan maknanya</p>
+      <p>
+        <strong>Penting:</strong> jangan bagikan password lewat chat.
+      </p>
+      <p>
+        Saya bilang <em>mungkin</em> datang, bukan <em>pasti</em> datang.
+      </p>
+      <p style="margin-bottom:0">
+        Nama ilmiah pohon ini adalah <i>Ficus benjamina</i>.
+      </p>
+    </div>
+
+    <p>
+      Pembaca layar dapat memberi intonasi berbeda untuk <code>strong</code>
+      dan <code>em</code>. <code>b</code> dan <code>i</code> tidak membawa
+      penekanan itu. Karena itu, untuk hal yang benar-benar penting, gunakan
+      <code>strong</code>/<code>em</code>.
+    </p>
+
+    <aside class="catatan">
+      <strong>Tampilan bisa sama, makna tetap beda</strong>
+      Browser biasanya menampilkan <code>strong</code> sebagai tebal dan
+      <code>em</code> sebagai miring. CSS boleh mengubah tampilannya, tetapi
+      maknanya tetap melekat pada tag. Jangan mengganti <code>strong</code>
+      dengan CSS <code>font-weight: bold</code> pada <code>span</code> jika
+      tujuannya menyampaikan kepentingan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> mark, small, del, ins, sub, sup</h2>
+
+    <h3><code>mark</code> — sorotan relevan</h3>
+    <p>
+      Menandai bagian yang sedang disorot, misalnya hasil pencarian.
+    </p>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        Hasil pencarian untuk “kopi”: cara menyeduh <mark>kopi</mark> susu
+        tanpa mesin espresso.
+      </p>
+    </div>
+
+    <h3><code>small</code> — teks sampingan</h3>
+    <p>
+      Untuk keterangan hukum, hak cipta, atau catatan kecil. Bukan untuk
+      mengecilkan teks agar muat.
+    </p>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        Harga sudah termasuk pajak.<br>
+        <small>Berlaku sampai 31 Desember. Syarat dan ketentuan berlaku.</small>
+      </p>
+    </div>
+
+    <h3><code>del</code> dan <code>ins</code> — perubahan isi</h3>
+    <p>
+      <code>del</code> menandai teks yang dihapus, <code>ins</code> menandai
+      teks yang ditambahkan. Berguna untuk revisi harga atau dokumen.
+    </p>
+    <div class="demo">
+      <p class="demo-label">Contoh revisi harga</p>
+      <p style="margin:0">
+        Harga: <del>Rp 150.000</del> <ins>Rp 120.000</ins>
+      </p>
+    </div>
+    <p>
+      Atribut opsional <code>datetime</code> bisa menyimpan waktu perubahan:
+      <code>&lt;del datetime="2026-11-01"&gt;</code>.
+    </p>
+
+    <h3><code>sub</code> dan <code>sup</code> — indeks dan pangkat</h3>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        Rumus kimia air: H<sub>2</sub>O.<br>
+        Luas persegi: s<sup>2</sup>.<br>
+        Catatan kaki nomor 1<sup>1</sup>.
+      </p>
+    </div>
+    <p>
+      Untuk pangkat matematika yang kompleks, pertimbangkan MathML atau
+      gambar; <code>sup</code> hanya untuk satu atau dua karakter.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Teks teknis: code, kbd, samp, var, pre</h2>
+
+    <table>
+      <caption>Tag untuk teks teknis</caption>
+      <thead>
+        <tr><th scope="col">Tag</th><th scope="col">Untuk</th><th scope="col">Contoh</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>&lt;code&gt;</code></td><td>Potongan kode / nama file / perintah.</td><td><code>npm install</code></td></tr>
+        <tr><td><code>&lt;kbd&gt;</code></td><td>Tombol keyboard yang ditekan.</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
+        <tr><td><code>&lt;samp&gt;</code></td><td>Contoh keluaran program.</td><td><samp>Build sukses</samp></td></tr>
+        <tr><td><code>&lt;var&gt;</code></td><td>Variabel dalam rumus atau kode.</td><td><var>x</var> = 5</td></tr>
+        <tr><td><code>&lt;pre&gt;</code></td><td>Blok teks dengan spasi dan baris dipertahankan.</td><td>Diagram, puisi, kode</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Contoh dalam satu kalimat</p>
+      <p>
+        Simpan file dengan <kbd>Ctrl</kbd> + <kbd>S</kbd>, lalu jalankan
+        <code>npm run build</code>. Jika berhasil, terminal menampilkan
+        <samp>Build sukses</samp>.
+      </p>
+      <p style="margin-bottom:0">
+        Rumus: <var>luas</var> = <var>panjang</var> × <var>lebar</var>.
+      </p>
+    </div>
+
+    <h3>Blok kode dengan <code>pre</code></h3>
+    <p>
+      Di dalam <code>&lt;pre&gt;</code>, spasi dan baris baru dipertahankan.
+      Biasanya <code>pre</code> dipasangkan dengan <code>code</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh.html</div>
+<pre><code>&lt;pre&gt;&lt;code&gt;function halo() {
+  console.log("Halo");
+}&lt;/code&gt;&lt;/pre&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil pre</p>
+<pre style="margin:0;background:#111827;color:#e5e7eb;padding:.8rem;border-radius:8px;overflow:auto"><code>function halo() {
+  console.log("Halo");
+}</code></pre>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Karakter &lt; di dalam kode</strong>
+      Di HTML, tanda <code>&lt;</code> harus ditulis <code>&amp;lt;</code> agar
+      tidak dianggap awal tag. Materi 10 membahas entity secara lengkap.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Kutipan: blockquote, q, cite</h2>
+
+    <h3><code>blockquote</code> — kutipan blok</h3>
+    <p>
+      Untuk kutipan panjang yang berdiri sendiri sebagai blok. Boleh berisi
+      paragraf. Atribut <code>cite</code> dapat menunjuk URL sumber.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh kutipan</p>
+      <blockquote cite="https://www.w3.org/standards/webdesign/accessibility" style="margin:0">
+        <p>“The Web is fundamentally designed to work for all people,
+          whatever their hardware, software, language, location, or
+          ability.”</p>
+        <footer style="font-size:.9rem;color:var(--muted)">
+          — <cite>W3C Web Accessibility Initiative</cite>
+        </footer>
+      </blockquote>
+    </div>
+
+    <h3><code>q</code> — kutipan pendek inline</h3>
+    <p>
+      Browser menambahkan tanda kutip otomatis pada <code>q</code>.
+    </p>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        Ia berkata, <q>besok kita mulai lagi</q>, lalu menutup buku.
+      </p>
+    </div>
+
+    <h3><code>cite</code> — judul karya</h3>
+    <p>
+      <code>cite</code> dipakai untuk <strong>judul</strong> buku, film, lagu,
+      atau artikel — bukan untuk nama orang. Untuk nama penulis, gunakan teks
+      biasa atau elemen semantik lain.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        Buku <cite>Clean Code</cite> membahas penamaan yang jelas.
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Tanda kutip bukan konten</strong>
+      Jangan mengetik tanda kutip di dalam <code>q</code>; browser sudah
+      menambahkannya. Jika perlu kutipan dengan gaya khusus, atur lewat CSS
+      <code>quotes</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> abbr, dfn, time, address</h2>
+
+    <h3><code>abbr</code> — singkatan</h3>
+    <div class="demo">
+      <p class="demo-label">Arahkan kursor ke singkatan</p>
+      <p style="margin:0">
+        <abbr title="HyperText Markup Language">HTML</abbr> adalah bahasa
+        markup, bukan bahasa pemrograman. <abbr title="Cascading Style Sheets">CSS</abbr>
+        mengatur tampilan.
+      </p>
+    </div>
+    <p>
+      Saat singkatan pertama kali muncul, tulis kepanjangannya di teks, atau
+      gunakan <code>title</code>. Jangan mengandalkan <code>title</code> saja
+      untuk informasi penting karena tidak selalu terbaca di layar sentuh.
+    </p>
+
+    <h3><code>dfn</code> — definisi istilah</h3>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin:0">
+        <dfn>Markup</dfn> adalah cara menandai bagian teks agar memiliki makna
+        tertentu.
+      </p>
+    </div>
+
+    <h3><code>time</code> — tanggal dan waktu</h3>
+    <p>
+      Atribut <code>datetime</code> menyimpan format mesin, sedangkan isi
+      elemen boleh format manusia.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">contoh time</div>
+<pre><code>&lt;p&gt;Rilis: &lt;time datetime="2026-11-28"&gt;28 November 2026&lt;/time&gt;&lt;/p&gt;
+&lt;p&gt;Mulai: &lt;time datetime="2026-11-28T09:00"&gt;pukul 09.00&lt;/time&gt;&lt;/p&gt;
+&lt;p&gt;Durasi: &lt;time datetime="PT45M"&gt;45 menit&lt;/time&gt;&lt;/p&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <p style="margin:0">
+        Rilis: <time datetime="2026-11-28">28 November 2026</time><br>
+        Mulai: <time datetime="2026-11-28T09:00">pukul 09.00</time>
+      </p>
+    </div>
+
+    <h3><code>address</code> — info kontak</h3>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <address style="font-style:normal">
+        Kopi Nusantara<br>
+        Jl. Merdeka No. 10, Bandung<br>
+        <a href="mailto:halo@contoh.id">halo@contoh.id</a>
+      </address>
+    </div>
+    <p>
+      <code>address</code> untuk kontak penulis/pemilik halaman, bukan untuk
+      semua alamat di mana pun pada halaman.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Ringkasan pemilihan tag</h2>
+
+    <table>
+      <caption>Mau menandai apa?</caption>
+      <thead>
+        <tr><th scope="col">Kebutuhan</th><th scope="col">Tag</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Hal sangat penting / peringatan</td><td><code>strong</code></td></tr>
+        <tr><td>Penekanan yang mengubah arti</td><td><code>em</code></td></tr>
+        <tr><td>Nama asing / istilah ilmiah</td><td><code>i</code></td></tr>
+        <tr><td>Kata kunci visual tanpa makna tambahan</td><td><code>b</code></td></tr>
+        <tr><td>Menyorot hasil pencarian</td><td><code>mark</code></td></tr>
+        <tr><td>Catatan hukum / teks sampingan</td><td><code>small</code></td></tr>
+        <tr><td>Harga lama / revisi</td><td><code>del</code>, <code>ins</code></td></tr>
+        <tr><td>Indeks / pangkat</td><td><code>sub</code>, <code>sup</code></td></tr>
+        <tr><td>Kode / perintah</td><td><code>code</code></td></tr>
+        <tr><td>Tombol keyboard</td><td><code>kbd</code></td></tr>
+        <tr><td>Keluaran program</td><td><code>samp</code></td></tr>
+        <tr><td>Variabel</td><td><code>var</code></td></tr>
+        <tr><td>Kutipan panjang</td><td><code>blockquote</code></td></tr>
+        <tr><td>Kutipan pendek</td><td><code>q</code></td></tr>
+        <tr><td>Judul karya</td><td><code>cite</code></td></tr>
+        <tr><td>Singkatan</td><td><code>abbr</code></td></tr>
+        <tr><td>Definisi istilah</td><td><code>dfn</code></td></tr>
+        <tr><td>Tanggal / waktu</td><td><code>time</code></td></tr>
+        <tr><td>Info kontak</td><td><code>address</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Semua tebal memakai <code>b</code></strong> padahal maksudnya
+        peringatan → gunakan <code>strong</code>.</li>
+      <li><strong>Menggunakan <code>i</code> untuk ikon</strong> (misalnya
+        panah) → ikon dekoratif sebaiknya gambar/SVG dengan teks alternatif,
+        bukan huruf yang dibengkokkan.</li>
+      <li><strong>Mengetik tanda kutip di dalam <code>q</code></strong> →
+        hasilnya kutip ganda.</li>
+      <li><strong>Menaruh paragraf di dalam <code>pre</code> tanpa alasan</strong>
+        → <code>pre</code> hanya untuk teks yang spasi/barisnya penting.</li>
+      <li><strong>Mengandalkan <code>title</code> untuk info penting</strong> →
+        sulit diakses di perangkat sentuh; tulis di teks.</li>
+      <li><strong>Memakai <code>sub</code>/<code>sup</code> untuk seluruh
+        kalimat kecil</strong> → gunakan <code>small</code> atau CSS.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis kalimat “Saya <em>tidak</em> setuju” dengan penekanan pada kata
+        yang benar-benar ingin ditekankan. Jelaskan bedanya dengan
+        <code>strong</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat daftar harga dengan satu produk yang harganya didiskon memakai
+        <code>del</code> dan <code>ins</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis rumus kimia dan rumus matematika masing-masing satu, memakai
+        <code>sub</code> dan <code>sup</code>.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat paragraf yang berisi: satu <code>code</code>, satu
+        <code>kbd</code>, satu <code>samp</code>, dan satu <code>var</code>.
+        Pastikan semuanya masuk akal dalam satu konteks.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis satu kutipan pendek dan satu kutipan panjang dari sumber nyata.
+        Sertakan judul karya dengan <code>cite</code> dan URL sumber pada
+        atribut <code>cite</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Review Buku” yang memakai minimal delapan tag dari
+        materi ini. Setelah itu, validasi di W3C dan pastikan tidak ada tag
+        yang dipakai hanya untuk efek visual.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="03_heading_paragraf.html">&larr; Materi 03: Heading &amp; Paragraf</a>
+    <a href="05_link.html">Materi 05: Link &amp; Navigasi &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 04 · Format Teks · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 12 - CSS GRID
+  =============================================================================
+
+  PRASYARAT : materi 11 (flexbox)
+  ESTIMASI  : 50 menit
+  FILE      : 02_layout/12_grid.html
+
+  PETA BAGIAN:
+    1. Grid container, item, dan garis
+    2. Track dan satuan fr
+    3. grid-template-areas
+    4. auto-fit vs auto-fill
+    5. gap, penempatan item, dan perataan
+    6. Pola nyata: halaman dua kolom dan galeri
+    +  Latihan
+
+  CATATAN:
+    Grid mengatur DUA dimensi sekaligus, jadi satu container bisa menentukan
+    lebar kolom dan tinggi baris sekaligus. Jangan pakai Grid untuk hal
+    satu dimensi saja (deretan chip, baris tombol) karena flexbox lebih
+    ringan di sana.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 12 — CSS Grid</title>
+  <meta name="description" content="Materi CSS 12: CSS Grid dua dimensi. Grid container dan item, track dan satuan fr, grid-template-areas, auto-fit versus auto-fill, gap, penempatan item, dan pola layout halaman.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 12 --- */
+    .gr-sandbox {
+      display: grid;
+      border: 2px dashed #7c8db5;
+      border-radius: 8px;
+      padding: .5rem;
+      background: #fbfcff;
+      gap: .4rem;
+    }
+
+    .gr-item {
+      background: #eef0ff;
+      border: 2px solid #4f46e5;
+      border-radius: 8px;
+      padding: .6rem .7rem;
+      font-size: .82rem;
+      font-weight: 600;
+      color: #312e81;
+      text-align: center;
+      min-height: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gr-item--alt { background: #ecfdf5; border-color: #0f766e; color: #115e59; }
+    .gr-item--warm { background: #fff7ed; border-color: #c2410c; color: #9a3412; }
+    .gr-item--pink { background: #fdf2f8; border-color: #be185d; color: #9d174d; }
+
+    /* track tetap */
+    .gr-fixed { grid-template-columns: 120px 1fr 200px; }
+    .gr-fixed .gr-item { min-height: 3rem; }
+
+    /* satuan fr */
+    .gr-fr { grid-template-columns: repeat(4, 1fr); }
+    .gr-fr--auto { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+    /* areas */
+    .gr-areas {
+      grid-template-columns: 150px 1fr 150px;
+      grid-template-rows: auto auto 60px;
+      grid-template-areas:
+        "kepala kepala kepala"
+        "sisi   konten sisi"
+        "bawah  bawah  bawah";
+    }
+    .gr-areas .gr-item { min-height: 3.4rem; }
+    .gr-area-kepala { grid-area: kepala; background: #ede9fe; border-color: #6d28d9; color: #4c1d95; }
+    .gr-area-sisi   { grid-area: sisi; }
+    .gr-area-konten { grid-area: konten; background: #ecfdf5; border-color: #0f766e; color: #115e59; }
+    .gr-area-bawah { grid-area: bawah; background: #fef3c7; border-color: #b45309; color: #92400e; }
+
+    /* penempatan manual */
+    .gr-place { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 3.4rem; }
+    .gr-place .gr-item:nth-child(1) { grid-column: 1 / 3; }
+    .gr-place .gr-item:nth-child(2) { grid-column: 3; grid-row: 1 / 3; }
+    .gr-place .gr-item:nth-child(3) { grid-column: 1; grid-row: 2 / 4; }
+    .gr-place .gr-item:nth-child(4) { grid-column: 2 / 4; grid-row: 3; }
+
+    /* gap */
+    .gr-gap { grid-template-columns: repeat(3, 1fr); gap: 1.4rem .5rem; }
+    .gr-gap--nol { grid-template-columns: repeat(3, 1fr); gap: 0; }
+
+    /* pola halaman nyata */
+    .gr-page {
+      display: grid;
+      grid-template-columns: 11rem 1fr;
+      grid-template-areas:
+        "nav   isi"
+        "nav   kaki";
+      gap: .75rem;
+    }
+    .gr-page__nav {
+      grid-area: nav;
+      background: #eef0ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 9px;
+      padding: .7rem;
+      font-size: .85rem;
+    }
+    .gr-page__nav ul { margin: 0; padding-left: 1.1rem; }
+    .gr-page__isi {
+      grid-area: isi;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: .9rem;
+      font-size: .88rem;
+    }
+    .gr-page__kaki {
+      grid-area: kaki;
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      border-radius: 9px;
+      padding: .6rem .9rem;
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    /* galeri */
+    .gr-galeri {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: .6rem;
+    }
+    .gr-galeri > div {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: .6rem;
+      font-size: .8rem;
+      text-align: center;
+    }
+    .gr-galeri > div:nth-child(3n+1) { background: #eef0ff; border-color: #c7d2fe; }
+    .gr-galeri > div:nth-child(3n+2) { background: #ecfdf5; border-color: #a7f3d0; }
+    .gr-galeri > div:nth-child(3n) { background: #fff7ed; border-color: #fed7aa; }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 12</p>
+    <h1>CSS Grid</h1>
+    <p class="ringkas">
+      CSS Grid adalah sistem tata letak dua dimensi: satu container bisa
+      mengatur lebar kolom dan tinggi baris sekaligus, lalu tiap elemen
+      ditempatkan ke sel yang kamu tentukan.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula–menengah</li>
+      <li>Estimasi: 50 menit</li>
+      <li>Prasyarat: materi 11 (flexbox)</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Grid container, item, dan garis</a></li>
+      <li><a href="#bagian-2">Track dan satuan fr</a></li>
+      <li><a href="#bagian-3">grid-template-areas</a></li>
+      <li><a href="#bagian-4">auto-fit vs auto-fill</a></li>
+      <li><a href="#bagian-5">gap, penempatan, dan perataan</a></li>
+      <li><a href="#bagian-6">Pola nyata: halaman dan galeri</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menentukan elemen mana yang menjadi grid container dan mana yang menjadi grid item.</li>
+      <li>Menghitung lebar kolom yang dihasilkan oleh <code>repeat()</code>, <code>fr</code>, dan <code>minmax()</code>.</li>
+      <li>Membuat layout halaman dengan <code>grid-template-areas</code> yang tetap bisa dibaca saat teks membesar.</li>
+      <li>Menentukan kapan memakai <code>auto-fit</code> dan kapan <code>auto-fill</code>, serta menguji bedanya langsung di browser.</li>
+      <li>Menempatkan satu item di beberapa baris atau kolom sekaligus dengan <code>grid-column</code> dan <code>grid-row</code>.</li>
+      <li>Mengatur jarak antar track dengan <code>gap</code> tanpa menambahkan margin pada tiap item.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Grid container, item, dan garis</h2>
+
+    <p>
+      Seperti flexbox, Grid punya dua peran. Elemen yang diberi
+      <code>display: grid</code> menjadi <strong>grid container</strong>.
+      Semua anak <em>langsung</em>-nya menjadi <strong>grid item</strong>,
+      lalu masing-masing item itu dipositorieskan ke dalam kotak bernama
+      <strong>sel</strong> (cell).
+    </p>
+
+    <p>
+      Yang membedakan Grid dari flexbox adalah <strong>dua dimensi</strong>.
+      Pada flexbox kamu menentukan <em>sumbu utama</em> lalu membagi ruang di
+      dalamnya. Pada Grid, kolom dan baris ditentukan sekaligus, dan tiap item
+      bisa menentukan sendiri di kolom dan baris mana ia duduk.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">membuat grid 3 kolom x 2 baris</div>
+<pre><code>.gr-sandbox {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: .4rem;
+}</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Grid 3 x 2 — enam sel, enam item</p>
+      <div class="gr-sandbox" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="gr-item">1</div>
+        <div class="gr-item gr-item--alt">2</div>
+        <div class="gr-item">3</div>
+        <div class="gr-item gr-item--warm">4</div>
+        <div class="gr-item gr-item--alt">5</div>
+        <div class="gr-item gr-item--pink">6</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Perhatikan urutannya: item filling kolom pertama <em>dulu</em> dari atas
+        ke bawah, baru pindah ke kolom kedua. Grid mengisi baris-baris kolom
+        (bukan baris-baris mendatar seperti flexbox).
+      </p>
+    </div>
+
+    <h3>Garis, track, dan area</h3>
+    <p>
+      Istilah penting yang dipakai browser saat kamu menulis CSS Grid:
+    </p>
+
+    <ul>
+      <li><strong>Line</strong> — garis pembatas. Garis mulai dari 1, lalu 2, 3,
+        dan seterusnya. Garis bisa dipesan dari awal (<code>1</code>) atau dari
+        akhir (<code>-1</code>).</li>
+      <li><strong>Track</strong> — ruang <em>di antara</em> dua garis. Track
+        kolom punya lebar, track baris punya tinggi.</li>
+      <li><strong>Area</strong> — gabungan beberapa track, dipakai lewat
+        <code>grid-template-areas</code>.</li>
+    </ul>
+
+    <aside class="catatan">
+      <strong>Kenapa nomor garis dimulai dari 1?</strong>
+      Karena garis-garis itu dihitung seperti garis pada koordinat: ada garis
+      sebelum track pertama (garis 1), lalu garis sesudahnya (garis 2), dan
+      seterusnya. Karena itu <code>grid-column: 1 / 3</code> artinya "dari
+      garis 1 sampai garis 3", yaitu <strong>dua</strong> track, bukan tiga.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Track dan satuan fr</h2>
+
+    <p>
+      <code>grid-template-columns</code> dan <code>grid-template-rows</code>
+      menentukan ukuran tiap track. Yang paling sering dipakai adalah
+      <code>repeat()</code> supaya tidak menulis satuan yang sama berulang
+      kali.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">cara menulis track</div>
+<pre><code>grid-template-columns: 150px 1fr 2fr;
+grid-template-columns: repeat(3, 1fr);
+grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+grid-template-columns: 200px minmax(0, 1fr);
+grid-template-rows: auto auto 120px;</code></pre>
+    </div>
+
+    <h3>Kenapa satuan fr ada</h3>
+    <p>
+      <code>fr</code> berarti "fraction" atau pecahan dari ruang yang tersisa.
+      Browser membagi ruang sisa secara proporsional: <code>1fr 2fr</code> membagi
+      ruang menjadi 1 bagian dan 2 bagian, jadi kolom kedua dua kali lebih
+      lebar dari kolom pertama.
+    </p>
+
+    <p>
+      Ini penting karena <code>fr</code> <strong>selalu</strong> memenuhi
+      ruang yang ada, apa pun isi track sebelahnya. Kalau kolom pertama berisi
+      teks panjang, kolom kedua tetap mengikuti proporsi yang kamu tulis.
+     compacted karena itu <code>fr</code> lebih stabil daripada
+      <code>width: 50%</code>.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Kolom tetap vs kolom fr</p>
+      <div class="gr-sandbox gr-fixed">
+        <div class="gr-item gr-item--alt">120px</div>
+        <div class="gr-item">1fr (sisa ruang)</div>
+        <div class="gr-item gr-item--warm">200px</div>
+      </div>
+      <p style="margin:.7rem 0 .4rem">Empat kolom sama besar (repeat 4, 1fr)</p>
+      <div class="gr-sandbox gr-fr">
+        <div class="gr-item">1fr</div>
+        <div class="gr-item gr-item--alt">1fr</div>
+        <div class="gr-item">1fr</div>
+        <div class="gr-item gr-item--alt">1fr</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Kolom tengah memakai <code>1fr</code> sehingga ia mengambil seluruh
+        sisa ruang, sedangkan kolom pinggir memakai satuan tetap.
+      </p>
+    </div>
+
+    <table>
+      <caption>Satuan yang sering dipakai untuk track</caption>
+      <thead>
+        <tr>
+          <th scope="col">Satuan</th>
+          <th scope="col">Perilaku</th>
+          <th scope="col">Kapan dipakai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>fr</code></td>
+          <td>Mengambil pecahan dari ruang yang tersisa, selalu terisi penuh.</td>
+          <td>Kolom konten utama, layout fleksibel</td>
+        </tr>
+        <tr>
+          <td><code>px</code> / <code>rem</code></td>
+          <td>Ukuran tetap, tidak berubah saat ruang berubah.</td>
+          <td>Sidebar, kolom yang lebarnya memang dibatasi</td>
+        </tr>
+        <tr>
+          <td><code>auto</code></td>
+          <td>Ukuran ikut isi atau ruang yang tersisa, tergantung konteks.</td>
+          <td>Baris yang Tingginya menyesuaikan konten</td>
+        </tr>
+        <tr>
+          <td><code>min-content</code></td>
+          <td>Lebar minimum yang tidak bisa dipecah (misalnya kata terpanjang).</td>
+          <td>Mencegah overflow teks</td>
+        </tr>
+        <tr>
+          <td><code>max-content</code></td>
+          <td>Lebar maksimum jika tidak dibatasi wrap.</td>
+          <td>Tooltip, tombol yang tidak boleh terpotong</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Kolom flexibel butuh minmax(0, …)</strong>
+      Elemen flex atau grid punya <code>min-width: auto</code> secara bawaan,
+      artinya elemen tidak boleh menyusut lebih kecil dari isinya. Kalau kolom
+      berisi teks panjang atau <code>&lt;pre&gt;</code>, isi itu bisa meluber
+      keluar kolom. Solusinya: <code>grid-template-columns: minmax(0, 1fr)</code>
+      atau tambahkan <code>min-width: 0</code> pada item.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> grid-template-areas</h2>
+
+    <p>
+      <code>grid-template-areas</code> adalah cara paling mudah dibaca untuk
+      membuat layout halaman. Kamu menggambar area-nya langsung dalam CSS
+      sebagai teks, lalu setiap item menunjuk nama area yang mau diisi.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">gambar layout langsung dalam CSS</div>
+<pre><code>.gr-areas {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px;
+  grid-template-rows: auto auto 60px;
+  grid-template-areas:
+    "kepala kepala kepala"
+    "sisi   konten sisi"
+    "bawah  bawah  bawah";
+}
+
+.gr-area-kepala { grid-area: kepala; }
+.gr-area-konten { grid-area: konten; }</code></pre>
+    </div>
+
+    <p>
+      Kata yang sama persis menunjukkan area yang menyambung. Perhatikan baris
+      kedua: <code>sisi</code> di kiri dan kanan, <code>konten</code> di
+      tengah. Karena <code>konten</code> tidak muncul di baris pertama dan
+      ketiga, area itu hanya menempati satu baris di tengah.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Layout halaman dengan grid-template-areas</p>
+      <div class="gr-sandbox gr-areas">
+        <div class="gr-item gr-area-kepala">kepala</div>
+        <div class="gr-item gr-area-sisi">sisi kiri</div>
+        <div class="gr-item gr-area-konten">konten utama</div>
+        <div class="gr-item gr-area-sisi">sisi kanan</div>
+        <div class="gr-item gr-area-bawah">bawah</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Lima area, empat kolom dan tiga baris implisit. Tanpa areas, menulis
+        ini butuh banyak <code>grid-column</code> dan <code>grid-row</code>
+        manual yang mudah salah.
+      </p>
+    </div>
+
+    <h3>Area dengan titik</h3>
+    <p>
+      Titik (<code>.</code>) berarti sel yang sengaja dibiarkan kosong. Sel
+      itu tetap menjadi track, sehingga item lain bisa masuk ke sana. Ini
+      berguna saat kamu mau sebagian baris memang dikosongkan, misalnya
+      ruang untuk iklan di samping daftar berita.
+    </p>
+
+    <aside class="tips">
+      <strong>Kenapa areas lebih baik daripada penempatan manual</strong>
+      Layout yang digambar lewat areas bisa langsung diubah posisinya hanya
+      dengan menukar kata dalam diagram. Tidak ada satu pun koordinat angka yang
+      perlu disentuh. Ini yang membuat layout responsif berbasis areas jauh
+      lebih mudah dirawat daripada menulis ulang
+      <code>grid-column</code> di setiap breakpoint.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> auto-fit vs auto-fill</h2>
+
+    <p>
+      Kombinasi yang paling sering dipakai di halaman nyata adalah
+      <code>repeat(auto-fit, minmax(..., 1fr))</code>. Pola ini membuat jumlah
+      kolom menyesuaikan sendiri terhadap lebar container, tanpa menulis
+      media query.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">perbandingan dalam satu baris</div>
+<pre><code>/*-auto-fill-*/  grid-template-columns: repeat(auto-fill,  minmax(140px, 1fr));
+/* auto-fit  */  grid-template-columns: repeat(auto-fit,   minmax(140px, 1fr));</code></pre>
+    </div>
+
+    <table>
+      <caption>Perbedaan auto-fill dan auto-fit</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aspek</th>
+          <th scope="col"><code>auto-fill</code></th>
+          <th scope="col"><code>auto-fit</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Track yang dibuat</td>
+          <td>Mengisi seluruh ruang dengan track, termasuk track kosong.</td>
+          <td>Hanya track yang benar-benar dipakai.</td>
+        </tr>
+        <tr>
+          <td>Lebar track kosong</td>
+          <td>Tetap berukuran <code>minmax</code> minimum.</td>
+          <td>Track kosong dilebur, jadi track yang terisi jadi lebih lebar.</td>
+        </tr>
+        <tr>
+          <td>Kesan visual</td>
+          <td>Baris selalu penuh, ada celah di ujung.</td>
+          <td>Item mengisi lebar, tidak ada celah.</td>
+        </tr>
+        <tr>
+          <td>Contoh pakai</td>
+          <td>Galeri foto, filter yang harus rata kiri.</td>
+          <td>Daftar kartu, statistik, baris tombol.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">auto-fit — kolom melebar saat ruang bertambah</p>
+      <div class="gr-sandbox gr-fr--auto">
+        <div class="gr-item">kartu 1</div>
+        <div class="gr-item gr-item--alt">kartu 2</div>
+        <div class="gr-item">kartu 3</div>
+      </div>
+      <p style="margin:.7rem 0 .4rem">auto-fill — track kosong tetap dihitung</p>
+      <div class="gr-sandbox" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
+        <div class="gr-item">kartu 1</div>
+        <div class="gr-item gr-item--alt">kartu 2</div>
+        <div class="gr-item">kartu 3</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Di baris atas (<code>auto-fit</code>) tiga kartu membagi seluruh lebar.
+        Di baris bawah (<code>auto-fill</code>) ruang untuk kartu keempat tetap
+        disisakan, jadi kartu pertama tidak melebar sampai penuh. Coba perkecil
+        jendela: jumlah kolom berubah sendiri tanpa media query.
+      </p>
+    </div>
+
+    <h3>Kenapa minmax, bukan angka biasa</h3>
+    <p>
+      Kalau menulis <code>repeat(auto-fit, 140px)</code>, track selalu tepat
+      140px dan ruang sisa di ujung menganggur. <code>minmax(140px, 1fr)</code>
+      memberi track <em>minimal</em> 140px tapi <em>maksimal</em> sebesar
+      ruang yang tersedia. Hasilnya: kartu tetap punya lebar minimum yang
+      terbaca, dan ruang yang lebih lebar Dialokasikan ke kartu, bukan ke
+      celah.
+    </p>
+
+    <aside class="catatan">
+      <strong>Trik mengujinya</strong>
+      Buka DevTools, pilih container-nya, lalu ubah lebarnya lewat panel
+      Layout. Perhatikan jumlah kolom dan lebar tiap track berubah otomatis.
+      Bandingkan perilaku <code>auto-fit</code> dan <code>auto-fill</code>
+      pada tiga item: hanya auto-fit yang membuat item melebar sampai mengisi
+      baris.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> gap, penempatan, dan perataan</h2>
+
+    <h3>gap untuk jarak antar track</h3>
+    <p>
+      <code>gap</code> pada Grid untuk jarak antara track, sama seperti pada
+      flexbox. Bedanya, <code>gap</code> di Grid bisa punya dua nilai: mendatar
+      lalu tegak (baris). <code>gap: 1.4rem .5rem</code> berarti jarak antar
+      kolom <code>1.4rem</code> dan jarak antar baris <code>.5rem</code>.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">gap: 1.4rem .5rem vs gap: 0</p>
+      <div class="gr-sandbox gr-gap">
+        <div class="gr-item">A</div>
+        <div class="gr-item gr-item--alt">B</div>
+        <div class="gr-item">C</div>
+        <div class="gr-item gr-item--alt">A</div>
+        <div class="gr-item">B</div>
+        <div class="gr-item gr-item--alt">C</div>
+      </div>
+      <p style="margin:.7rem 0 .4rem">Tanpa gap</p>
+      <div class="gr-sandbox gr-gap--nol">
+        <div class="gr-item">A</div>
+        <div class="gr-item gr-item--alt">B</div>
+        <div class="gr-item">C</div>
+        <div class="gr-item gr-item--alt">A</div>
+        <div class="gr-item">B</div>
+        <div class="gr-item gr-item--alt">C</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        <code>gap</code> membuat jarak muncul sebagai bagian dari track, bukan
+        sebagai margin di dalam item. Karena itu jarak antar item selalu sama
+        dan tidak pernah menyatu dengan jarak luar container.
+      </p>
+    </div>
+
+    <h3>Menempatkan item di beberapa sel sekaligus</h3>
+    <p>
+      Kadang satu elemen besar harus membentang melewati beberapa kolom. Cukup
+      tulis rentang garis: <code>grid-column: 1 / 3</code> berarti mulai di
+      garis 1 dan berakhir di garis 3, yaitu dua kolom.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">grid-column dan grid-row untuk item besar</p>
+      <div class="gr-sandbox gr-place">
+        <div class="gr-item">lebar 2 kolom</div>
+        <div class="gr-item gr-item--alt">tinggi 2 baris</div>
+        <div class="gr-item gr-item--warm">tinggi 2 baris</div>
+        <div class="gr-item gr-item--pink">lebar 2 kolom</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Empat item mengisi enam sel. Item pertama melebar dua kolom, item
+        kedua memanjang dua baris, dan seterusnya. Perhatikan item keempat
+        otomatis melompat ke baris ketiga karena tiga baris pertama sudah
+        terpakai.
+      </p>
+    </div>
+
+    <h3>Perataan isi track</h3>
+    <ul>
+      <li><code>justify-items</code> — perataan item <strong>di dalam</strong>
+        selnya secara horizontal. Nilai: <code>stretch</code> (default),
+        <code>start</code>, <code>center</code>, <code>end</code>.</li>
+      <li><code>align-items</code> — perataan vertikal item di dalam selnya.
+        Default <code>stretch</code> membuat item setinggi sel.</li>
+      <li><code>justify-content</code> — perataan <strong>track</strong> di
+        dalam container, kalau masih ada ruang sisa.</li>
+      <li><code>align-content</code> — perataan <strong>baris track</strong>
+        di dalam container secara vertikal.</li>
+    </ul>
+
+    <p>
+      Perhatikan bedanya: <code>justify-content</code> bergerak saat
+      <strong>track</strong>-nya tidak memenuhi container, sedangkan
+      <code>justify-items</code> bergerak saat <strong>isi sel</strong>-nya tidak
+      memenuhi lebar sel. Dua hal yang mirip, level yang berbeda.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Jangan tertukar antara justify-items dan justify-content</strong>
+      Kalau kamu menulis <code>justify-content: center</code> tapi item tetap
+      menempel di kiri sel, kemungkinan besar yang kamu maksud adalah
+      <code>justify-items</code>. Gejala yang sama muncul pada
+      <code>align-content</code> versus <code>align-items</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Pola nyata: halaman dan galeri</h2>
+
+    <h3>Pola 1 — halaman dengan sidebar dan footer melebar</h3>
+    <p>
+      Layout klasik yang paling sering diminta: sidebar tetap di kiri, konten
+      di kanan, dan footer membentang penuh di bawah keduanya. Grid dengan
+      areas expressing ini jauh lebih singkat daripada float atau absolute
+      positioning.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Sidebar + konten + footer melebar</p>
+      <div class="gr-page">
+        <div class="gr-page__nav">
+          <strong>Menu</strong>
+          <ul>
+            <li>Beranda</li>
+            <li>Produk</li>
+            <li>Artikel</li>
+          </ul>
+        </div>
+        <div class="gr-page__isi">
+          <strong>Area konten</strong>
+          <p style="margin:.3rem 0 0">Teks konten utama di sebelah kanan menu.</p>
+        </div>
+        <div class="gr-page__kaki">
+          Footer membentang dari kiri ke kanan, melewati sidebar.
+        </div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Footer diberi nama area <code>kaki</code> yang muncul di kedua kolom,
+        sehingga ia melebar penuh. Perhatikan bahwa elemen footer diletakkan
+        <em>setelah</em> sidebar dan konten di HTML — urutan baca tetap masuk
+        akal.
+      </p>
+    </div>
+
+    <h3>Pola 2 — galeri yang menyesuaikan sendiri</h3>
+    <p>
+      Galeri foto adalah contoh paling alami untuk
+      <code>auto-fill</code>, karena jumlah foto yang terus bertambah tidak
+      boleh membuat foto yang sudah ada melebar. Jadi di sini kita memilih
+      <code>auto-fill</code>, bukan <code>auto-fit</code>.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Galeri auto-fill</p>
+      <div class="gr-galeri">
+        <div>Foto 1</div>
+        <div>Foto 2</div>
+        <div>Foto 3</div>
+        <div>Foto 4</div>
+        <div>Foto 5</div>
+        <div>Foto 6</div>
+        <div>Foto 7</div>
+        <div>Foto 8</div>
+      </div>
+      <p style="margin:.7rem 0 0">
+        Pada lebar penuh ada enam kolom. Persempit jendela dan jumlah kolom
+        berkurang secara otomatis, tanpa satu pun media query. Foto selalu
+        berukuran sama, hanya ukurannya yang berubah.
+      </p>
+    </div>
+
+    <h3>Kapan Grid, kapan Flexbox?</h3>
+    <table>
+      <caption>Memilih Grid atau Flexbox</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kebutuhan</th>
+          <th scope="col">Pilihan</th>
+          <th scope="col">Alasan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Kolom dan baris yang harus saling rata</td>
+          <td>Grid</td>
+          <td>Baris kedua otomatis sama lebar kolom pertama.</td>
+        </tr>
+        <tr>
+          <td>Sidebar dan konten yang lebarnya berbeda</td>
+          <td>Grid</td>
+          <td>Lebar tiap kolom bisa ditentukan terpisah dan eksplisit.</td>
+        </tr>
+        <tr>
+          <td>Deretan chip atau tag</td>
+          <td>Flexbox</td>
+          <td>Cukup satu sumbu, dan item boleh varied tinggi.</td>
+        </tr>
+        <tr>
+          <td>Baris tombol</td>
+          <td>Flexbox</td>
+          <td>Tidak ada kebutuhan baris kedua rata dengan baris pertama.</td>
+        </tr>
+        <tr>
+          <td>Form satu baris yang responsif</td>
+          <td>Flexbox</td>
+          <td>Lebar tiap field ditentukan isinya, bukan grid.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="tips">
+      <strong>Urutan belajar yang wajar</strong>
+      Jangan pakai Grid untuk semua hal hanya karena Grid lebih baru. Flexbox
+      lebih ringan untuk susunan satu dimensi dan lebih mudah dikuasai. Mulai
+      dari Flexbox untuk baris, lalu pakai Grid ketika kamu benar-benar
+      butuh kolom dan baris yang saling berpasangan.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Simpan jawaban di folder
+      <code>latihan-12/</code>, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat container <code>display: grid</code> dengan tiga kolom sama besar
+        dan dua baris. Isi enam sel. Jelaskan dengan istilah track kenapa
+        kolom pertama terisi dari atas ke bawah, bukan dari kiri ke kanan.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Ubah container tadi menjadi <code>grid-template-columns: 150px 1fr 200px</code>.
+        Taruh teks panjang di kolom tengah. Jelaskan apa yang terjadi pada
+        lebar kolom tengah dan mengapa kolom pinggir tetap ramping.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tuliskan <code>grid-template-areas</code> untuk layout dengan kepala
+        penuh, menu di kiri, konten di kanan, dan kaki penuh. Jelaskan berapa
+        track kolom dan berapa track baris yang terbentuk.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat dua container galeri, satu dengan <code>auto-fit</code> dan satu
+        dengan <code>auto-fill</code>, masing-masing berisi tiga kartu.
+        Jelaskan perbedaan lebar kartu pada keduanya, lalu ubah viewport untuk
+        mengonfirmasi.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat satu elemen yang membentang dua kolom dan satu elemen yang
+        memanjang dua baris dalam grid 3 x 3. Jelaskan arti angka
+        <code>grid-column: 1 / 3</code> dan kenapa garis dihitung mulai dari 1.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Bangun halaman artikel: area kepala, sidebar, konten, dan area kaki
+        yang melebar. Gunakan <code>grid-template-areas</code> untuk lebar
+        desktop, lalu tambahkan aturan pada <code>@media (max-width: 700px)</code>
+        yang membalik menjadi satu kolom. Jelaskan kenapa menukar nama area
+        lebih mudah daripada menulis ulang koordinat.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="11_flexbox.html">&larr; Materi 11: Flexbox</a>
+    <a href="13_responsive.html">Materi 13: Responsif &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 12 · CSS Grid · Kurikulum CSS
+  </div>
+</footer>
+
+</body>
+</html>

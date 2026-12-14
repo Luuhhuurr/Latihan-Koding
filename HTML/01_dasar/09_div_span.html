@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 09 - DIV & SPAN
+  =============================================================================
+
+  PRASYARAT : Materi 08
+  ESTIMASI  : 35 menit
+  FILE      : 01_dasar/09_div_span.html
+
+  PETA BAGIAN:
+    1. Block vs inline
+    2. div: container blok
+    3. span: container inline
+    4. class dan id
+    5. Global attributes
+    6. Menghindari "div soup"
+    7. Kesalahan umum
+    +  Latihan
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 09 — div &amp; span</title>
+  <meta name="description" content="Materi HTML 09: perbedaan block dan inline, div, span, class, id, global attributes, dan menghindari div soup.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 09</p>
+    <h1>div &amp; span</h1>
+    <p class="ringkas">
+      Dua elemen “tanpa makna” yang paling sering dipakai. Mereka berguna untuk
+      mengelompokkan dan memberi kait CSS, tetapi juga sumber utama HTML yang
+      berantakan jika dipakai untuk segalanya.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 35 menit</li>
+      <li>Prasyarat: Materi 08</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Block vs inline</a></li>
+      <li><a href="#bagian-2">div</a></li>
+      <li><a href="#bagian-3">span</a></li>
+      <li><a href="#bagian-4">class &amp; id</a></li>
+      <li><a href="#bagian-5">Global attributes</a></li>
+      <li><a href="#bagian-6">Menghindari div soup</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membedakan elemen block dan inline.</li>
+      <li>Memakai <code>div</code> dan <code>span</code> sesuai batasnya.</li>
+      <li>Menulis <code>class</code> dan <code>id</code> yang rapi.</li>
+      <li>Mengenali kapan elemen semantik lebih tepat.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Block vs inline</h2>
+
+    <p>
+      Secara bawaan, elemen HTML punya perilaku tata letak:
+    </p>
+
+    <table>
+      <caption>Perilaku dasar</caption>
+      <thead>
+        <tr><th scope="col">Block</th><th scope="col">Inline</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mulai di baris baru, memenuhi lebar container.</td>
+          <td>Mengalir di dalam baris teks, selebar isinya.</td>
+        </tr>
+        <tr>
+          <td><code>div</code>, <code>p</code>, <code>h1</code>,
+            <code>ul</code>, <code>section</code>.</td>
+          <td><code>span</code>, <code>a</code>, <code>strong</code>,
+            <code>em</code>, <code>code</code>.</td>
+        </tr>
+        <tr>
+          <td>Bisa diberi <code>width</code>/<code>height</code> langsung.</td>
+          <td><code>width</code>/<code>height</code> tidak berpengaruh
+            (kecuali diubah CSS menjadi <code>inline-block</code>).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Perhatikan kotaknya</p>
+      <div style="border:2px solid #b91c1c;background:#fee2e2;padding:.3rem">div A (block)</div>
+      <div style="border:2px solid #b91c1c;background:#fee2e2;padding:.3rem">div B (block)</div>
+      <p style="margin:.7rem 0 .2rem">
+        <span style="border:2px solid #2563eb;background:#dbeafe;padding:.15rem">span A</span>
+        <span style="border:2px solid #2563eb;background:#dbeafe;padding:.15rem">span B</span>
+        <span style="border:2px solid #2563eb;background:#dbeafe;padding:.15rem;width:300px;display:inline-block">
+          span dengan width (perlu inline-block)
+        </span>
+      </p>
+    </div>
+
+    <p>
+      Perilaku ini bisa diubah CSS (<code>display: block</code>,
+      <code>inline</code>, <code>inline-block</code>, <code>flex</code>,
+      <code>grid</code>). Namun <strong>makna</strong> elemen tidak berubah:
+      <code>span</code> tetap netral, <code>strong</code> tetap penting.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> div: container blok</h2>
+
+    <p>
+      <code>div</code> adalah container serbaguna untuk mengelompokkan elemen
+      blok. Ia tidak punya makna semantik sendiri.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">kartu produk</div>
+<pre><code>&lt;div class="kartu-produk"&gt;
+  &lt;h3&gt;Kopi Arabika&lt;/h3&gt;
+  &lt;p&gt;Rp 85.000 / 250 g&lt;/p&gt;
+  &lt;a href="produk/kopi.html"&gt;Lihat detail&lt;/a&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem">
+        <div style="border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem">
+          <h3 style="margin:0 0 .3rem">Kopi Arabika</h3>
+          <p style="margin:0 0 .6rem">Rp 85.000 / 250 g</p>
+          <a href="#bagian-2">Lihat detail</a>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem">
+          <h3 style="margin:0 0 .3rem">Kopi Robusta</h3>
+          <p style="margin:0 0 .6rem">Rp 65.000 / 250 g</p>
+          <a href="#bagian-2">Lihat detail</a>
+        </div>
+      </div>
+    </div>
+
+    <p>
+      Kapan <code>div</code> tepat?
+    </p>
+    <ul>
+      <li>Membungkus beberapa elemen untuk kebutuhan tata letak (grid/flex).</li>
+      <li>Container yang tidak punya padanan elemen semantik.</li>
+      <li>Kait CSS/JavaScript yang memang tidak mewakili bagian konten.</li>
+    </ul>
+
+    <aside class="catatan">
+      <strong>div bukan tombol, bukan link</strong>
+      <code>&lt;div onclick="..."&gt;</code> tidak bisa difokuskan keyboard
+      secara bawaan dan tidak dikenali sebagai tombol. Gunakan
+      <code>&lt;button&gt;</code> atau <code>&lt;a&gt;</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> span: container inline</h2>
+
+    <p>
+      <code>span</code> membungkus sebagian teks di dalam baris, biasanya untuk
+      diberi gaya atau kait JavaScript.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">menyorot kata</div>
+<pre><code>&lt;p&gt;
+  Harga naik &lt;span class="naik"&gt;12%&lt;/span&gt; bulan ini.
+&lt;/p&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <p style="margin:0">
+        Harga naik <span style="background:#dcfce7;color:#166534;font-weight:700;padding:0 .3rem;border-radius:4px">12%</span>
+        bulan ini.
+      </p>
+    </div>
+
+    <p>
+      Jika yang ingin ditandai adalah <em>makna</em>, pilih elemen semantik.
+      <code>span</code> tidak menyampaikan apa pun kepada pembaca layar.
+    </p>
+
+    <table>
+      <caption>span vs elemen semantik</caption>
+      <thead>
+        <tr><th scope="col">Maksud</th><th scope="col">Jangan</th><th scope="col">Gunakan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Sangat penting</td><td><code>span class="tebal"</code></td><td><code>strong</code></td></tr>
+        <tr><td>Penekanan</td><td><code>span class="miring"</code></td><td><code>em</code></td></tr>
+        <tr><td>Kode</td><td><code>span class="kode"</code></td><td><code>code</code></td></tr>
+        <tr><td>Singkatan</td><td><code>span title="..."</code></td><td><code>abbr</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> class dan id</h2>
+
+    <p>
+      Keduanya adalah “nama” untuk elemen, tetapi aturannya berbeda.
+    </p>
+
+    <table>
+      <caption>class vs id</caption>
+      <thead>
+        <tr><th scope="col">Aspek</th><th scope="col">class</th><th scope="col">id</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Boleh dipakai berulang?</td><td>Ya, banyak elemen.</td><td>Tidak, harus unik per halaman.</td></tr>
+        <tr><td>Bisa lebih dari satu?</td><td>Ya: <code>class="kartu kartu-besar"</code>.</td><td>Tidak.</td></tr>
+        <tr><td>Kegunaan utama</td><td>Styling CSS, kelompok elemen.</td><td>Anchor, <code>label for</code>, JavaScript.</td></tr>
+        <tr><td>Penulisan</td><td><code>class="kartu-produk"</code></td><td><code>id="daftar-harga"</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">class dipakai berulang, id untuk anchor</p>
+      <p id="contoh-id">Paragraf ini punya <code>id="contoh-id"</code>.</p>
+      <p><a href="#contoh-id">Link ini menuju id tersebut.</a></p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <span style="background:#eef0ff;border:1px solid #c7d2fe;border-radius:999px;padding:.15rem .7rem">class="label"</span>
+        <span style="background:#eef0ff;border:1px solid #c7d2fe;border-radius:999px;padding:.15rem .7rem">class="label"</span>
+        <span style="background:#eef0ff;border:1px solid #c7d2fe;border-radius:999px;padding:.15rem .7rem">class="label"</span>
+      </div>
+    </div>
+
+    <h3>Aturan penamaan</h3>
+    <ul>
+      <li>Huruf kecil, kata dipisah tanda hubung: <code>tombol-utama</code>.</li>
+      <li>Beri nama berdasarkan <strong>peran</strong>, bukan warna:
+        <code>pesan-error</code>, bukan <code>teks-merah</code>.</li>
+      <li>Jangan memakai spasi, tanda baca aneh, atau diawali angka.</li>
+      <li>Gunakan <code>id</code> hanya jika benar-benar butuh satu target
+        unik.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Global attributes</h2>
+
+    <p>
+      Sebagian atribut boleh dipakai di hampir semua elemen. Ini yang paling
+      sering berguna:
+    </p>
+
+    <table>
+      <caption>Atribut global penting</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th><th scope="col">Contoh</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>Identitas unik.</td><td><code>id="kontak"</code></td></tr>
+        <tr><td><code>class</code></td><td>Kelompok untuk CSS.</td><td><code>class="kartu"</code></td></tr>
+        <tr><td><code>style</code></td><td>CSS inline (hindari untuk proyek besar).</td><td><code>style="color:red"</code></td></tr>
+        <tr><td><code>title</code></td><td>Keterangan tambahan.</td><td><code>title="Buka detail"</code></td></tr>
+        <tr><td><code>lang</code></td><td>Bahasa bagian teks.</td><td><code>lang="en"</code></td></tr>
+        <tr><td><code>dir</code></td><td>Arah teks.</td><td><code>dir="rtl"</code></td></tr>
+        <tr><td><code>hidden</code></td><td>Menyembunyikan elemen.</td><td><code>hidden</code></td></tr>
+        <tr><td><code>data-*</code></td><td>Data khusus untuk JavaScript.</td><td><code>data-id="42"</code></td></tr>
+        <tr><td><code>tabindex</code></td><td>Urutan fokus keyboard (hati-hati).</td><td><code>tabindex="0"</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Contoh atribut global</p>
+      <p lang="en">This sentence is in English (<code>lang="en"</code>).</p>
+      <p dir="rtl" lang="ar">مرحبا بالعالم</p>
+      <p>Elemen di bawah ini punya <code>hidden</code>, jadi tidak terlihat:</p>
+      <p hidden>Kamu tidak seharusnya melihat teks ini.</p>
+      <p style="margin-bottom:0">
+        <span data-id="42" data-kategori="kopi">Elemen dengan data-* (belum
+        terlihat efeknya tanpa JavaScript).</span>
+      </p>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Jangan pakai <code>hidden</code> untuk konten penting</strong>
+      Konten itu tidak akan dibaca pembaca layar. Jika hanya ingin
+      menyembunyikan secara visual tetapi tetap dibaca, gunakan teknik CSS
+      <em>visually hidden</em>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Menghindari “div soup”</h2>
+
+    <p>
+      <em>Div soup</em> adalah struktur penuh <code>div</code> tanpa makna:
+      semua bagian halaman dibungkus div, sehingga tidak ada yang tahu mana
+      navigasi, mana konten utama, mana footer.
+    </p>
+
+    <div class="grid-2">
+      <div class="kartu buruk">
+        <h3>Banyak div</h3>
+<pre style="margin:.4rem 0 0;white-space:pre-wrap"><code>&lt;div class="header"&gt;
+  &lt;div class="nav"&gt;...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="main"&gt;
+  &lt;div class="article"&gt;...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="footer"&gt;...&lt;/div&gt;</code></pre>
+      </div>
+      <div class="kartu baik">
+        <h3>Semantik</h3>
+<pre style="margin:.4rem 0 0;white-space:pre-wrap"><code>&lt;header&gt;
+  &lt;nav&gt;...&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;article&gt;...&lt;/article&gt;
+&lt;/main&gt;
+&lt;footer&gt;...&lt;/footer&gt;</code></pre>
+      </div>
+    </div>
+
+    <p>
+      Elemen semantik tetap bisa diberi <code>class</code> jika perlu CSS.
+      Materi 14 membahasnya lebih dalam. Aturan sederhana: <strong>pakai elemen
+      yang paling spesifik</strong>; <code>div</code>/<code>span</code> hanya
+      jika tidak ada yang cocok.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong><code>div</code> di dalam <code>p</code></strong> → paragraf
+        ditutup paksa oleh browser; nesting tidak valid.</li>
+      <li><strong><code>id</code> ganda</strong> → anchor dan JavaScript
+        menunjuk elemen yang salah.</li>
+      <li><strong><code>span</code> untuk membungkus blok</strong> → tidak
+        valid dan sulit diatur.</li>
+      <li><strong><code>div</code> sebagai tombol/link</strong> → tidak
+        keyboard-friendly.</li>
+      <li><strong>Class menamai tampilan</strong> (<code>.merah</code>,
+        <code>.kiri</code>) → sulit dirawat saat desain berubah.</li>
+      <li><strong>Terlalu banyak wrapper</strong> yang tidak punya fungsi.</li>
+      <li><strong>Semua styling inline</strong> → duplikasi dan sulit
+        diubah.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat paragraf yang berisi satu kata disorot dengan <code>span</code>.
+        Jelaskan mengapa di sini <code>span</code> lebih tepat daripada
+        <code>strong</code>.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat tiga kartu produk memakai <code>div</code> dan class yang sama.
+        Setiap kartu berisi judul, harga, dan link.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat halaman dengan dua paragraf, satu diberi
+        <code>dir="rtl"</code> dan <code>lang="ar"</code>. Jelaskan hasilnya.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Diberikan daftar <code>div class="header"</code>,
+        <code>div class="nav"</code>, <code>div class="main"</code>,
+        <code>div class="footer"</code>. Ganti dengan elemen semantik yang
+        sesuai.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat elemen dengan <code>id="target"</code> dan dua link anchor ke
+        sana. Lalu jelaskan mengapa <code>id="target"</code> tidak boleh
+        dipakai dua kali.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Ambil halaman yang seluruh strukturnya <code>div</code>. Refactor
+        menjadi elemen semantik + minimal dua <code>div</code> yang benar-benar
+        diperlukan untuk layout. Tulis catatan perubahan.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="08_tabel.html">&larr; Materi 08: Tabel</a>
+    <a href="10_karakter_entity.html">Materi 10: Karakter &amp; Entity &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 09 · div &amp; span · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

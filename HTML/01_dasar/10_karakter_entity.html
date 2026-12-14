@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 10 - KARAKTER & ENTITY
+  =============================================================================
+
+  PRASYARAT : Materi 09
+  ESTIMASI  : 30 menit
+  FILE      : 01_dasar/10_karakter_entity.html
+
+  PETA BAGIAN:
+    1. Encoding dan UTF-8
+    2. Karakter yang harus di-escape
+    3. Entity bernama
+    4. Entity numerik
+    5. Emoji dan karakter Unicode
+    6. Kesalahan umum
+    +  Latihan
+
+  INTI:
+    Karakter seperti < dan & punya arti khusus di HTML. Jika ingin
+    menampilkannya sebagai teks, tulis sebagai entity.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 10 — Karakter &amp; Entity</title>
+  <meta name="description" content="Materi HTML 10: encoding UTF-8, entity &amp;lt; &amp;gt; &amp;amp;, named entity, numeric entity, dan emoji.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 10</p>
+    <h1>Karakter &amp; Entity</h1>
+    <p class="ringkas">
+      Mengapa tanda <code>&amp;lt;</code> muncul di kode contoh, dan mengapa
+      simbol ©, —, ×, serta emoji bisa tampil langsung? Jawabannya ada pada
+      encoding dan entity.
+    </p>
+    <ul class="meta">
+      <li>Level: pemula</li>
+      <li>Estimasi: 30 menit</li>
+      <li>Prasyarat: Materi 09</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Encoding &amp; UTF-8</a></li>
+      <li><a href="#bagian-2">Karakter yang di-escape</a></li>
+      <li><a href="#bagian-3">Entity bernama</a></li>
+      <li><a href="#bagian-4">Entity numerik</a></li>
+      <li><a href="#bagian-5">Emoji &amp; Unicode</a></li>
+      <li><a href="#bagian-6">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Menjelaskan fungsi <code>&lt;meta charset="utf-8"&gt;</code>.</li>
+      <li>Menulis karakter khusus tanpa merusak HTML.</li>
+      <li>Memakai entity bernama dan numerik dengan tepat.</li>
+      <li>Menghindari <code>&amp;nbsp;</code> sebagai alat tata letak.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Encoding dan UTF-8</h2>
+
+    <p>
+      Komputer menyimpan teks sebagai angka. <strong>Encoding</strong> adalah
+      kesepakatan bagaimana angka itu dipetakan ke karakter. Tanpa kesepakatan
+      yang sama, huruf bisa berubah menjadi simbol aneh (<em>mojibake</em>).
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">deklarasi encoding</div>
+<pre><code>&lt;meta charset="utf-8"&gt;</code></pre>
+    </div>
+
+    <p>
+      <code>UTF-8</code> mendukung hampir semua tulisan di dunia: Latin,
+      Arab, Han, emoji, dan simbol matematika. Letakkan deklarasi ini di awal
+      <code>head</code>, dan simpan file sebagai UTF-8 di editor.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Karakter yang aman tampil dengan UTF-8</p>
+      <p style="margin:0">
+        é · ñ · ü · ç · α · β · 漢字 · العربية · ₹ · € · © · ™ · — · 😀
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kalau karakter sudah rusak</strong>
+      Buka file di editor, pilih <em>Save with Encoding → UTF-8</em>. Jika
+      teks aslinya sudah berubah menjadi “Ã©”, karakter aslinya mungkin sudah
+      hilang dan perlu diketik ulang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Karakter yang harus di-escape</h2>
+
+    <p>
+      Empat karakter ini punya arti khusus di HTML. Jika ingin ditampilkan
+      sebagai teks, ganti dengan entity:
+    </p>
+
+    <table>
+      <caption>Karakter khusus dan entity-nya</caption>
+      <thead>
+        <tr><th scope="col">Karakter</th><th scope="col">Tulis sebagai</th><th scope="col">Kapan perlu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>&lt;</code> (kurang dari)</td><td><code>&amp;lt;</code></td><td>Menampilkan tag sebagai teks.</td></tr>
+        <tr><td><code>&gt;</code> (lebih dari)</td><td><code>&amp;gt;</code></td><td>Umumnya aman, tetapi baik untuk pasangan tag.</td></tr>
+        <tr><td><code>&amp;</code> (ampersand)</td><td><code>&amp;amp;</code></td><td>Jika diikuti nama yang bisa jadi entity, atau di URL.</td></tr>
+        <tr><td><code>"</code> (kutip ganda)</td><td><code>&amp;quot;</code></td><td>Di dalam nilai atribut yang memakai kutip ganda.</td></tr>
+        <tr><td><code>'</code> (kutip tunggal)</td><td><code>&amp;apos;</code></td><td>Di dalam atribut berkutip tunggal.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Mau menampilkan tag sebagai teks?</p>
+      <p style="margin:0">
+        Tulis <code>&amp;lt;p&amp;gt;</code> agar browser menampilkan
+        <code>&lt;p&gt;</code>, bukan membuat paragraf baru.
+      </p>
+    </div>
+
+    <h3>Ampersand di URL</h3>
+    <p>
+      Dalam atribut <code>href</code>, ampersand sebaiknya ditulis
+      <code>&amp;amp;</code> agar HTML valid:
+    </p>
+    <div class="kode">
+      <div class="kode-judul">query string</div>
+<pre><code>&lt;a href="cari.html?q=kopi&amp;amp;urut=harga"&gt;Cari kopi&lt;/a&gt;</code></pre>
+    </div>
+    <p>
+      Browser tetap memahami <code>&amp;</code> mentah, tetapi validator W3C
+      akan memperingatkan. Kebiasaan menulis <code>&amp;amp;</code> mencegah
+      bug saat URL berisi parameter yang kebetulan mirip entity.
+    </p>
+
+    <aside class="peringatan">
+      <strong>Jangan meng-escape seluruh teks</strong>
+      Menulis <code>&amp;lt;p&amp;gt;</code> saat kamu benar-benar ingin
+      membuat paragraf adalah kesalahan logika: yang tampil justru teks tag,
+      bukan paragraf.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Entity bernama</h2>
+
+    <p>
+      Entity bernama diawali <code>&amp;</code> dan diakhiri titik koma.
+      Berikut yang sering dipakai:
+    </p>
+
+    <table>
+      <caption>Entity bernama yang berguna</caption>
+      <thead>
+        <tr><th scope="col">Kode</th><th scope="col">Hasil</th><th scope="col">Nama</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>&amp;copy;</code></td><td>&copy;</td><td>copyright</td></tr>
+        <tr><td><code>&amp;reg;</code></td><td>&reg;</td><td>registered</td></tr>
+        <tr><td><code>&amp;trade;</code></td><td>&trade;</td><td>trademark</td></tr>
+        <tr><td><code>&amp;nbsp;</code></td><td>&nbsp;</td><td>non-breaking space</td></tr>
+        <tr><td><code>&amp;ndash;</code></td><td>&ndash;</td><td>en dash</td></tr>
+        <tr><td><code>&amp;mdash;</code></td><td>&mdash;</td><td>em dash</td></tr>
+        <tr><td><code>&amp;hellip;</code></td><td>&hellip;</td><td>ellipsis</td></tr>
+        <tr><td><code>&amp;times;</code></td><td>&times;</td><td>kali</td></tr>
+        <tr><td><code>&amp;divide;</code></td><td>&divide;</td><td>bagi</td></tr>
+        <tr><td><code>&amp;deg;</code></td><td>&deg;</td><td>derajat</td></tr>
+        <tr><td><code>&amp;euro;</code></td><td>&euro;</td><td>euro</td></tr>
+        <tr><td><code>&amp;rarr;</code></td><td>&rarr;</td><td>panah kanan</td></tr>
+        <tr><td><code>&amp;hearts;</code></td><td>&hearts;</td><td>hati</td></tr>
+        <tr><td><code>&amp;check;</code></td><td>&check;</td><td>centang</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Dipakai dalam kalimat</p>
+      <p style="margin:0">
+        Suhu ideal 92&nbsp;&deg;C &mdash; kopi &copy; 2026
+        Kopi Nusantara&trade;. Ukuran 2&times;3 = 6, 12&divide;4 = 3.
+        <span style="white-space:nowrap">Harga &euro;5</span>
+        &rarr; lanjut.
+      </p>
+    </div>
+
+    <h3>Soal <code>&amp;nbsp;</code></h3>
+    <p>
+      <code>&amp;nbsp;</code> adalah spasi yang <strong>tidak boleh dipotong
+      baris</strong>. Contoh tepat: menjaga “92&nbsp;&deg;C” tetap satu baris,
+      atau “Rp&nbsp;85.000” tidak terpisah.
+    </p>
+    <p>
+      Tetapi <code>&amp;nbsp;</code> <strong>bukan</strong> alat memberi jarak
+      antarbagian. Untuk itu gunakan CSS <code>margin</code>/<code>padding</code>.
+      Deretan <code>&amp;nbsp;</code> membuat teks sulit diakses dan tidak
+      responsif.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Entity numerik</h2>
+
+    <p>
+      Setiap karakter Unicode punya nomor. Entity numerik memakai
+      <code>&amp;#angka;</code> (desimal) atau <code>&amp;#xhex;</code>
+      (heksadesimal).
+    </p>
+
+    <table>
+      <caption>Contoh entity numerik</caption>
+      <thead>
+        <tr><th scope="col">Kode</th><th scope="col">Hasil</th><th scope="col">Karakter</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>&amp;#169;</code></td><td>&#169;</td><td>© (copyright)</td></tr>
+        <tr><td><code>&amp;#8364;</code></td><td>&#8364;</td><td>€ (euro)</td></tr>
+        <tr><td><code>&amp;#128512;</code></td><td>&#128512;</td><td>😀 (emoji)</td></tr>
+        <tr><td><code>&amp;#x2192;</code></td><td>&#x2192;</td><td>→ (arrow)</td></tr>
+        <tr><td><code>&amp;#x1F680;</code></td><td>&#x1F680;</td><td>🚀 (rocket)</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Entity numerik berguna jika karakter tidak bisa diketik langsung, atau
+      untuk memastikan karakter tertentu tampil meskipun font/encoding
+      bermasalah. Untuk pemakaian sehari-hari dengan UTF-8, mengetik karakter
+      aslinya (&copy;, &euro;, &rarr;) lebih mudah dibaca.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Emoji dan karakter Unicode</h2>
+
+    <p>
+      Emoji adalah karakter Unicode biasa. Dengan UTF-8, kamu bisa mengetiknya
+      langsung.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Emoji dalam konteks</p>
+      <p style="margin:0">
+        Status: <strong>selesai</strong> ✅<br>
+        Estimasi: 30 menit ⏱️<br>
+        Lokasi: Bandung 📍
+      </p>
+    </div>
+
+    <p>
+      Gunakan emoji sebagai pelengkap, bukan satu-satunya pembawa makna.
+      Pembaca layar akan membacakan nama emoji (“check mark button”), yang bisa
+      mengganggu jika berlebihan. Jika emoji murni dekoratif, tambahkan
+      <code>aria-hidden="true"</code> pada pembungkusnya.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">emoji dekoratif</div>
+<pre><code>&lt;span aria-hidden="true"&gt;🎉&lt;/span&gt;
+&lt;span class="sr-only"&gt;Selamat!&lt;/span&gt;</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Jangan pakai emoji untuk ikon fungsional tanpa teks</strong>
+      Tombol “🗑️” saja tidak jelas. Sertakan teks “Hapus” atau
+      <code>aria-label="Hapus"</code>.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Kesalahan umum</h2>
+
+    <ul>
+      <li><strong>Lupa titik koma</strong> pada entity → tampil sebagai teks
+        mentah (<code>&amp;copy</code>).</li>
+      <li><strong>Menulis <code>&amp;amp;lt;</code> padahal ingin tag</strong>
+        → yang tampil justru kode entity.</li>
+      <li><strong>Deretan <code>&amp;nbsp;</code> untuk indentasi</strong> →
+        gunakan CSS.</li>
+      <li><strong>Meng-escape semua huruf beraksen</strong> →
+        tidak perlu dengan UTF-8; tulis é, ñ, ü langsung.</li>
+      <li><strong>Ampersand mentah di URL</strong> → validator memperingatkan;
+        tulis <code>&amp;amp;</code>.</li>
+      <li><strong>Emoji sebagai satu-satunya label</strong> → tidak semua
+        pengguna memahaminya, pembaca layar bisa salah konteks.</li>
+      <li><strong>Encoding tidak cocok</strong> → teks “Ã©” alih-alih “é”.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tampilkan teks berikut apa adanya, termasuk tanda kurung siku tajam:
+        <code>&lt;h1&gt;Judul&lt;/h1&gt;</code>. Jelaskan entity yang kamu pakai.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat baris berisi simbol &copy; 2026, &trade;, &euro;10, dan 2&times;3.
+        Gunakan entity bernama.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tampilkan emoji 😀 dan 🚀 dengan entity numerik desimal dan
+        heksadesimal. Lalu bandingkan dengan mengetik emoji langsung.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat contoh di mana <code>&amp;nbsp;</code> tepat (misalnya “92 °C” dan
+        “Rp 85.000”) dan satu contoh di mana ia salah (jarak antarbagian).
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis link dengan query string dua parameter memakai
+        <code>&amp;amp;</code>, lalu validasi di W3C.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat halaman “Simbol &amp; Satuan” berisi tabel 10 simbol (derajat,
+        kali, bagi, panah, mata uang, hak cipta) dengan kolom kode dan hasil.
+        Semua kode harus ditampilkan sebagai teks, bukan dirender.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="09_div_span.html">&larr; Materi 09: div &amp; span</a>
+    <a href="11_audio_video.html">Materi 11: Audio &amp; Video &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 10 · Karakter &amp; Entity · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

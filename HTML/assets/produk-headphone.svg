@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-labelledby="judul">
+  <title id="judul">Ilustrasi headphone nirkabel berwarna biru</title>
+  <rect width="400" height="300" fill="#e0f2fe"/>
+  <circle cx="80" cy="240" r="100" fill="#bae6fd" opacity=".6"/>
+  <path d="M110 170 v-20 a90 90 0 0 1 180 0 v20" fill="none" stroke="#0f172a" stroke-width="22" stroke-linecap="round"/>
+  <rect x="82" y="158" width="52" height="86" rx="24" fill="#0f172a"/>
+  <rect x="266" y="158" width="52" height="86" rx="24" fill="#0f172a"/>
+  <rect x="94" y="174" width="28" height="54" rx="14" fill="#38bdf8"/>
+  <rect x="278" y="174" width="28" height="54" rx="14" fill="#38bdf8"/>
+  <path d="M200 90 v-18" stroke="#0f172a" stroke-width="10" stroke-linecap="round"/>
+</svg>

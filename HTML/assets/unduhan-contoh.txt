@@ -1,0 +1,13 @@
+LEMBAR LATIHAN HTML
+===================
+
+File ini dipakai untuk latihan atribut download pada elemen <a>.
+
+Coba:
+1. Buka materi link di browser.
+2. Klik tautan "Unduh lembar latihan".
+3. Perhatikan nama file yang muncul di folder Unduhan.
+
+Tugas:
+- Ganti isi file ini dengan daftar materi yang sudah kamu selesaikan.
+- Simpan lagi, lalu unduh ulang.

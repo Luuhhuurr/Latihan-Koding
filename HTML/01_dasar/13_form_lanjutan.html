@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 13 - FORM LANJUTAN
+  =============================================================================
+
+  PRASYARAT : Materi 12
+  ESTIMASI  : 55 menit
+  FILE      : 01_dasar/13_form_lanjutan.html
+
+  PETA BAGIAN:
+    1. select dan option
+    2. textarea
+    3. checkbox dan radio
+    4. Unggah file
+    5. Kontrol lain: range, color, datalist, output, meter
+    6. Validasi HTML5
+    7. Kesalahan umum
+    +  Latihan
+
+  CATATAN:
+    Form demo memakai action="#" agar tidak mengirim data ke internet.
+    Validasi HTML5 hanya lapisan pertama; server tetap wajib memvalidasi.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 13 — Form Lanjutan</title>
+  <meta name="description" content="Materi HTML 13: select, option, textarea, checkbox, radio, file upload, datalist, output, dan validasi HTML5.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">HTML · 01_dasar · Materi 13</p>
+    <h1>Form Lanjutan</h1>
+    <p class="ringkas">
+      Kontrol pilihan, unggah berkas, dan validasi bawaan browser. Setelah
+      materi ini, kamu bisa membuat form pendaftaran yang lengkap tanpa
+      JavaScript.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 55 menit</li>
+      <li>Prasyarat: Materi 12</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">select &amp; option</a></li>
+      <li><a href="#bagian-2">textarea</a></li>
+      <li><a href="#bagian-3">checkbox &amp; radio</a></li>
+      <li><a href="#bagian-4">Unggah file</a></li>
+      <li><a href="#bagian-5">Kontrol lain</a></li>
+      <li><a href="#bagian-6">Validasi HTML5</a></li>
+      <li><a href="#bagian-7">Kesalahan umum</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Membuat dropdown dan daftar pilihan berganda.</li>
+      <li>Membedakan checkbox dan radio.</li>
+      <li>Mengunggah file dengan atribut dan enctype yang benar.</li>
+      <li>Memakai validasi HTML5 secara tepat.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> select dan option</h2>
+
+    <p>
+      <code>select</code> membuat dropdown. Setiap pilihan adalah
+      <code>option</code>. Nilai yang dikirim diambil dari atribut
+      <code>value</code>; jika tidak ada, teks option yang dipakai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">dropdown dengan optgroup</div>
+<pre><code>&lt;label for="kelas"&gt;Pilih kelas&lt;/label&gt;
+&lt;select id="kelas" name="kelas"&gt;
+  &lt;option value=""&gt;-- Pilih --&lt;/option&gt;
+  &lt;optgroup label="Dasar"&gt;
+    &lt;option value="html"&gt;HTML&lt;/option&gt;
+    &lt;option value="css"&gt;CSS&lt;/option&gt;
+  &lt;/optgroup&gt;
+  &lt;optgroup label="Lanjutan"&gt;
+    &lt;option value="js"&gt;JavaScript&lt;/option&gt;
+  &lt;/optgroup&gt;
+&lt;/select&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <p style="margin:0">
+        <label for="demo-kelas">Pilih kelas</label><br>
+        <select id="demo-kelas" name="kelas">
+          <option value="">-- Pilih --</option>
+          <optgroup label="Dasar">
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+          </optgroup>
+          <optgroup label="Lanjutan">
+            <option value="js">JavaScript</option>
+          </optgroup>
+        </select>
+      </p>
+    </div>
+
+    <table>
+      <caption>Atribut select</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>multiple</code></td><td>Boleh pilih lebih dari satu (biasanya tampil sebagai list box).</td></tr>
+        <tr><td><code>size</code></td><td>Jumlah baris yang terlihat saat <code>multiple</code>.</td></tr>
+        <tr><td><code>required</code></td><td>Harus ada pilihan (pilih placeholder kosong agar benar-benar memaksa).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Pilihan berganda (tahan Ctrl/Cmd)</p>
+      <p style="margin:0">
+        <label for="demo-topik">Topik yang diminati</label><br>
+        <select id="demo-topik" name="topik" multiple size="4">
+          <option value="html" selected>HTML</option>
+          <option value="css">CSS</option>
+          <option value="js">JavaScript</option>
+          <option value="a11y">Aksesibilitas</option>
+        </select>
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Jangan pakai dropdown untuk 2 pilihan</strong>
+      Untuk dua opsi (Ya/Tidak), radio atau checkbox lebih cepat dipakai.
+      Dropdown cocok untuk daftar yang panjang.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> textarea</h2>
+
+    <p>
+      <code>textarea</code> untuk teks panjang. Berbeda dari
+      <code>input</code>, nilai awalnya ditulis <strong>di antara tag</strong>,
+      bukan di atribut <code>value</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">textarea</div>
+<pre><code>&lt;label for="pesan"&gt;Pesan&lt;/label&gt;
+&lt;textarea id="pesan" name="pesan" rows="4" cols="40"
+          maxlength="500"&gt;
+Tulis pesanmu di sini.
+&lt;/textarea&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Hasil</p>
+      <p style="margin:0">
+        <label for="demo-pesan">Pesan (maksimal 120 karakter)</label><br>
+        <textarea id="demo-pesan" name="pesan" rows="4" maxlength="120"
+                  placeholder="Ceritakan pengalaman belajarmu..."></textarea>
+      </p>
+      <p style="margin:.5rem 0 0;font-size:.9rem;color:var(--muted)">
+        Perhatikan: spasi dan baris baru di dalam textarea ikut tersimpan.
+        Jangan memberi indentasi aneh di antara tag pembuka dan penutup.
+      </p>
+    </div>
+
+    <table>
+      <caption>Atribut textarea</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>rows</code>, <code>cols</code></td><td>Perkiraan ukuran awal (bukan batas karakter).</td></tr>
+        <tr><td><code>maxlength</code></td><td>Batas jumlah karakter.</td></tr>
+        <tr><td><code>placeholder</code></td><td>Petunjuk, bukan pengganti label.</td></tr>
+        <tr><td><code>readonly</code>/<code>disabled</code></td><td>Sama seperti input.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> checkbox dan radio</h2>
+
+    <p>
+      <strong>Checkbox</strong> = pilih banyak. <strong>Radio</strong> = pilih
+      satu dari beberapa.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">checkbox</div>
+<pre><code>&lt;fieldset&gt;
+  &lt;legend&gt;Minat&lt;/legend&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="minat" value="html" checked&gt; HTML&lt;/label&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="minat" value="css"&gt; CSS&lt;/label&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="minat" value="js"&gt; JavaScript&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Checkbox: pilih beberapa</p>
+      <fieldset style="margin-bottom:0">
+        <legend>Minat</legend>
+        <label><input type="checkbox" name="demo-minat" value="html" checked> HTML</label><br>
+        <label><input type="checkbox" name="demo-minat" value="css"> CSS</label><br>
+        <label><input type="checkbox" name="demo-minat" value="js"> JavaScript</label>
+      </fieldset>
+    </div>
+
+    <div class="kode">
+      <div class="kode-judul">radio</div>
+<pre><code>&lt;fieldset&gt;
+  &lt;legend&gt;Tingkat&lt;/legend&gt;
+  &lt;label&gt;&lt;input type="radio" name="tingkat" value="dasar" checked&gt; Dasar&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="tingkat" value="menengah"&gt; Menengah&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="tingkat" value="lanjut"&gt; Lanjut&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Radio: pilih satu</p>
+      <fieldset style="margin-bottom:0">
+        <legend>Tingkat</legend>
+        <label><input type="radio" name="demo-tingkat" value="dasar" checked> Dasar</label><br>
+        <label><input type="radio" name="demo-tingkat" value="menengah"> Menengah</label><br>
+        <label><input type="radio" name="demo-tingkat" value="lanjut"> Lanjut</label>
+      </fieldset>
+    </div>
+
+    <aside class="peringatan">
+      <strong>Aturan radio</strong>
+      Semua radio dalam satu kelompok harus punya <code>name</code> yang
+      <strong>sama</strong>. Jika namanya berbeda, pengguna bisa memilih
+      semuanya sekaligus — bug yang sangat sering terjadi.
+    </aside>
+
+    <p>
+      <code>value</code> pada checkbox/radio adalah data yang dikirim, bukan
+      teks yang terlihat. Tanpa <code>value</code>, browser mengirim
+      <code>"on"</code> — biasanya bukan yang kamu inginkan.
+    </p>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Unggah file</h2>
+
+    <p>
+      <code>input type="file"</code> membuka dialog pemilih berkas. Untuk
+      benar-benar mengirim file, form harus memakai <code>method="post"</code>
+      dan <code>enctype="multipart/form-data"</code>.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">form unggah</div>
+<pre><code>&lt;form action="/unggah" method="post"
+      enctype="multipart/form-data"&gt;
+  &lt;label for="berkas"&gt;Pilih gambar&lt;/label&gt;
+  &lt;input type="file" id="berkas" name="berkas"
+         accept="image/png, image/jpeg" multiple&gt;
+  &lt;button type="submit"&gt;Unggah&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Demo pemilih file (tidak diunggah ke mana pun)</p>
+      <p style="margin:0">
+        <label for="demo-berkas">Pilih gambar (PNG/JPEG, boleh lebih dari satu)</label><br>
+        <input type="file" id="demo-berkas" name="berkas"
+               accept="image/png, image/jpeg" multiple>
+      </p>
+    </div>
+
+    <table>
+      <caption>Atribut pada input file</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Fungsi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accept</code></td><td>Filter tipe file di dialog. Bukan pengaman; server tetap memeriksa.</td></tr>
+        <tr><td><code>multiple</code></td><td>Boleh memilih beberapa file.</td></tr>
+        <tr><td><code>capture</code></td><td>Di ponsel, langsung membuka kamera/mikrofon.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong>Jangan lupa enctype</strong>
+      Tanpa <code>multipart/form-data</code>, server hanya menerima nama file,
+      bukan isi file. Ini penyebab umum “upload tidak masuk, tapi tidak ada
+      error”.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Kontrol lain: range, color, datalist, output, meter</h2>
+
+    <h3>range dan color</h3>
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin-top:0">
+        <label for="demo-volume">Volume (0–100)</label><br>
+        <input type="range" id="demo-volume" name="volume" min="0" max="100" step="10" value="50">
+      </p>
+      <p style="margin-bottom:0">
+        <label for="demo-warna">Warna favorit</label><br>
+        <input type="color" id="demo-warna" name="warna" value="#4f46e5">
+      </p>
+    </div>
+
+    <h3>datalist</h3>
+    <p>
+      <code>datalist</code> memberi saran isi, tetapi pengguna tetap bisa
+      mengetik bebas. Berbeda dengan <code>select</code> yang membatasi
+      pilihan.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Ketik “kop” lalu pilih saran</p>
+      <p style="margin:0">
+        <label for="demo-kopi">Jenis kopi</label><br>
+        <input type="text" id="demo-kopi" name="kopi" list="daftar-kopi"
+               placeholder="Ketik atau pilih">
+        <datalist id="daftar-kopi">
+          <option value="Kopi Arabika"></option>
+          <option value="Kopi Robusta"></option>
+          <option value="Kopi Liberika"></option>
+        </datalist>
+      </p>
+    </div>
+
+    <h3>output, progress, meter</h3>
+    <p>
+      <code>output</code> menampilkan hasil perhitungan (biasanya diperbarui
+      JavaScript). <code>progress</code> menunjukkan kemajuan tugas;
+      <code>meter</code> menunjukkan nilai dalam rentang (misalnya kapasitas).
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Contoh</p>
+      <p style="margin-top:0">
+        Total: <output name="total" for="demo-volume">Rp 120.000</output>
+      </p>
+      <p style="margin-bottom:.4rem">
+        Progres belajar:
+        <progress value="65" max="100">65%</progress> 65%
+      </p>
+      <p style="margin:0">
+        Kapasitas gudang:
+        <meter value="0.8" min="0" max="1" low="0.3" high="0.9">80%</meter> 80%
+      </p>
+    </div>
+
+    <aside class="catatan">
+      <strong>Tanpa JavaScript</strong>
+      Nilai <code>output</code> di atas statis. JavaScript nanti yang akan
+      memperbaruinya saat slider digeser. <code>progress</code> dan
+      <code>meter</code> sudah menampilkan nilai dari atributnya.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Validasi HTML5</h2>
+
+    <p>
+      Browser bisa menolak submit jika aturan tidak terpenuhi. Ini meningkatkan
+      pengalaman pengguna, tetapi <strong>bukan pengganti validasi
+      server</strong>.
+    </p>
+
+    <table>
+      <caption>Atribut validasi</caption>
+      <thead>
+        <tr><th scope="col">Atribut</th><th scope="col">Contoh</th><th scope="col">Aturan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>required</code></td><td><code>&lt;input required&gt;</code></td><td>Wajib diisi.</td></tr>
+        <tr><td><code>type</code></td><td><code>type="email"</code></td><td>Format email/URL diperiksa.</td></tr>
+        <tr><td><code>minlength</code> / <code>maxlength</code></td><td><code>minlength="8"</code></td><td>Panjang teks.</td></tr>
+        <tr><td><code>min</code> / <code>max</code></td><td><code>min="1" max="20"</code></td><td>Batas angka/tanggal.</td></tr>
+        <tr><td><code>step</code></td><td><code>step="0.5"</code></td><td>Kelipatan nilai.</td></tr>
+        <tr><td><code>pattern</code></td><td><code>pattern="[0-9]{5}"</code></td><td>Regex (otomatis diapit <code>^...$</code>).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Coba submit dengan data salah</p>
+      <form action="#" method="get">
+        <p style="margin-top:0">
+          <label for="val-email">Email</label><br>
+          <input type="email" id="val-email" name="email" required
+                 placeholder="nama@contoh.id">
+        </p>
+        <p>
+          <label for="val-kodepos">Kode pos (5 angka)</label><br>
+          <input type="text" id="val-kodepos" name="kodepos"
+                 pattern="[0-9]{5}" title="Masukkan 5 angka"
+                 placeholder="40115" required>
+        </p>
+        <p>
+          <label for="val-usia">Usia (13–120)</label><br>
+          <input type="number" id="val-usia" name="usia" min="13" max="120" required>
+        </p>
+        <p style="margin-bottom:0">
+          <label for="val-sandi">Kata sandi (minimal 8 karakter)</label><br>
+          <input type="password" id="val-sandi" name="sandi"
+                 minlength="8" autocomplete="new-password" required>
+        </p>
+        <p style="margin-bottom:0">
+          <button type="submit">Kirim</button>
+        </p>
+      </form>
+      <p style="margin:.8rem 0 0;font-size:.9rem;color:var(--muted)">
+        Perhatikan: kota dengan kode pos “4011” ditolak; email tanpa “@”
+        ditolak; angka di luar 13–120 ditolak.
+      </p>
+    </div>
+
+    <h3>Mematikan validasi</h3>
+    <ul>
+      <li><code>&lt;form novalidate&gt;</code> mematikan validasi seluruh form.</li>
+      <li><code>&lt;button type="submit" formnovalidate&gt;</code> untuk tombol
+        “Simpan draf” yang boleh belum lengkap.</li>
+      <li>Validasi tetap bisa dilewati lewat DevTools; server wajib memeriksa
+        ulang.</li>
+    </ul>
+
+    <h3>CSS untuk status valid</h3>
+    <div class="kode">
+      <div class="kode-judul">gaya status</div>
+<pre><code>input:user-invalid { border-color: #b91c1c; }
+input:user-valid   { border-color: #0f766e; }
+
+/* Hindari :invalid langsung; form baru dibuka sudah terlihat merah. */</code></pre>
+    </div>
+
+    <aside class="tips">
+      <strong>Pesan error yang membantu</strong>
+      Tambahkan <code>title</code> pada input ber-<code>pattern</code> untuk
+      menjelaskan aturan. Pesan bawaan browser sering terlalu umum.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 7 ===================== -->
+  <section class="bagian" id="bagian-7">
+    <h2><span class="nomor">7</span> Kesalahan umum</h2>
+
+    <table>
+      <caption>Masalah form lanjutan</caption>
+      <thead>
+        <tr><th scope="col">Masalah</th><th scope="col">Penyebab</th><th scope="col">Perbaikan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Radio bisa dipilih semua</td>
+          <td><code>name</code> berbeda tiap radio</td>
+          <td>Samakan <code>name</code> dalam satu kelompok</td>
+        </tr>
+        <tr>
+          <td>Checkbox mengirim “on”</td>
+          <td>Tidak ada <code>value</code></td>
+          <td>Tambahkan <code>value</code> yang bermakna</td>
+        </tr>
+        <tr>
+          <td>Textarea berisi spasi aneh</td>
+          <td>Nilai ditulis sebagai atribut atau ada indentasi</td>
+          <td>Tulis nilai tepat setelah tag pembuka</td>
+        </tr>
+        <tr>
+          <td>File tidak terkirim</td>
+          <td>Form tanpa <code>enctype</code> atau memakai GET</td>
+          <td><code>method="post"</code> + <code>multipart/form-data</code></td>
+        </tr>
+        <tr>
+          <td>Select tidak terkirim</td>
+          <td>Tidak ada <code>name</code></td>
+          <td>Tambahkan <code>name</code></td>
+        </tr>
+        <tr>
+          <td>Validasi terasa “bocor”</td>
+          <td>Hanya mengandalkan browser</td>
+          <td>Validasi ulang di server</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">✓</span> Latihan</h2>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat dropdown berisi lima kota dengan <code>optgroup</code> “Jawa” dan
+        “Luar Jawa”.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat textarea 5 baris dengan batas 200 karakter dan label yang benar.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Buat kelompok checkbox “Minat” (3 pilihan) dan kelompok radio
+        “Tingkat” (3 pilihan). Pastikan aturan <code>name</code> benar.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat form unggah foto dengan <code>accept="image/*"</code>,
+        <code>multiple</code>, dan <code>enctype</code> yang tepat.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat input kode pos dengan <code>pattern</code> lima angka, input usia
+        13–120, dan email wajib. Uji semua kasus salah.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat input dengan <code>datalist</code> berisi lima nama produk, lalu
+        jelaskan bedanya dengan <code>select</code>.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Buat form pendaftaran kelas lengkap: data diri, pilihan kelas, minat,
+        tingkat, unggah berkas, dan persetujuan. Gunakan <code>fieldset</code>,
+        <code>label</code>, validasi HTML5, serta tombol reset. Validasi di W3C.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="12_form_dasar.html">&larr; Materi 12: Form Dasar</a>
+    <a href="../02_semantik/14_semantik_layout.html">Materi 14: Layout Semantik &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 13 · Form Lanjutan · Kurikulum HTML
+  </div>
+</footer>
+
+</body>
+</html>

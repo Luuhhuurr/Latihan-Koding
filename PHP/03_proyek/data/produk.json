@@ -1,0 +1,56 @@
+[
+    {
+        "id": 1,
+        "kode": "BRG-001",
+        "nama": "Mouse Nirkabel Ergonomis",
+        "kategori": "Aksesori",
+        "harga": 185000,
+        "stok": 24,
+        "deskripsi": "Mouse nirkabel dengan desain ergonomis dan baterai tahan lima bulan."
+    },
+    {
+        "id": 2,
+        "kode": "BRG-002",
+        "nama": "Keyboard Mekanis 65 Persen",
+        "kategori": "Aksesori",
+        "harga": 725000,
+        "stok": 9,
+        "deskripsi": "Keyboard mekanis dengan switch hot-swap dan casing aluminium."
+    },
+    {
+        "id": 3,
+        "kode": "BRG-003",
+        "nama": "Monitor 24 inci 75Hz",
+        "kategori": "Layar",
+        "harga": 1650000,
+        "stok": 6,
+        "deskripsi": "Monitor IPS 24 inci dengan resolutions Full HD dan Speakers bawaan."
+    },
+    {
+        "id": 4,
+        "kode": "BRG-004",
+        "nama": "Lampu Meja LED",
+        "kategori": "Perlengkapan",
+        "harga": 215000,
+        "stok": 0,
+        "deskripsi": "Lampu meja dengan tiga suhu warna dan-intensity yang bisa diatur."
+    },
+    {
+        "id": 5,
+        "kode": "BRG-005",
+        "nama": "Tas Laptop 14 inci",
+        "kategori": "Aksesori",
+        "harga": 275000,
+        "stok": 17,
+        "deskripsi": "Tas ransel anti air dengan kompartemen laptop 14 inci."
+    },
+    {
+        "id": 6,
+        "kode": "BRG-006",
+        "nama": "Webcam 1080p",
+        "kategori": "Aksesori",
+        "harga": 480000,
+        "stok": 12,
+        "deskripsi": "Webcam resolusi 1080p dengan mikrofon stereo dan privacy shutter."
+    }
+]

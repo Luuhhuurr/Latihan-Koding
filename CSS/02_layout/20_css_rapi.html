@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MATERI 20 - CSS YANG RAPI
+  =============================================================================
+
+  PRASYARAT : materi 19 (styling form)
+  ESTIMASI  : 40 menit
+  FILE      : 02_layout/20_css_rapi.html
+
+  PETA BAGIAN:
+    1. Masalah yang muncul saat CSS membesar
+    2. Penamaan kelas yang konsisten
+    3. Mengorganisasi file
+    4. Cascade layers
+    5. Menghindari specificity wars
+    6. Biaya selector
+    +  Latihan
+
+  CATATAN:
+    CSS yang rapi bukan soal(author yang rapi, tapi soal
+    orang berikutnya — termasuk kamu sendiri tiga bulan
+    lagi — bisa membaca dan mengubahnya tanpa perlu
+    menebak-nebak.
+  =============================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materi 20 — CSS yang Rapi</title>
+  <meta name="description" content="Materi CSS 20: cara menulis CSS yang rapi, konvensi penamaan kelas, pengorganisasian file, cascade layers, menghindari specificity wars, dan biaya selector.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/materi.css">
+  <style>
+    /* --- demo materi 20 --- */
+    .demo-20-lajur {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .demo-20-panel {
+      flex: 1 1 240px;
+      min-width: 0;
+      border: 1px dashed #c7cede;
+      border-radius: 9px;
+      padding: .8rem;
+      background: #fff;
+    }
+
+    .demo-20-judul {
+      margin: 0 0 .6rem;
+      font: .75rem/1.4 ui-monospace, monospace;
+      color: #0e7490;
+      letter-spacing: .04em;
+    }
+
+    .demo-20-badan-kartu {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .demo-20-kartu-judul {
+      padding: .6rem .8rem;
+      background: #4f46e5;
+      color: #fff;
+      font-weight: 600;
+      font-size: .88rem;
+    }
+
+    .demo-20-kartu-isi {
+      padding: .6rem .8rem;
+      font-size: .85rem;
+      color: #334155;
+    }
+
+    .demo-20-kartu-isi p { margin: 0 0 .5rem; }
+
+    .demo-20-kartu-isi p:last-child { margin: 0; }
+
+    .demo-20-bentang {
+      font: .78rem/1.5 ui-monospace, monospace;
+      white-space: pre;
+      overflow-x: auto;
+      margin: 0;
+      padding: .7rem .8rem;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .demo-20-keterangan {
+      margin: .6rem 0 0;
+      font-size: .8rem;
+      color: #64748b;
+    }
+
+    .demo-20-bandingkan {
+      display: grid;
+      gap: .7rem;
+      font-size: .85rem;
+    }
+
+    .demo-20-bandingkan h4 {
+      margin: 0 0 .3rem;
+      font-size: .9rem;
+    }
+
+    .demo-20-lapis {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .demo-20-lapis div {
+      padding: .45rem .7rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: .82rem;
+    }
+
+    .demo-20-lapis div:last-child { border-bottom: none; }
+
+    .demo-20-lapis div[data-lapisan="base"] { background: #f1f5f9; }
+    .demo-20-lapis div[data-lapisan="komponen"] { background: #eef2ff; }
+    .demo-20-lapis div[data-lapisan="utilitas"] { background: #fff7ed; }
+
+    .demo-20-alat {
+      display: grid;
+      gap: .4rem;
+      font-size: .86rem;
+    }
+
+    .demo-20-alat label { font-weight: 600; }
+
+    .demo-20-alat select {
+      padding: .35rem .5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .demo-20-alat .demo-20-hasil {
+      margin: .5rem 0 0;
+      padding: .5rem .6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      font-size: .82rem;
+      color: #334155;
+      min-height: 3.2rem;
+    }
+
+    .demo-20-biaya {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+    }
+
+    .demo-20-biaya th,
+    .demo-20-biaya td {
+      padding: .35rem .5rem;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="wrap">
+    <p class="kicker">CSS · 02_layout · Materi 20</p>
+    <h1>CSS yang Rapi</h1>
+    <p class="ringkas">
+      Seiring waktu CSS bertambah, ia akan mulai bertabrakan
+      dengan dirinya sendiri. Materi ini membahas cara menjaga
+      CSS tetap terkendali: penamaan yang konsisten, pemisahan
+      file yang logis, dan layer yang menentu urutan dengan
+      tegas.
+    </p>
+    <ul class="meta">
+      <li>Level: menengah</li>
+      <li>Estimasi: 40 menit</li>
+      <li>Prasyarat: materi 19</li>
+      <li>Butuh: browser + editor teks</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Daftar isi">
+    <h2>Daftar isi</h2>
+    <ol>
+      <li><a href="#bagian-1">Masalah yang muncul saat CSS membesar</a></li>
+      <li><a href="#bagian-2">Penamaan kelas yang konsisten</a></li>
+      <li><a href="#bagian-3">Mengorganisasi file</a></li>
+      <li><a href="#bagian-4">Cascade layers</a></li>
+      <li><a href="#bagian-5">Menghindari specificity wars</a></li>
+      <li><a href="#bagian-6">Biaya selector</a></li>
+      <li><a href="#latihan">Latihan</a></li>
+    </ol>
+  </nav>
+
+  <section class="tujuan">
+    <h2>Tujuan belajar</h2>
+    <ul>
+      <li>Mengenali tanda-tanda CSS yang sudah tidak terkendali.</li>
+      <li>Menyepakai konvensi penamaan kelas yang bisa dipegang tim.</li>
+      <li>Mengorganisasi file CSS berdasarkan tujuan, bukan urutan kronologis.</li>
+      <li>Menggunakan cascade layer untuk menetapkan urutan secara eksplisit.</li>
+      <li>Menghindari selector mahal dan specificity war.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== BAGIAN 1 ===================== -->
+  <section class="bagian" id="bagian-1">
+    <h2><span class="nomor">1</span> Masalah yang muncul saat CSS membesar</h2>
+
+    <p>
+      CSS tidak punya cara untuk memberitahu "aturan ini berlaku
+      hanya di sini". Setiap aturan berpotensi berlaku di
+      mana saja. Itulah sebabnya proyek CSS yang besar sering
+      mengalami masalah yang sama.
+    </p>
+
+    <table>
+      <caption>Masalah umum dan penyebabnya</caption>
+      <thead>
+        <tr>
+          <th scope="col">Masalah</th>
+          <th scope="col">Penyebab</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mengubah satu komponen merusak komponen lain</td>
+          <td>Selector terlalu umum dan saling tumpang tindih</td>
+        </tr>
+        <tr>
+          <td>Perbaikan harus pakai <code>!important</code></td>
+          <td>Spesifisitas menumpuk tanpa rencana</td>
+        </tr>
+        <tr>
+          <td>DevTools penuh aturan yang menimpa</td>
+          <td>Banyak sumber aturan untuk elemen yang sama</td>
+        </tr>
+        <tr>
+          <td>Tidak tahu aturan mana yang menang</td>
+          <td>Urutan file dan spesifisitas tidak disengaja</td>
+        </tr>
+        <tr>
+          <td>File 4000 baris yang tak ada yang berani ubah</td>
+          <td>Tidak ada struktur dan konvensi penamaan</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kode">
+      <div class="kode-judul">bahaya.css</div>
+<pre><code>/* aturan ini berlaku untuk semua paragraf di seluruh situs */
+p { margin: 0 0 1rem; }
+
+/* lalu muncul kebutuhan khusus di satu tempat */
+.kartu p { margin: 0; }
+
+/* lalu ada yang butuh berbeda lagi */
+.hero .kartu p { margin-bottom: .5rem; }
+
+/* specificity terus menumpuk, tidak ada yang bisa ditimpa dengan mudah */</code></pre>
+    </div>
+
+    <aside class="catatan">
+      <strong>Akhirnya muncul <code>!important</code></strong>
+      Pada titik ketika cascade tidak lagi bisa dikendalikan,
+      orang biasanya Resort ke
+      <code>!important</code>. Itu bukan solusi, itu tanda
+      bahwa strukturnya perlu dirapikan.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 2 ===================== -->
+  <section class="bagian" id="bagian-2">
+    <h2><span class="nomor">2</span> Penamaan kelas yang konsisten</h2>
+
+    <p>
+      Konvensi penamaan membuat nama kelas bisa dibaca dan
+      ditebak. BEM — Block, Element, Modifier — adalah salah
+      satu yang paling umum dipakai.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">bem.html</div>
+<pre><code>&lt;!-- blok --&gt;
+&lt;div class="kartu"&gt;
+
+  &lt;!-- elemen --&gt;
+  &lt;div class="kartu__judul"&gt;Judul&lt;/div&gt;
+  &lt;div class="kartu__isi"&gt;Isi&lt;/div&gt;
+
+  &lt;!-- modifier --&gt;
+  &lt;div class="kartu kartu--aktif"&gt;Kartu aktif&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <table>
+      <caption>Bagian dari penamaan BEM</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bagian</th>
+          <th scope="col">Bentuk</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Blok</td><td>satu kata</td><td><code>kartu</code></td></tr>
+        <tr><td>Elemen</td><td>blok + <code>__</code> + kata</td><td><code>kartu__judul</code></td></tr>
+        <tr><td>Modifier</td><td>blok + <code>--</code> + kata</td><td><code>kartu--aktif</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="demo">
+      <p class="demo-label">Contoh penerapan BEM</p>
+      <div class="demo-20-badan-kartu">
+        <div class="demo-20-kartu-judul">Laporan Bulanan</div>
+        <div class="demo-20-kartu-isi">
+          <p>Judul memakai satu blok dengan elemen di dalamnya.</p>
+          <p>Modifier dipakai ketika ada variasi dari blok yang sama.</p>
+        </div>
+      </div>
+      <p class="demo-20-keterangan">
+        Nama kelas di sini: <code>kartu</code>,
+        <code>kartu__judul</code>, <code>kartu__isi</code>.
+        Dari nama saja sudah jelas hierarkinya.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Aturan praktis</strong>
+      Jangan pakai nama kelas yang menggambarkan warna atau
+      tampilan. <code>kartu--merah</code> memaksa kamu
+      mengubah namanya begitu warnanya berubah.
+      <code>kartu--aktif</code> bertahan seumur hidup
+      komponen.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 3 ===================== -->
+  <section class="bagian" id="bagian-3">
+    <h2><span class="nomor">3</span> Mengorganisasi file</h2>
+
+    <p>
+      File CSS dipecah berdasarkan <em>tujuan</em>, bukan
+      berdasarkan urutan file dibuat. Urutan pemuatan file
+     then menentukan urutan cascade, jadi urutan itu penting.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">struktur.css</div>
+<pre><code>css/
+├── reset.css        /* normalisasi bawaan browser */
+├── variables.css    /* custom property dan token */
+├── base.css         /* elemen dasar: body, heading, teks */
+├── layout.css       /* grid halaman, sidebar, wrapper */
+├── components.css   /* tiap komponen: kartu, tombol, form */
+├── utilities.css    /* pembantu satu tujuan: .mt-2, .w-full */
+└── vendor.css       /* kode pihak ketiga, selalu paling akhir */</code></pre>
+    </div>
+
+    <p>
+      Urutan pemuatan mengikuti urutan itu: reset dulu,
+      lalu variable, lalu base, lalu layout, lalu komponen,
+      lalu utility, lalu vendor.
+    </p>
+
+    <aside class="catatan">
+      <strong>Kenapa utility diletakkan paling akhir</strong>
+      Utility seperti <code>.mt-4</code> harus bisa
+      menimpa aturan komponen. Kalau file utility dimuat
+      lebih awal, aturan komponen akan menimpanya dan utility
+      jadi tidak berguna.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 4 ===================== -->
+  <section class="bagian" id="bagian-4">
+    <h2><span class="nomor">4</span> Cascade layers</h2>
+
+    <p>
+      Cascade layer memberi cara menetapkan urutan cascade
+      secara eksplisit, bukan bergantung pada spesifisitas
+      dan urutan file. Di dalam sebuah layer, aturan masih
+      bekerja seperti biasa; yang berubah adalah urutan
+      antarlayer.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">layer.css</div>
+<pre><code>@layer reset, base, komponen, utilitas;
+
+@layer base {
+  .kartu { padding: 1rem; }
+}
+
+@layer komponen {
+  .kartu__judul { font-weight: 700; }
+}
+
+@layer utilitas {
+  .kartu { padding: 2rem; }
+}
+
+/* .kartu dari layer utilitas menang,
+   meskipun spesifisitasnya sama */</code></pre>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Urutan layer</p>
+      <div class="demo-20-lapis">
+        <div data-lapisan="base"><strong>base</strong> — nilai bawaan semua elemen</div>
+        <div data-lapisan="komponen"><strong>komponen</strong> — tiap komponen</div>
+        <div data-lapisan="utilitas"><strong>utilitas</strong> — pembantu satu tujuan</div>
+      </div>
+      <p class="demo-20-keterangan">
+        Urutan ini ditetapkan di baris pertama
+        <code>@layer</code>. Rule yang ada di layer paling
+        kanan selalu menang, apa pun spesifisitasnya di
+        dalam layer itu.
+      </p>
+    </div>
+
+    <aside class="tips">
+      <strong>Layer untukoverride</strong>
+      Cara paling berguna: taruh aturan koreksi sementara
+      di layer paling akhir. Waktu dibiarkan untuk memperbaiki
+      bug di komponen orang lain, tanpa harus membuat
+      spesifisitas semakin rumit.
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 5 ===================== -->
+  <section class="bagian" id="bagian-5">
+    <h2><span class="nomor">5</span> Menghindari specificity wars</h2>
+
+    <p>
+      Specificity war terjadi ketika dua orang menulis
+      aturan untuk elemen yang sama, masing-masing dengan
+      spesifisitas berbeda, dan tidak ada yang tahu mana yang
+      menang. Solusinya bukan menaikkan spesifisitas, tapi
+      memangkas selector.
+    </p>
+
+    <div class="kode">
+      <div class="kode-judul">spesifisitas-tinggi.css</div>
+<pre><code>/* sulit ditimpa */
+.card .card__header .card__title {
+  font-size: 1.4rem;
+}
+
+/* lebih mudah ditimpa */
+.card__title {
+  font-size: 1.4rem;
+}</code></pre>
+    </div>
+
+    <table>
+      <caption>Cara membuat selector lebih mudah ditimpa</caption>
+      <thead>
+        <tr>
+          <th scope="col">Alasan</th>
+          <th scope="col">Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Kurangi jumlah selector</td>
+          <td><code>.a .b .c</code> menjadi <code>.c</code></td>
+        </tr>
+        <tr>
+          <td>Hindari <code>id</code></td>
+          <td><code>#utama</code> menjadi <code>.utama</code></td>
+        </tr>
+        <tr>
+          <td>Hindari selector tipe</td>
+          <td><code>div.kartu</code> menjadi <code>.kartu</code></td>
+        </tr>
+        <tr>
+          <td>Simpan :where untuk nilai dasar</td>
+          <td><code>:where(.a, .b)</code> selalu spesifisitas nol</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <aside class="peringatan">
+      <strong><code>!important</code> itu alat ultime</strong>
+      Kalau kamu perlahan butuh <code>!important</code> untuk
+      menimpa aturan sendiri, biasanya masalahnya ada di
+      struktur selector, bukan di kurangnya "!important".
+    </aside>
+  </section>
+
+  <!-- ===================== BAGIAN 6 ===================== -->
+  <section class="bagian" id="bagian-6">
+    <h2><span class="nomor">6</span> Biaya selector</h2>
+
+    <p>
+      Browser harus mencocokkan setiap selector dengan
+      elemen di halaman. Selector yang sangat umum seperti
+      <code>*</code> atau <code>div div div div</code> bisa
+      mahal. Selector yang terlalu spesifik seperti
+      <code>#id .kelas .kelas .kelas</code> juga mahal, tapi
+      untuk alasan lain: browser harus memeriksa banyak
+      hal sebelum cocok.
+    </p>
+
+    <div class="demo">
+      <p class="demo-label">Perbandingan biaya</p>
+      <table class="demo-20-biaya">
+        <thead>
+          <tr>
+            <th scope="col">Selector</th>
+            <th scope="col">Perkiraan biaya</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.kartu__judul</code></td><td>Rendah</td></tr>
+          <tr><td><code>.kartu .kartu__judul</code></td><td>Rendah</td></tr>
+          <tr><td><code>div .kartu .kartu__judul</code></td><td>Sedang</td></tr>
+          <tr><td><code>*</code></td><td>Tinggi</td></tr>
+          <tr><td><code>div div div div</code></td><td>Tinggi</td></tr>
+        </tbody>
+      </table>
+      <p class="demo-20-keterangan">
+        Pada halaman besar, selector mahal bisa membuat
+        browser bekerja lebih lama untuk merender. Efek
+        ini jarang jadi masalah di proyek kecil, tapi
+       penting diketahui sejak awal.
+      </p>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label">Coba ubah selektornya</p>
+      <div class="demo-20-alat">
+        <label for="demo-20-pilih">Pola selector</label>
+        <select id="demo-20-pilih">
+          <option value=".kartu__judul">.kartu__judul</option>
+          <option value=".kartu .kartu__judul">.kartu .kartu__judul</option>
+          <option value="div .kartu .kartu__judul">div .kartu .kartu__judul</option>
+          <option value="*">*</option>
+        </select>
+        <p class="demo-20-hasil" id="demo-20-hasil">Menghitung…</p>
+      </div>
+    </div>
+
+    <aside class="catatan">
+      <strong>Kapan ini penting</strong>
+      Untuk halaman dengan beberapa ratus elemen,
+      perbedaan ini nyaris tak terasa. Untuk halaman
+     dengan ribuan elemen dengan animasi, selector mahal bisa
+      membuat gerakan tersendat.
+    </aside>
+  </section>
+
+  <!-- ===================== LATIHAN ===================== -->
+  <section class="bagian latihan" id="latihan">
+    <h2><span class="nomor">&check;</span> Latihan</h2>
+    <p>
+      Kerjakan berurutan. Jawaban disimpan di folder latihanmu
+      sendiri, bukan di file materi.
+    </p>
+    <ol>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Tulis konvensi penamaan kelas sendiri, lalu terapkan
+        ke satu komponen yang punya judul, isi, dan satu
+        variasi. Tulis aturan CSS-nya juga.
+      </li>
+      <li>
+        <span class="label-level level-mudah">Mudah</span>
+        Pecah satu file CSS-mu menjadi lima file: reset,
+        variable, base, komponen, dan utility. Isi
+        respectively dengan isi yang ada sekarang.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Buat <code>@layer</code> dengan urutan
+        <code>base</code>, <code>komponen</code>,
+        <code>utilitas</code>. Taruh dua aturan untuk elemen
+        yang sama di layer berbeda, lalu jelaskan mana yang
+        menang dan kenapa.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Temukan satu selector yang di CSS-mu yang punya
+        spesifisitas tinggi, lalu pangkas jadi lebih sederhana
+        tanpa mengubah tampilan. Bandingkan spesifisitasnya
+        sebelum dan sesudah.
+      </li>
+      <li>
+        <span class="label-level level-sedang">Sedang</span>
+        Tulis aturan utility untuk jarak atas dan bawah
+        dengan empat tingkat. Letakkan file utility paling
+        akhir dan jelaskan kenapa urutannya penting.
+      </li>
+      <li>
+        <span class="label-level level-tantangan">Tantangan</span>
+        Susun ulang sebuah proyek kecil: pecah file, tetapkan
+        konvensi penamaan, dan pakai cascade layer. Tulis
+        penjelasan singkat yang bisa kamu berikan ke anggota
+        tim baru supaya dia bisa langsung contribute tanpa
+        perlu bertanya.
+      </li>
+    </ol>
+  </section>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Daftar materi</a>
+    <a href="19_styling_form.html">Materi 19: Styling Form</a>
+    <a href="../03_proyek/21_proyek_landing_page.html">Materi 21: Proyek Landing Page &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi 20 · CSS yang Rapi · Kurikulum CSS
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var pilih = document.getElementById('demo-20-pilih');
+    var hasil = document.getElementById('demo-20-hasil');
+    if (!pilih || !hasil) { return; }
+
+    var catatan = {
+      '.kartu__judul': 'Selector satu kelas. Browser cukup memeriksa satu nama class. Biaya rendah.',
+      '.kartu .kartu__judul': 'Dua kelas. Sedikit lebih mahal, tapi masih murah dan masih mudah dibaca.',
+      'div .kartu .kartu__judul': 'Tiga bagian. Ada pengecekan tipe elemen dan dua kelas sekaligus.',
+      '*': 'Selector universal. Browser harus cocokkan dengan semua elemen di halaman. paling mahal.'
+    };
+
+    function tampilkan() {
+      hasil.textContent = catatan[pilih.value] || 'Tidak ada catatan.';
+    }
+
+    pilih.addEventListener('change', tampilkan);
+    tampilkan();
+  })();
+</script>
+
+</body>
+</html>
