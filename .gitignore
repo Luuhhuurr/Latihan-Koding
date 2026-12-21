@@ -9,6 +9,17 @@ PHP/02_lanjutan/uploads/*
 
 # Data uji yang dibuat saat mencoba proyek
 PHP/03_proyek/data/*.tmp
+Golang/todo.json
+Golang/produk.json
+Java/todo.json
+Python/todo.json
+Python/produk.json
+Rust/todo.json
+Rust/produk.json
+Rust/target/
+Python/__pycache__/
+**/__pycache__/
+*.pyc
 
 # Binary hasil compile
 *.exe

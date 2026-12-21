@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar Java dari Nol</title>
+  <meta name="description" content="Kurikulum belajar Java 21 dari nol sampai CLI, REST API, pengujian, dan worker pool: 36 materi dengan kode yang bisa langsung dikompilasi memakai javac.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .16), transparent 32%),
+        linear-gradient(135deg, #1e293b, #0e7490 55%, #ea580c);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #e0f2fe; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #bae6fd; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid #ea580c; }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+      background: #ffedd5;
+      color: #c2410c;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: #ea580c;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(234, 88, 12, .14);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: #ffedd5;
+      color: #c2410c;
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #ea580c; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar Java dari Nol</h1>
+    <p>
+      Dari “apa itu variabel?” sampai CLI to-do, REST API, pengujian, dan
+      worker pool. Setiap materi adalah file <code>.java</code> utuh yang bisa
+      dikompilasi dengan <code>javac</code> dan dijalankan di JVM.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: JDK 21</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Siapkan JDK 21</h3>
+      <p>Cek dengan <code>javac -version</code>. Materi memakai Java 21 dan standard library saja.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_world.java">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Dasar dulu, lalu OOP &amp; koleksi, baru generics, lambda, stream, thread, dan HTTP.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Empat program utuh yang menggabungkan hampir semua materi sebelumnya.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar"><span class="nomor">01</span> Dasar Java</h2>
+    <p class="section-deskripsi">10 materi: class &amp; <code>main</code>, tooling, tipe data, operator, I/O, alur program, array, method, dan String.</p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_world.java"><span class="materi-nomor">01</span><span><strong>Hello World</strong><small><code>class</code>, <code>main</code>, <code>System.out</code>, escape sequence</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/02_tooling_jdk.java"><span class="materi-nomor">02</span><span><strong>JDK, javac &amp; Tooling</strong><small>JVM, bytecode, <code>-cp</code>, <code>jar</code>, pesan error</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/03_variabel_tipe_data.java"><span class="materi-nomor">03</span><span><strong>Variabel &amp; Tipe Data</strong><small>Primitif, referensi, <code>var</code>, <code>final</code>, konversi</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/04_operator.java"><span class="materi-nomor">04</span><span><strong>Operator</strong><small>Aritmetika, perbandingan, logika, bitwise, ternary</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/05_input_output.java"><span class="materi-nomor">05</span><span><strong>Input &amp; Output</strong><small><code>printf</code>, <code>String.format</code>, parsing, argumen CLI</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/06_percabangan.java"><span class="materi-nomor">06</span><span><strong>Percabangan</strong><small><code>if/else</code>, <code>switch</code> expression, <code>-&gt;</code>, <code>yield</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/07_perulangan.java"><span class="materi-nomor">07</span><span><strong>Perulangan</strong><small><code>for</code>, <code>while</code>, <code>do-while</code>, for-each, label</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/08_array.java"><span class="materi-nomor">08</span><span><strong>Array</strong><small>Array 1D/2D, <code>Arrays</code>, copy, sort, binary search</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/09_metode.java"><span class="materi-nomor">09</span><span><strong>Method</strong><small>Parameter, return, overload, varargs, rekursi</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/10_string.java"><span class="materi-nomor">10</span><span><strong>String &amp; StringBuilder</strong><small>Immutability, <code>equals</code>, split, join, format</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="oop" aria-labelledby="judul-oop">
+    <h2 class="section-judul" id="judul-oop"><span class="nomor">02</span> OOP &amp; Struktur Data</h2>
+    <p class="section-deskripsi">8 materi: class, pewarisan, interface, polimorfisme, enum/record, List/Set, Map, dan exception.</p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_oop/11_kelas_objek.java"><span class="materi-nomor">11</span><span><strong>Kelas &amp; Objek</strong><small>Field, constructor, <code>this</code>, getter/setter, enkapsulasi</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/12_pewarisan.java"><span class="materi-nomor">12</span><span><strong>Pewarisan</strong><small><code>extends</code>, <code>super</code>, <code>@Override</code>, constructor chain</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/13_abstrak_interface.java"><span class="materi-nomor">13</span><span><strong>Abstract &amp; Interface</strong><small>Abstract method, default/static method, <code>final</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/14_polimorfisme.java"><span class="materi-nomor">14</span><span><strong>Polimorfisme</strong><small>Upcasting, dynamic dispatch, <code>instanceof</code> pattern</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/15_enum_record.java"><span class="materi-nomor">15</span><span><strong>Enum &amp; Record</strong><small>Enum berdata, switch enum, <code>record</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/16_koleksi_list_set.java"><span class="materi-nomor">16</span><span><strong>List &amp; Set</strong><small><code>ArrayList</code>, <code>LinkedHashSet</code>, <code>TreeSet</code>, iterator</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/17_map.java"><span class="materi-nomor">17</span><span><strong>Map</strong><small><code>HashMap</code>, <code>TreeMap</code>, <code>entrySet</code>, <code>computeIfAbsent</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_oop/18_exception.java"><span class="materi-nomor">18</span><span><strong>Exception</strong><small>Checked/unchecked, try/catch/finally, try-with-resources</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan"><span class="nomor">03</span> Lanjutan</h2>
+    <p class="section-deskripsi">14 materi: generics, lambda, stream, file I/O, JSON manual, regex, waktu, thread, konkurensi, pengujian, sorting, HTTP, Optional, dan package.</p>
+    <ol class="daftar-materi" start="19">
+      <li><a class="materi-link" href="03_lanjutan/19_generics.java"><span class="materi-nomor">19</span><span><strong>Generics</strong><small>Generic class/method, bound, wildcard, erasure</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_lambda.java"><span class="materi-nomor">20</span><span><strong>Lambda</strong><small>Functional interface, lambda, method reference</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_stream_api.java"><span class="materi-nomor">21</span><span><strong>Stream API</strong><small>filter/map, reduce, collect, groupingBy</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_file_io.java"><span class="materi-nomor">22</span><span><strong>File I/O</strong><small><code>Path</code>, <code>Files</code>, buffered reader/writer, cleanup</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_json_manual.java"><span class="materi-nomor">23</span><span><strong>JSON Manual</strong><small>Serializer &amp; parser rekursif tanpa library</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_regex.java"><span class="materi-nomor">24</span><span><strong>Regex</strong><small><code>Pattern</code>, <code>Matcher</code>, group, replace, split</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_kalender_waktu.java"><span class="materi-nomor">25</span><span><strong>Kalender &amp; Waktu</strong><small><code>LocalDate</code>, <code>Duration</code>, formatter</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_thread.java"><span class="materi-nomor">26</span><span><strong>Thread</strong><small><code>Thread</code>, <code>Runnable</code>, <code>join</code>, <code>synchronized</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_konkurensi.java"><span class="materi-nomor">27</span><span><strong>Konkurensi</strong><small><code>ExecutorService</code>, <code>Future</code>, <code>CountDownLatch</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_pengujian.java"><span class="materi-nomor">28</span><span><strong>Pengujian</strong><small>Harness assert mandiri tanpa JUnit</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_sorting_searching.java"><span class="materi-nomor">29</span><span><strong>Sorting &amp; Searching</strong><small><code>Comparator</code>, multi-kriteria, <code>binarySearch</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_http_dasar.java"><span class="materi-nomor">30</span><span><strong>HTTP Dasar</strong><small><code>HttpServer</code>, routing, <code>HttpClient</code>, port 0</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_optional_collector.java"><span class="materi-nomor">31</span><span><strong>Optional &amp; Collector</strong><small><code>Optional</code>, <code>flatMap</code>, collector lanjutan</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_modul_package.java"><span class="materi-nomor">32</span><span><strong>Modul &amp; Package</strong><small><code>package</code>, akses, inner class, <code>jar</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" class="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek"><span class="nomor">04</span> Proyek</h2>
+    <p class="section-deskripsi">4 program utuh: CLI to-do, inventori, REST API buku, dan worker pool.</p>
+    <ol class="daftar-materi" start="33">
+      <li><a class="materi-link" href="04_proyek/33_proyek_cli_todo.java"><span class="materi-nomor">33</span><span><strong>Proyek 1: CLI To-Do</strong><small>Argumen CLI, CRUD, persistensi JSON manual</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.java"><span class="materi-nomor">34</span><span><strong>Proyek 2: Inventori</strong><small><code>TreeMap</code>, validasi stok, laporan, JSON</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_rest_api.java"><span class="materi-nomor">35</span><span><strong>Proyek 3: REST API Buku</strong><small><code>HttpServer</code>, CRUD, status code, validasi</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_worker_pool.java"><span class="materi-nomor">36</span><span><strong>Proyek 4: Worker Pool</strong><small><code>ExecutorService</code>, <code>Future</code>, hasil deterministik</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <p class="catatan-bawah">
+    Semua file memakai standard library Java 21. Buka file <code>.java</code>
+    di browser untuk membaca penjelasan, lalu kompilasi dan jalankan lewat
+    terminal. Lihat <a href="README.md">README.md</a> untuk perintah lengkap.
+  </p>
+
+</main>
+
+</body>
+</html>

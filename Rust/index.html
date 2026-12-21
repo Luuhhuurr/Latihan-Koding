@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar Rust dari Nol</title>
+  <meta name="description" content="Kurikulum belajar Rust dari nol sampai bisa membuat CLI, REST API, pengujian, dan program konkuren: 36 materi dengan kode yang bisa langsung dikompilasi memakai rustc.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .16), transparent 32%),
+        linear-gradient(135deg, #2b1d16, #b7410e 55%, #1e1b4b);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #ffedd5; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #fed7aa; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid #b7410e; }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+      background: #ffedd5;
+      color: #b7410e;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: #b7410e;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(183, 65, 14, .14);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: #ffedd5;
+      color: #b7410e;
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #b7410e; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar Rust dari Nol</h1>
+    <p>
+      Dari “apa itu variabel?” sampai CLI to-do, REST API, pengujian, dan
+      worker pool dengan thread. Setiap materi adalah file <code>.rs</code> utuh
+      yang langsung bisa dikompilasi dengan <code>rustc</code>.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: Rust toolchain</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Pasang Rust dulu</h3>
+      <p>Materi berupa program yang dikompilasi dengan <code>rustc</code> lalu dijalankan di terminal.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_world.rs">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Pahami ownership sebelum masuk struct dan trait.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Empat program utuh yang menggabungkan semua materi.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar Rust
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: sintaks, tooling, tipe data, alur program, fungsi, ownership,
+      dan borrowing.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_world.rs">
+        <span class="materi-nomor">01</span>
+        <span><strong>Hello World</strong><small><code>fn main</code>, <code>println!</code>, komentar, escape sequence</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_cargo_tooling.rs">
+        <span class="materi-nomor">02</span>
+        <span><strong>Rustc, Cargo &amp; Tooling</strong><small><code>rustc</code>, <code>cargo</code>, <code>Cargo.toml</code>, pesan compiler</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_variabel_tipe_data.rs">
+        <span class="materi-nomor">03</span>
+        <span><strong>Variabel &amp; Tipe Data</strong><small><code>let</code>, <code>mut</code>, shadowing, <code>const</code>, tuple, array</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_operator.rs">
+        <span class="materi-nomor">04</span>
+        <span><strong>Operator</strong><small>Aritmetika, perbandingan, logika, bitwise, prioritas</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_input_output.rs">
+        <span class="materi-nomor">05</span>
+        <span><strong>Input &amp; Output</strong><small>Format specifier, <code>format!</code>, <code>BufRead</code>, parsing</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_percabangan.rs">
+        <span class="materi-nomor">06</span>
+        <span><strong>Percabangan &amp; Match</strong><small><code>if/else</code>, if-expression, <code>match</code>, guard, <code>if let</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_perulangan.rs">
+        <span class="materi-nomor">07</span>
+        <span><strong>Perulangan</strong><small><code>loop</code>, <code>while</code>, <code>for</code>, range, label, iterator</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_fungsi.rs">
+        <span class="materi-nomor">08</span>
+        <span><strong>Fungsi &amp; Rekursi</strong><small>Ekspresi vs statement, early return, rekursi, function pointer</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_ownership.rs">
+        <span class="materi-nomor">09</span>
+        <span><strong>Ownership</strong><small>Tiga aturan, Copy vs Move, clone, slice</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_borrowing_reference.rs">
+        <span class="materi-nomor">10</span>
+        <span><strong>Borrowing &amp; Referensi</strong><small><code>&amp;T</code>, <code>&amp;mut T</code>, aturan borrow, NLL, slice</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="struktur" aria-labelledby="judul-struktur">
+    <h2 class="section-judul" id="judul-struktur">
+      <span class="nomor">02</span> Struktur Data
+    </h2>
+    <p class="section-deskripsi">
+      8 materi: struct, method, enum, pattern matching, Option/Result, Vec,
+      String, HashMap, dan trait.
+    </p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_struktur_data/11_struct.rs">
+        <span class="materi-nomor">11</span>
+        <span><strong>Struct</strong><small>Literal, update syntax, tuple struct, unit struct, nested</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/12_method_impl.rs">
+        <span class="materi-nomor">12</span>
+        <span><strong>Method &amp; impl</strong><small><code>&amp;self</code>, <code>&amp;mut self</code>, <code>self</code>, associated function</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/13_enum_pattern_matching.rs">
+        <span class="materi-nomor">13</span>
+        <span><strong>Enum &amp; Pattern Matching</strong><small>Enum berdata, <code>match</code>, <code>if let</code>, guard, <code>@</code> binding</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/14_option_result.rs">
+        <span class="materi-nomor">14</span>
+        <span><strong>Option &amp; Result</strong><small><code>Option&lt;T&gt;</code>, <code>Result&lt;T, E&gt;</code>, combinator, operator <code>?</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/15_vec.rs">
+        <span class="materi-nomor">15</span>
+        <span><strong>Vec</strong><small><code>push</code>/<code>pop</code>, indexing vs <code>get</code>, iterasi, sort, retain</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/16_string.rs">
+        <span class="materi-nomor">16</span>
+        <span><strong>String &amp; &amp;str</strong><small>UTF-8, <code>push_str</code>, <code>format!</code>, split, trim, parsing</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/17_hashmap.rs">
+        <span class="materi-nomor">17</span>
+        <span><strong>HashMap &amp; HashSet</strong><small><code>insert</code>, <code>get</code>, <code>entry</code>, iterasi terurut, set</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/18_trait.rs">
+        <span class="materi-nomor">18</span>
+        <span><strong>Trait</strong><small>Implementasi trait, default method, trait bound, <code>dyn Trait</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan">
+      <span class="nomor">03</span> Rust Lanjutan
+    </h2>
+    <p class="section-deskripsi">
+      14 materi: generics, lifetime, smart pointer, iterator, error, modul,
+      macro, file, JSON, sorting, pengujian, konkurensi, dan HTTP.
+    </p>
+    <ol class="daftar-materi" start="19">
+      <li><a class="materi-link" href="03_lanjutan/19_generics.rs">
+        <span class="materi-nomor">19</span>
+        <span><strong>Generics</strong><small>Generic function, struct, enum, trait bound</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_lifetime.rs">
+        <span class="materi-nomor">20</span>
+        <span><strong>Lifetime</strong><small>Anotasi lifetime, elision, struct dengan referensi, <code>'static</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_smart_pointer.rs">
+        <span class="materi-nomor">21</span>
+        <span><strong>Smart Pointer</strong><small><code>Box</code>, <code>Rc</code>, <code>RefCell</code>, <code>Rc&lt;RefCell&lt;T&gt;&gt;</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_closure_iterator.rs">
+        <span class="materi-nomor">22</span>
+        <span><strong>Closure &amp; Iterator</strong><small><code>Fn</code>/<code>FnMut</code>/<code>FnOnce</code>, adaptor iterator, custom iterator</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_error_lanjutan.rs">
+        <span class="materi-nomor">23</span>
+        <span><strong>Error Lanjutan</strong><small>Custom error, <code>Display</code> + <code>Error</code>, <code>?</code>, <code>From</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_modul_paket.rs">
+        <span class="materi-nomor">24</span>
+        <span><strong>Modul &amp; Paket</strong><small><code>mod</code>, <code>pub</code>, <code>use</code>, <code>super</code>/<code>self</code>, Cargo crate</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_macro_dasar.rs">
+        <span class="materi-nomor">25</span>
+        <span><strong>Macro Dasar</strong><small><code>macro_rules!</code>, pola, repetisi, hygiene</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_file_io.rs">
+        <span class="materi-nomor">26</span>
+        <span><strong>File I/O</strong><small><code>fs::write</code>/<code>read_to_string</code>, <code>OpenOptions</code>, <code>BufReader</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_json.rs">
+        <span class="materi-nomor">27</span>
+        <span><strong>JSON Manual</strong><small>Enum <code>Json</code>, parser rekursif descent, serializer</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_sorting_searching.rs">
+        <span class="materi-nomor">28</span>
+        <span><strong>Sorting &amp; Searching</strong><small><code>sort_by</code>, multi-kriteria, <code>binary_search</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_pengujian.rs">
+        <span class="materi-nomor">29</span>
+        <span><strong>Pengujian</strong><small><code>#[test]</code>, <code>assert_eq!</code>, <code>rustc --test</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_thread_mutex.rs">
+        <span class="materi-nomor">30</span>
+        <span><strong>Thread &amp; Mutex</strong><small><code>thread::spawn</code>, <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>, atomic</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_channel.rs">
+        <span class="materi-nomor">31</span>
+        <span><strong>Channel &amp; Konkurensi</strong><small><code>mpsc</code>, multiple producer, shared queue</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_http_dasar.rs">
+        <span class="materi-nomor">32</span>
+        <span><strong>HTTP Dasar</strong><small><code>TcpListener</code>, routing, response JSON, tes lokal</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">04</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      Empat program utuh. Kerjakan dulu, baru bandingkan dengan contoh.
+    </p>
+    <ol class="daftar-materi proyek" start="33">
+      <li><a class="materi-link" href="04_proyek/33_proyek_cli_todo.rs">
+        <span class="materi-nomor">33</span>
+        <span><strong>Proyek 1 — CLI To-Do List</strong><small><code>std::env::args</code>, persistensi JSON, CRUD</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.rs">
+        <span class="materi-nomor">34</span>
+        <span><strong>Proyek 2 — Sistem Inventori</strong><small>Struct, <code>BTreeMap</code>, validasi stok, laporan, sorting</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_rest_api.rs">
+        <span class="materi-nomor">35</span>
+        <span><strong>Proyek 3 — REST API Buku</strong><small>CRUD <code>TcpListener</code>, <code>Arc&lt;Mutex&lt;...&gt;&gt;</code>, status code</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_worker_pool.rs">
+        <span class="materi-nomor">36</span>
+        <span><strong>Proyek 4 — Worker Pool</strong><small>Thread, <code>mpsc</code>, shared queue, hasil deterministik</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <div class="catatan-bawah">
+    <h2>Sebelum mulai</h2>
+    <ul>
+      <li>Baca <a href="README.md">README</a> untuk konvensi dan jalur belajar.</li>
+      <li>Jalankan dari folder <code>Rust/</code>: <code>rustc --edition 2021 01_dasar/01_hello_world.rs -o 01_hello_world.exe</code> lalu <code>.\01_hello_world.exe</code>.</li>
+      <li>Klik file <code>.rs</code> di halaman ini hanya menampilkan kode sumbernya di browser; kompilasi dan jalankan lewat terminal.</li>
+      <li>Jangan menimpa file materi; simpan jawaban latihan di folder baru.</li>
+      <li>Butuh Rust toolchain (<code>rustc</code> &amp; <code>cargo</code>) edition 2021 atau lebih baru.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Kurikulum Rust · 32 materi + 4 proyek · Dibuat untuk latihan mandiri.
+  </div>
+</footer>
+
+</body>
+</html>

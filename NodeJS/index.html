@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar Node.js dari Nol</title>
+  <meta name="description" content="Kurikulum Node.js 36 materi dengan Node 24 dan standard library saja: fs, http, stream, worker threads, testing, REST API, dan 4 proyek.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero { background: linear-gradient(135deg, #052e2b, #0f766e 60%, #65a30d); color: #fff; padding: 3.5rem 0 3rem; }
+    .hero h1 { margin: .4rem 0 .8rem; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
+    .hero p { max-width: 62ch; color: #ccfbf1; }
+    .statistik { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+    .statistik li { font-size: .9rem; color: #99f6e4; }
+    .statistik strong { display: block; font-size: 1.6rem; color: #fff; line-height: 1.2; }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0 2.5rem; }
+    .mulai .kartu { border-top: 4px solid #0f766e; }
+    .section-judul { display: flex; align-items: baseline; gap: .75rem; margin: 2.5rem 0 .35rem; font-size: 1.5rem; }
+    .section-judul .nomor { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; font-size: .8rem; background: #ccfbf1; color: #115e59; }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi { display: grid; gap: .75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+    .materi-link { display: grid; grid-template-columns: 3.2rem 1fr auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1.1rem; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s, box-shadow .15s; }
+    .materi-link:hover { border-color: #0f766e; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15, 118, 110, .14); color: var(--ink); }
+    .materi-nomor { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: #ccfbf1; color: #115e59; font-weight: 800; font-size: .95rem; }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #0f766e; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.5rem; }
+    @media (max-width: 560px) { .materi-link { grid-template-columns: 2.6rem 1fr; } .materi-panah { display: none; } }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar Node.js dari Nol</h1>
+    <p>
+      Dari <code>console.log</code> sampai HTTP server, worker thread, REST API,
+      dan CLI tools. Setiap materi adalah file <code>.js</code> utuh yang
+      dijalankan dengan <code>node file.js</code> memakai standard library saja.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: Node 24+</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Siapkan Node 24</h3>
+      <p>Cek dengan <code>node --version</code>. Tidak perlu <code>npm install</code>.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_node.js">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Kuasai dasar dulu</h3>
+      <p>Modul ESM, argv/env, event loop, Buffer, stream, lalu file system.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>CLI to-do, inventori, REST API, dan worker threads.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar"><span class="nomor">01</span> Dasar Node.js</h2>
+    <p class="section-deskripsi">10 materi: tooling, modul ESM, process, path, console, event loop, error, Buffer, dan stream.</p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_node.js"><span class="materi-nomor">01</span><span><strong>Hello Node.js</strong><small>REPL, console, process, argv, event loop</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/02_tooling_node_npm.js"><span class="materi-nomor">02</span><span><strong>Tooling &amp; npm</strong><small><code>package.json</code>, ESM vs CommonJS</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/03_modul_esm.js"><span class="materi-nomor">03</span><span><strong>Modul ESM</strong><small><code>export</code>, <code>import</code>, <code>node:*</code>, dynamic import</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/04_process_argv_env.js"><span class="materi-nomor">04</span><span><strong>Process, argv &amp; env</strong><small>Argumen CLI, environment, cwd, exitCode</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/05_path_file_url.js"><span class="materi-nomor">05</span><span><strong>Path &amp; URL</strong><small><code>node:path</code>, <code>import.meta.url</code>, <code>fileURLToPath</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/06_console_util.js"><span class="materi-nomor">06</span><span><strong>Console &amp; Util</strong><small><code>console.*</code>, format, inspect, debug</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/07_timer_event_loop.js"><span class="materi-nomor">07</span><span><strong>Timer &amp; Event Loop</strong><small><code>setTimeout</code>, <code>setInterval</code>, microtask</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/08_error_handling.js"><span class="materi-nomor">08</span><span><strong>Error Handling</strong><small><code>try/catch</code>, <code>Error</code>, exit code</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/09_buffer_encoding.js"><span class="materi-nomor">09</span><span><strong>Buffer &amp; Encoding</strong><small>UTF-8, hex, base64</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/10_stream_dasar.js"><span class="materi-nomor">10</span><span><strong>Stream Dasar</strong><small><code>createReadStream</code>, <code>pipe</code>, event</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="standar" aria-labelledby="judul-standar">
+    <h2 class="section-judul" id="judul-standar"><span class="nomor">02</span> Standard Library</h2>
+    <p class="section-deskripsi">8 materi: file system, EventEmitter, HTTP server &amp; client, URL, child process, dan os.</p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_standar/11_fs_sync_async.js"><span class="materi-nomor">11</span><span><strong>File System</strong><small>Callback &amp; promise, read/write</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/12_fs_lanjutan.js"><span class="materi-nomor">12</span><span><strong>FS Lanjutan</strong><small><code>mkdir</code>, <code>readdir</code>, <code>stat</code>, cleanup</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/13_event_emitter.js"><span class="materi-nomor">13</span><span><strong>EventEmitter</strong><small><code>on</code>, <code>once</code>, <code>emit</code>, <code>off</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/14_http_server.js"><span class="materi-nomor">14</span><span><strong>HTTP Server</strong><small><code>node:http</code>, request/response, routing</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/15_http_client_fetch.js"><span class="materi-nomor">15</span><span><strong>HTTP Client</strong><small><code>fetch</code>, status, JSON, abort</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/16_url_query.js"><span class="materi-nomor">16</span><span><strong>URL &amp; Query</strong><small><code>URL</code>, <code>URLSearchParams</code>, encoding</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/17_child_process.js"><span class="materi-nomor">17</span><span><strong>Child Process</strong><small><code>exec</code>, <code>spawn</code>, exit status</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_standar/18_os_sistem.js"><span class="materi-nomor">18</span><span><strong>OS &amp; Sistem</strong><small><code>node:os</code>, platform, CPU, tmpdir</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan"><span class="nomor">03</span> Lanjutan</h2>
+    <p class="section-deskripsi">14 materi: async, worker thread, stream, crypto, zlib, socket, testing, REST, persistensi, dan CLI tools.</p>
+    <ol class="daftar-materi" start="19">
+      <li><a class="materi-link" href="03_lanjutan/19_promise_async.js"><span class="materi-nomor">19</span><span><strong>Promise &amp; Async</strong><small><code>async/await</code>, <code>Promise.all/allSettled</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_worker_threads.js"><span class="materi-nomor">20</span><span><strong>Worker Threads</strong><small>Message passing dan join</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_stream_lanjutan.js"><span class="materi-nomor">21</span><span><strong>Stream Lanjutan</strong><small><code>pipeline</code>, Transform, backpressure</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_crypto.js"><span class="materi-nomor">22</span><span><strong>Crypto</strong><small>Hash, HMAC, random UUID</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_zlib.js"><span class="materi-nomor">23</span><span><strong>Zlib</strong><small>gzip/gunzip, kompresi deterministik</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_net_socket.js"><span class="materi-nomor">24</span><span><strong>Net Socket</strong><small>TCP echo, port sementara</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_testing_node_test.js"><span class="materi-nomor">25</span><span><strong>Testing</strong><small><code>node:test</code>, <code>node:assert</code>, subtest</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_debugging.js"><span class="materi-nomor">26</span><span><strong>Debugging</strong><small><code>--inspect</code>, trace, stack trace</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_npm_package.js"><span class="materi-nomor">27</span><span><strong>Package &amp; npm</strong><small>Scripts, lockfile, dependency offline</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_konfigurasi_env.js"><span class="materi-nomor">28</span><span><strong>Konfigurasi Env</strong><small>Parser <code>.env</code> manual, prioritas</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_logging_shutdown.js"><span class="materi-nomor">29</span><span><strong>Logging &amp; Shutdown</strong><small>Signal, graceful shutdown</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_rest_tanpa_framework.js"><span class="materi-nomor">30</span><span><strong>REST Tanpa Framework</strong><small>Router manual, status code, validasi</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_persistensi_json.js"><span class="materi-nomor">31</span><span><strong>Persistensi JSON</strong><small>Atomic write, lock sederhana</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_cli_tools.js"><span class="materi-nomor">32</span><span><strong>CLI Tools</strong><small>Arg parser, pipe, exit code</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" class="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek"><span class="nomor">04</span> Proyek</h2>
+    <p class="section-deskripsi">4 program utuh: CLI to-do, inventori, REST API buku, dan worker threads.</p>
+    <ol class="daftar-materi" start="33">
+      <li><a class="materi-link" href="04_proyek/33_proyek_cli_todo.js"><span class="materi-nomor">33</span><span><strong>Proyek 1: CLI To-Do</strong><small>Argumen CLI, CRUD, JSON</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.js"><span class="materi-nomor">34</span><span><strong>Proyek 2: Inventori</strong><small>Validasi stok, laporan, JSON</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_rest_api.js"><span class="materi-nomor">35</span><span><strong>Proyek 3: REST API Buku</strong><small><code>node:http</code>, CRUD, status code</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_task_worker.js"><span class="materi-nomor">36</span><span><strong>Proyek 4: Task Worker</strong><small>Worker threads + task queue</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <p class="catatan-bawah">
+    Buka file <code>.js</code> di browser untuk membaca penjelasannya, lalu
+    jalankan dengan <code>node 01_dasar/01_hello_node.js</code> dari folder
+    <code>NodeJS/</code>. Lihat <a href="README.md">README.md</a> untuk perintah
+    lengkap dan daftar modul bawaan yang dipakai.
+  </p>
+
+</main>
+
+</body>
+</html>

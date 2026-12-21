@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar SQL dari Nol</title>
+  <meta name="description" content="Kurikulum SQL 36 materi memakai SQLite in-memory: SELECT, JOIN, CTE, window function, JSON, optimasi, keamanan, dan 4 proyek.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero { background: linear-gradient(135deg, #1e1b4b, #6d28d9 60%, #b45309); color: #fff; padding: 3.5rem 0 3rem; }
+    .hero h1 { margin: .4rem 0 .8rem; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
+    .hero p { max-width: 62ch; color: #ede9fe; }
+    .statistik { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+    .statistik li { font-size: .9rem; color: #ddd6fe; }
+    .statistik strong { display: block; font-size: 1.6rem; color: #fff; line-height: 1.2; }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0 2.5rem; }
+    .mulai .kartu { border-top: 4px solid #6d28d9; }
+    .section-judul { display: flex; align-items: baseline; gap: .75rem; margin: 2.5rem 0 .35rem; font-size: 1.5rem; }
+    .section-judul .nomor { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; font-size: .8rem; background: #ede9fe; color: #5b21b6; }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi { display: grid; gap: .75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+    .materi-link { display: grid; grid-template-columns: 3.2rem 1fr auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1.1rem; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s, box-shadow .15s; }
+    .materi-link:hover { border-color: #6d28d9; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(109, 40, 217, .14); color: var(--ink); }
+    .materi-nomor { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: #ede9fe; color: #5b21b6; font-weight: 800; font-size: .95rem; }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #6d28d9; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.5rem; }
+    @media (max-width: 560px) { .materi-link { grid-template-columns: 2.6rem 1fr; } .materi-panah { display: none; } }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar SQL dari Nol</h1>
+    <p>
+      Dari <code>SELECT</code> pertama sampai JOIN, CTE, window function, JSON,
+      optimasi, dan keamanan. Setiap materi adalah file <code>.sql</code> yang
+      dijalankan dengan <code>sqlite3 :memory:</code> — tanpa server database.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: sqlite3</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Siapkan sqlite3</h3>
+      <p>Cek dengan <code>sqlite3 --version</code>. Database memakai <code>:memory:</code>, jadi tidak ada file.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_sql.sql">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Urut dari dasar</h3>
+      <p>SELECT, tabel, filter, agregasi, lalu JOIN dan CTE.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>To-do, inventori, analitik penjualan, dan migrasi schema.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar"><span class="nomor">01</span> Dasar SQL</h2>
+    <p class="section-deskripsi">10 materi: SELECT, tooling, CREATE TABLE, INSERT, WHERE, ORDER/LIMIT, UPDATE/DELETE, agregasi, GROUP BY, DISTINCT.</p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_sql.sql"><span class="materi-nomor">01</span><span><strong>Hello SQL</strong><small>SELECT literal, dot-command, komentar</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/02_tooling_sqlite.sql"><span class="materi-nomor">02</span><span><strong>Tooling SQLite</strong><small><code>:memory:</code>, <code>.mode</code>, <code>.headers</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/03_create_table.sql"><span class="materi-nomor">03</span><span><strong>Create Table</strong><small>INTEGER/TEXT/REAL, PRIMARY KEY</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/04_insert_select.sql"><span class="materi-nomor">04</span><span><strong>Insert &amp; Select</strong><small>Menambah dan membaca baris, alias</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/05_where_operator.sql"><span class="materi-nomor">05</span><span><strong>WHERE &amp; Operator</strong><small>AND/OR, BETWEEN, IN, LIKE</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/06_order_limit.sql"><span class="materi-nomor">06</span><span><strong>ORDER &amp; LIMIT</strong><small>ASC/DESC, LIMIT, OFFSET</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/07_update_delete.sql"><span class="materi-nomor">07</span><span><strong>UPDATE &amp; DELETE</strong><small>WHERE wajib, RETURNING</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/08_agregasi.sql"><span class="materi-nomor">08</span><span><strong>Agregasi</strong><small>COUNT, SUM, AVG, MIN, MAX</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/09_group_having.sql"><span class="materi-nomor">09</span><span><strong>GROUP BY &amp; HAVING</strong><small>Urutan eksekusi query</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/10_distinct_alias.sql"><span class="materi-nomor">10</span><span><strong>DISTINCT &amp; Alias</strong><small>Nilai unik, nama kolom/tabel</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="relasional" aria-labelledby="judul-relasional">
+    <h2 class="section-judul" id="judul-relasional"><span class="nomor">02</span> Relasional</h2>
+    <p class="section-deskripsi">8 materi: JOIN, subquery, CTE, set operator, constraint, index, view, dan transaksi.</p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_relasional/11_join_inner.sql"><span class="materi-nomor">11</span><span><strong>INNER JOIN</strong><small>Foreign key, ambiguity kolom</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/12_join_outer.sql"><span class="materi-nomor">12</span><span><strong>OUTER JOIN</strong><small>LEFT/RIGHT/FULL, catatan SQLite</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/13_subquery.sql"><span class="materi-nomor">13</span><span><strong>Subquery</strong><small>Scalar, IN, EXISTS, correlated</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/14_cte.sql"><span class="materi-nomor">14</span><span><strong>CTE</strong><small><code>WITH</code>, CTE vs subquery</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/15_set_operator.sql"><span class="materi-nomor">15</span><span><strong>Set Operator</strong><small>UNION, INTERSECT, EXCEPT</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/16_constraint.sql"><span class="materi-nomor">16</span><span><strong>Constraint</strong><small>NOT NULL, UNIQUE, CHECK, DEFAULT, FK</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/17_index_explain.sql"><span class="materi-nomor">17</span><span><strong>Index &amp; EXPLAIN</strong><small>CREATE INDEX, query plan</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_relasional/18_view_transaksi.sql"><span class="materi-nomor">18</span><span><strong>View &amp; Transaksi</strong><small>BEGIN/COMMIT/ROLLBACK</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan"><span class="nomor">03</span> Lanjutan</h2>
+    <p class="section-deskripsi">14 materi: CASE, fungsi, tanggal, NULL, window function, recursive CTE, JSON, upsert, trigger, normalisasi, optimasi, keamanan.</p>
+    <ol class="daftar-materi" start="19">
+      <li><a class="materi-link" href="03_lanjutan/19_case_expression.sql"><span class="materi-nomor">19</span><span><strong>CASE Expression</strong><small>CASE sederhana &amp; searched</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_fungsi_string.sql"><span class="materi-nomor">20</span><span><strong>Fungsi String</strong><small>substr, upper, trim, replace</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_fungsi_angka.sql"><span class="materi-nomor">21</span><span><strong>Fungsi Angka</strong><small>round, abs, modulo</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_tanggal_waktu.sql"><span class="materi-nomor">22</span><span><strong>Tanggal &amp; Waktu</strong><small>date(), strftime(), julianday()</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_null_handling.sql"><span class="materi-nomor">23</span><span><strong>NULL Handling</strong><small>IS NULL, COALESCE, NULLIF</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_window_function.sql"><span class="materi-nomor">24</span><span><strong>Window Function</strong><small>ROW_NUMBER, RANK, LAG/LEAD</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_recursive_cte.sql"><span class="materi-nomor">25</span><span><strong>Recursive CTE</strong><small>Deret &amp; hierarki</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_json_sqlite.sql"><span class="materi-nomor">26</span><span><strong>JSON di SQLite</strong><small>json_extract, json_each</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_upsert.sql"><span class="materi-nomor">27</span><span><strong>UPSERT</strong><small>ON CONFLICT DO NOTHING/UPDATE</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_trigger.sql"><span class="materi-nomor">28</span><span><strong>Trigger</strong><small>AFTER INSERT/UPDATE</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_csv.sql"><span class="materi-nomor">29</span><span><strong>CSV</strong><small><code>.mode csv</code>, <code>.import</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_normalisasi.sql"><span class="materi-nomor">30</span><span><strong>Normalisasi</strong><small>1NF/2NF/3NF, redundansi</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_optimasi_query.sql"><span class="materi-nomor">31</span><span><strong>Optimasi Query</strong><small>Covering index, ANALYZE</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_keamanan_sql.sql"><span class="materi-nomor">32</span><span><strong>Keamanan SQL</strong><small>Injection, prepared statement</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" class="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek"><span class="nomor">04</span> Proyek</h2>
+    <p class="section-deskripsi">4 proyek utuh: to-do, inventori, analitik penjualan, dan migrasi schema.</p>
+    <ol class="daftar-materi" start="33">
+      <li><a class="materi-link" href="04_proyek/33_proyek_todo.sql"><span class="materi-nomor">33</span><span><strong>Proyek 1: To-Do</strong><small>Schema &amp; CRUD</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.sql"><span class="materi-nomor">34</span><span><strong>Proyek 2: Inventori</strong><small>Stok &amp; laporan</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_analitik.sql"><span class="materi-nomor">35</span><span><strong>Proyek 3: Analitik</strong><small>CTE + window + penjualan</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_migrasi.sql"><span class="materi-nomor">36</span><span><strong>Proyek 4: Migrasi</strong><small>Version schema, seed, verifikasi</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <p class="catatan-bawah">
+    Buka file <code>.sql</code> di browser untuk membaca penjelasannya, lalu
+    jalankan dengan <code>sqlite3 :memory: ".read 01_dasar/01_hello_sql.sql"</code>
+    dari folder <code>SQL/</code>. Lihat <a href="README.md">README.md</a> untuk
+    perintah bash dan daftar dot-command yang dipakai.
+  </p>
+
+</main>
+
+</body>
+</html>

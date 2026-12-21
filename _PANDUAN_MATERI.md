@@ -1,4 +1,4 @@
-# Panduan Penulisan Materi (CSS / JS / PHP)
+# Panduan Penulisan Materi (CSS / JS / PHP / Golang / Python / Rust / Java)
 
 Semua kurikulum di repo ini memakai **konvensi yang sama**. Baca panduan ini
 sebelum menulis file materi apa pun.
@@ -216,6 +216,122 @@ Di dalam `.demo`, elemen form sudah diberi style otomatis: `input`, `select`,
   section 02.
 - Hindari `echo` langsung tanpa `htmlspecialchars()` saat menampilkan input
   user — tunjukkan pola yang aman.
+
+### Golang
+- Materi berupa file `.go` utuh `package main` dengan `func main()`, dijalankan
+  dari folder `Golang/` dengan `go run <section>/<file>.go`.
+- Banner komentar di atas file memuat: judul materi, prasyarat, estimasi,
+  path file, peta bagian, cara menjalankan, dan catatan.
+- Setiap file mandiri: tanpa dependency eksternal (standard library saja),
+  memakai `go.mod` di akar folder `Golang/`, dan kompatibel dengan Go 1.22+.
+- Demo harus benar-benar dijalankan dan outputnya deterministik (urutkan map
+  sebelum ditampilkan, hindari goroutine tanpa sinkronisasi).
+- Kode wajib diformat dengan `gofmt`.
+- Variabel atau import yang tidak dipakai adalah error; jangan meninggalkan
+  kode yang tidak bisa di-compile.
+- File uji (`_test.go`) diletakkan di subfolder package sendiri, bukan
+  bercampur dengan file `package main` lain.
+- Blok LATIHAN di akhir file berupa komentar: 3-6 tugas bertingkat, tanpa
+  jawaban.
+
+### Python
+- Materi berupa file `.py` utuh yang dijalankan dari folder `Python/` dengan
+  `python <section>/<file>.py`, kompatibel dengan Python 3.10+.
+- Banner komentar 25 baris pertama memuat: judul materi, prasyarat, estimasi,
+  path file, peta bagian, cara menjalankan, dan catatan.
+- Setiap file mandiri dan memakai **standard library saja** (tanpa `pip
+  install`), dengan format PEP 8 dan indentasi 4 spasi.
+- Demo harus benar-benar dijalankan, output berlabel, dan deterministik:
+  `random` diberi seed, `set` ditampilkan lewat `sorted()`, tanggal memakai
+  nilai tetap di demo utama, dan server lokal dimatikan di blok `finally`.
+- `input()` yang memblokir hanya dipakai di materi 06 dan mode interaktif
+  proyek; materi lain harus selesai tanpa menunggu input.
+- File yang menulis data memakai `tempfile` atau database `:memory:` agar
+  tidak meninggalkan berkas di repo.
+- Blok LATIHAN di akhir file berupa komentar: 3-6 tugas bertingkat, tanpa
+  jawaban.
+
+### Rust
+- Materi berupa file `.rs` utuh dengan `fn main()` yang dikompilasi dari folder
+  `Rust/` memakai `rustc --edition 2021 <section>/<file>.rs -o <nama>` lalu
+  dijalankan, atau dijelaskan padanannya dengan `cargo`.
+- Banner komentar di atas file memuat: judul materi, prasyarat, estimasi,
+  path file, peta bagian, cara menjalankan, dan catatan.
+- Setiap file mandiri, memakai **standard library saja** (tanpa crate
+  eksternal), dan kompatibel dengan Rust edition 2021.
+- Demo harus benar-benar dikompilasi dan dijalankan; output berlabel dan
+  deterministik (iterasi `HashMap` diurutkan sebelum ditampilkan, data acak
+  memakai nilai tetap, thread digabung lalu hasilnya diurutkan).
+- Kode wajib diformat dengan `rustfmt` (indentasi 4 spasi). Usahakan bebas
+  warning compiler; jangan meninggalkan binary atau file data di repo. File
+  yang menulis data memakai folder sementara dan membersihkannya sendiri.
+- Materi pengujian memakai modul `#[cfg(test)]` dan harus lulus
+  `rustc --edition 2021 --test <file>.rs`.
+- Server HTTP lokal memakai `127.0.0.1` dengan port sementara (`:0`), diuji
+  lewat `TcpStream`, lalu dimatikan sebelum program selesai.
+- Blok LATIHAN di akhir file berupa komentar: 3-6 tugas bertingkat, tanpa
+  jawaban.
+
+### Java
+- Materi berupa file `.java` utuh yang dikompilasi dari folder `Java/` memakai
+  `javac -encoding UTF-8 -d out <section>/<file>.java` lalu dijalankan dengan
+  `java -cp out <NamaClass>`. Target: Java 21, standard library saja.
+- Banner komentar /** ... */ di atas file memuat judul materi, prasyarat,
+  estimasi, path file, peta bagian, cara menjalankan, dan catatan.
+- Karena nama file diawali angka, file materi TIDAK memakai `public class`
+  (nama public class wajib sama persis dengan nama file). Gunakan class
+  package-private bernama PascalCase dengan `public static void main`; class
+  pembantu non-public diperbolehkan di file yang sama.
+- Setiap file punya `main` yang benar-benar bisa dijalankan dan output berlabel.
+  Hindari `Scanner` yang menunggu input di demo utama; baca input dari argumen
+  atau data contoh yang sudah disiapkan.
+- Output deterministik: `HashMap`/`HashSet` diurutkan sebelum dicetak, data
+  acak memakai `new Random(seed)`, thread di-`join` lalu hasilnya diurutkan.
+- File yang menulis data memakai `System.getProperty("java.io.tmpdir")` dan
+  membersihkan folder/filenya di akhir. Jangan meninggalkan `.class` di repo.
+- Server lokal memakai `HttpServer` di `127.0.0.1` port `0`, diuji lewat
+  `HttpClient`, lalu dihentikan sebelum program selesai.
+- Gunakan `try-with-resources` untuk file/stream, `List.of`/`Map.of` untuk data
+  tetap, dan hindari warning compiler yang tidak perlu. Format: indentasi 4
+  spasi, gunakan gaya Java standar (kurung kurawal di akhir baris).
+- Blok LATIHAN di akhir file berupa komentar: 3-6 tugas bertingkat, tanpa
+  jawaban.
+
+### TypeScript
+- Materi berupa file `.ts` utuh yang dijalankan dengan `node <section>/<file>.ts`
+  (Node 24+ type stripping). Tidak wajib memakai `tsc`; jelaskan `tsc` sebagai
+  pengecek tipe opsional di materi 02.
+- Hanya sintaks **erasable**: type annotation, `type`, `interface`, `as`,
+  `satisfies`, generic, `import type`. Jangan pakai `enum`, `namespace`,
+  parameter property, atau decorator.
+- Banner komentar /** ... */ berisi judul, prasyarat, estimasi, path, peta
+  bagian, cara menjalankan, dan catatan. Satu konsep per bagian, demo berlabel,
+  output deterministik.
+- Blok LATIHAN 3-6 tugas bertingkat sebagai komentar di akhir, tanpa jawaban.
+
+### Node.js
+- Materi berupa file `.js` utuh (ESM) yang dijalankan dengan
+  `node <section>/<file>.js`. Node 24, standard library saja, tanpa dependency
+  npm.
+- Banner komentar /** ... */ berisi judul, prasyarat, estimasi, path, peta
+  bagian, cara menjalankan, dan catatan. Demo berlabel & deterministik.
+- Server lokal memakai port `0`, diuji lalu ditutup; worker/thread di-join;
+  berkas memakai folder sementara dan dibersihkan.
+- Blok LATIHAN 3-6 tugas bertingkat sebagai komentar di akhir, tanpa jawaban.
+
+### SQL
+- Materi berupa file `.sql` utuh yang dijalankan dari folder `SQL/` dengan
+  `sqlite3 :memory: ".read 01_dasar/file.sql"` (PowerShell) atau
+  `sqlite3 :memory: < 01_dasar/file.sql` (bash).
+- Banner komentar `--` berisi judul, prasyarat, estimasi, path, peta bagian,
+  cara menjalankan, dan catatan. Gunakan `SELECT '=== Judul ===' AS label;`
+  untuk memberi label output.
+- Setiap query yang menghasilkan banyak baris wajib diakhiri `ORDER BY` agar
+  deterministik. Data tanggal memakai nilai tetap.
+- Jangan meninggalkan file database; gunakan `:memory:` kecuali materi yang
+  secara eksplisit membahas file sementara.
+- Blok LATIHAN 3-6 tugas bertingkat sebagai komentar `--` di akhir, tanpa
+  jawaban.
 
 ## Nama file
 

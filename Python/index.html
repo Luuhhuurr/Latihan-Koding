@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar Python dari Nol</title>
+  <meta name="description" content="Kurikulum belajar Python dari nol sampai bisa membuat CLI, REST API, pengujian, dan program konkuren: 36 materi dengan kode yang bisa langsung dijalankan memakai python.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .18), transparent 32%),
+        linear-gradient(135deg, #0f172a, #1d4ed8 55%, #1e3a8a);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #dbeafe; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #bfdbfe; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid #2563eb; }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, .12);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #2563eb; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar Python dari Nol</h1>
+    <p>
+      Dari “apa itu variabel?” sampai CLI to-do, REST API, pengujian, dan
+      program konkuren. Setiap materi adalah file <code>.py</code> utuh yang
+      langsung bisa dijalankan dengan <code>python</code>.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: interpreter Python</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Pasang Python dulu</h3>
+      <p>Materi berupa program yang dijalankan lewat terminal, tanpa editor khusus.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_world.py">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Selesaikan latihan sebelum lanjut.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Empat program utuh yang menggabungkan semua materi.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar Python
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: sintaks, data, alur program, fungsi, list, dan tuple.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_world.py">
+        <span class="materi-nomor">01</span>
+        <span><strong>Hello World</strong><small>Apa itu Python, <code>print()</code>, komentar, f-string, fungsi pertama</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_python_tooling.py">
+        <span class="materi-nomor">02</span>
+        <span><strong>Python &amp; Tooling</strong><small><code>python</code>, <code>pip</code>, <code>venv</code>, REPL, PEP 8, struktur folder</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_variabel_tipe_data.py">
+        <span class="materi-nomor">03</span>
+        <span><strong>Variabel &amp; Tipe Data</strong><small><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>None</code>, konversi tipe</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_operator.py">
+        <span class="materi-nomor">04</span>
+        <span><strong>Operator</strong><small>Aritmetika, perbandingan, logika, bitwise, <code>is</code> vs <code>==</code>, <code>in</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_string.py">
+        <span class="materi-nomor">05</span>
+        <span><strong>String</strong><small>Escape, raw string, indexing, f-string, method string, Unicode</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_input_output.py">
+        <span class="materi-nomor">06</span>
+        <span><strong>Input &amp; Output</strong><small><code>print()</code>, <code>sep</code>/<code>end</code>, <code>input()</code>, format output</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_percabangan.py">
+        <span class="materi-nomor">07</span>
+        <span><strong>Percabangan</strong><small><code>if/elif/else</code>, ternary, truthiness, short-circuit, <code>match</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_perulangan.py">
+        <span class="materi-nomor">08</span>
+        <span><strong>Perulangan</strong><small><code>for</code>, <code>while</code>, <code>range()</code>, <code>break</code>/<code>continue</code>, <code>else</code>, <code>enumerate</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_fungsi.py">
+        <span class="materi-nomor">09</span>
+        <span><strong>Fungsi</strong><small><code>def</code>, parameter, <code>*args</code>/<code>**kwargs</code>, rekursi, docstring, type hint</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_list_tuple.py">
+        <span class="materi-nomor">10</span>
+        <span><strong>List &amp; Tuple</strong><small>Indexing, slicing, method list, unpacking, list bertingkat, aliasing</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="struktur-data" aria-labelledby="judul-struktur-data">
+    <h2 class="section-judul" id="judul-struktur-data">
+      <span class="nomor">02</span> Struktur Data
+    </h2>
+    <p class="section-deskripsi">
+      8 materi: comprehension, dict, set, file, error, modul, dan OOP dasar.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="02_struktur_data/11_komprehension.py">
+        <span class="materi-nomor">11</span>
+        <span><strong>Komprehension</strong><small>List/dict/set comprehension, generator expression, kapan dipakai</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/12_list_lanjutan.py">
+        <span class="materi-nomor">12</span>
+        <span><strong>List Lanjutan</strong><small>Slicing bertahap, copy vs deepcopy, <code>sort(key=)</code>, list bersarang</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/13_dictionary_lanjutan.py">
+        <span class="materi-nomor">13</span>
+        <span><strong>Dictionary Lanjutan</strong><small><code>get</code>, <code>setdefault</code>, penggabungan <code>|</code>, defaultdict, Counter</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/14_tuple_set.py">
+        <span class="materi-nomor">14</span>
+        <span><strong>Tuple &amp; Set</strong><small>Immutable tuple, <code>namedtuple</code>, operasi himpunan, <code>frozenset</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/15_file_io.py">
+        <span class="materi-nomor">15</span>
+        <span><strong>File I/O</strong><small><code>pathlib</code>, <code>open()</code>, <code>with</code>, CSV, UTF-8, <code>tempfile</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/16_error_handling.py">
+        <span class="materi-nomor">16</span>
+        <span><strong>Error Handling</strong><small><code>try/except/else/finally</code>, <code>raise</code>, exception buatan sendiri</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/17_modul_paket.py">
+        <span class="materi-nomor">17</span>
+        <span><strong>Modul &amp; Paket</strong><small><code>import</code>, <code>__name__</code>, stdlib, <code>venv</code>, <code>pip</code>, PEP 8</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/18_oop_dasar.py">
+        <span class="materi-nomor">18</span>
+        <span><strong>OOP Dasar</strong><small>Class, <code>__init__</code>, <code>self</code>, atribut, <code>__str__</code>, komposisi</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan">
+      <span class="nomor">03</span> Lanjutan
+    </h2>
+    <p class="section-deskripsi">
+      14 materi: OOP lanjutan, dataclass, generator, decorator, JSON, datetime,
+      regex, testing, konkurensi, SQLite, dan HTTP.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="03_lanjutan/19_oop_lanjutan.py">
+        <span class="materi-nomor">19</span>
+        <span><strong>OOP Lanjutan</strong><small>Inheritance, <code>super()</code>, property, classmethod, ABC, MRO</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_dataclass.py">
+        <span class="materi-nomor">20</span>
+        <span><strong>Dataclass</strong><small><code>@dataclass</code>, <code>field</code>, <code>asdict</code>, frozen, slots</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_kontext_manager.py">
+        <span class="materi-nomor">21</span>
+        <span><strong>Context Manager</strong><small>Protokol <code>with</code>, <code>__enter__</code>/<code>__exit__</code>, <code>contextlib</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_generator_iterator.py">
+        <span class="materi-nomor">22</span>
+        <span><strong>Generator &amp; Iterator</strong><small><code>iter</code>/<code>next</code>, <code>yield</code>, <code>yield from</code>, <code>itertools</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_decorator.py">
+        <span class="materi-nomor">23</span>
+        <span><strong>Decorator</strong><small>Closure, <code>functools.wraps</code>, decorator dengan argumen</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_fungsi_lanjutan.py">
+        <span class="materi-nomor">24</span>
+        <span><strong>Fungsi Lanjutan</strong><small><code>lambda</code>, <code>map/filter/reduce</code>, <code>partial</code>, type hint</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_json.py">
+        <span class="materi-nomor">25</span>
+        <span><strong>JSON</strong><small><code>dumps</code>/<code>loads</code>, <code>dump</code>/<code>load</code>, nested, <code>ensure_ascii</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_datetime.py">
+        <span class="materi-nomor">26</span>
+        <span><strong>Date &amp; Time</strong><small><code>datetime</code>, <code>timedelta</code>, timezone, <code>strftime</code>/<code>strptime</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_regex.py">
+        <span class="materi-nomor">27</span>
+        <span><strong>Regex</strong><small><code>re</code>, <code>match/search/findall</code>, group, <code>sub</code>, <code>split</code>, flag</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_pengujian.py">
+        <span class="materi-nomor">28</span>
+        <span><strong>Pengujian</strong><small><code>unittest</code>, <code>assertRaises</code>, <code>subTest</code>, table-driven test</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_threading.py">
+        <span class="materi-nomor">29</span>
+        <span><strong>Threading</strong><small>Thread, GIL, race condition, <code>Lock</code>, <code>ThreadPoolExecutor</code>, <code>Queue</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_asyncio.py">
+        <span class="materi-nomor">30</span>
+        <span><strong>Asyncio</strong><small><code>async/await</code>, <code>asyncio.run</code>, <code>gather</code>, task</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_sqlite.py">
+        <span class="materi-nomor">31</span>
+        <span><strong>SQLite</strong><small><code>sqlite3</code> in-memory, parameterized query, CRUD, transaksi</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_http_dasar.py">
+        <span class="materi-nomor">32</span>
+        <span><strong>HTTP Dasar</strong><small><code>urllib</code>, <code>http.server</code>, JSON API lokal, request GET/POST</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">04</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      4 program utuh: CLI to-do, inventori, REST API, dan aplikasi kuis.
+      Semua bisa dijalankan tanpa argumen dalam mode demo.
+    </p>
+    <ol class="daftar-materi proyek">
+      <li><a class="materi-link" href="04_proyek/33_proyek_cli_todo.py">
+        <span class="materi-nomor">33</span>
+        <span><strong>Proyek 1: CLI To-Do List</strong><small><code>argparse</code>, penyimpanan JSON, CRUD, mode demo</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.py">
+        <span class="materi-nomor">34</span>
+        <span><strong>Proyek 2: Sistem Inventori</strong><small>Dataclass, validasi, laporan stok, sorting, JSON</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_rest_api.py">
+        <span class="materi-nomor">35</span>
+        <span><strong>Proyek 3: REST API Buku</strong><small><code>http.server</code>, CRUD JSON, status code, validasi</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_kuis.py">
+        <span class="materi-nomor">36</span>
+        <span><strong>Proyek 4: Aplikasi Kuis</strong><small>Soal JSON, <code>random.Random</code> ber-seed, skor, pembahasan</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <aside class="catatan catatan-bawah">
+    <strong>Kode dibaca sebagai teks</strong>
+    Link di atas membuka file <code>.py</code> mentah di browser. Untuk
+    menjalankannya, buka terminal di folder <code>Python/</code> lalu ketik
+    <code>python 01_dasar/01_hello_world.py</code>. Ganti path sesuai materi
+    yang ingin dicoba. Peta lengkap dan cara belajar ada di
+    <a href="README.md">README</a>.
+  </aside>
+
+  <nav class="nav-bawah" aria-label="Navigasi materi">
+    <a href="../index.html">&larr; Kembali ke daftar jalur</a>
+    <a href="01_dasar/01_hello_world.py">Mulai materi 01 &rarr;</a>
+  </nav>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Materi Python · 36 materi · Kurikulum Belajar &amp; Latihan Koding
+  </div>
+</footer>
+
+</body>
+</html>

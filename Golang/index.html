@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar Go (Golang) dari Nol</title>
+  <meta name="description" content="Kurikulum belajar Go dari nol sampai bisa membuat CLI, REST API, dan program konkuren: 36 materi dengan kode yang bisa langsung dijalankan memakai go run.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .18), transparent 32%),
+        linear-gradient(135deg, #0b3b4d, #0e7490 55%, #1e1b4b);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero h1 {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .hero p { max-width: 62ch; color: #cffafe; }
+    .statistik {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .statistik li { font-size: .9rem; color: #a5f3fc; }
+    .statistik strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .mulai .kartu { border-top: 4px solid #0e7490; }
+    .section-judul {
+      display: flex;
+      align-items: baseline;
+      gap: .75rem;
+      margin: 2.5rem 0 .35rem;
+      font-size: 1.5rem;
+    }
+    .section-judul .nomor {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: .8rem;
+      background: #cffafe;
+      color: #0e7490;
+    }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi {
+      display: grid;
+      gap: .75rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    .materi-link {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .materi-link:hover {
+      border-color: #0e7490;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(14, 116, 144, .12);
+      color: var(--ink);
+    }
+    .materi-nomor {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      background: #cffafe;
+      color: #0e7490;
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #0e7490; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 560px) {
+      .materi-link { grid-template-columns: 2.6rem 1fr; }
+      .materi-panah { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar Go (Golang) dari Nol</h1>
+    <p>
+      Dari “apa itu variabel?” sampai CLI to-do, REST API, dan worker pool
+      dengan goroutine. Setiap materi adalah file <code>.go</code> utuh yang
+      langsung bisa dijalankan dengan <code>go run</code>.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: Go toolchain</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Pasang Go dulu</h3>
+      <p>Materi berupa program yang di-compile dan dijalankan lewat terminal.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_world.go">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Ikuti urutan nomor</h3>
+      <p>Materi disusun bertingkat. Selesaikan latihan sebelum lanjut.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>Empat program utuh yang menggabungkan semua materi.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar">
+      <span class="nomor">01</span> Dasar Go
+    </h2>
+    <p class="section-deskripsi">
+      10 materi: sintaks, data, alur program, fungsi, range, closure, dan defer.
+    </p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_world.go">
+        <span class="materi-nomor">01</span>
+        <span><strong>Hello World</strong><small><code>package main</code>, <code>func main</code>, <code>fmt.Println</code>, komentar</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/02_go_mod_tooling.go">
+        <span class="materi-nomor">02</span>
+        <span><strong>Go Mod &amp; Tooling</strong><small><code>go run/build/test/fmt/vet</code>, <code>go.mod</code>, struktur folder</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/03_variabel_tipe_data.go">
+        <span class="materi-nomor">03</span>
+        <span><strong>Variabel &amp; Tipe Data</strong><small><code>var</code>/<code>:=</code>, zero value, <code>iota</code>, konversi eksplisit</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/04_operator.go">
+        <span class="materi-nomor">04</span>
+        <span><strong>Operator</strong><small>Aritmetika, perbandingan, logika, bitwise, prioritas</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/05_input_output_fmt.go">
+        <span class="materi-nomor">05</span>
+        <span><strong>Input &amp; Output</strong><small>Verb <code>fmt</code>, lebar &amp; presisi, <code>Sprintf</code>, <code>bufio.Scanner</code>, <code>strconv</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/06_percabangan.go">
+        <span class="materi-nomor">06</span>
+        <span><strong>Percabangan</strong><small><code>if/else if/else</code>, init statement, <code>switch</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/07_perulangan.go">
+        <span class="materi-nomor">07</span>
+        <span><strong>Perulangan</strong><small><code>for</code> tiga bentuk, <code>break</code>, <code>continue</code>, label, nested loop</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/08_range.go">
+        <span class="materi-nomor">08</span>
+        <span><strong>Range</strong><small>Slice, array, string (rune), map, angka, channel</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/09_fungsi.go">
+        <span class="materi-nomor">09</span>
+        <span><strong>Fungsi</strong><small>Multiple return, named return, variadic, fungsi sebagai nilai, rekursi</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="01_dasar/10_closure_defer.go">
+        <span class="materi-nomor">10</span>
+        <span><strong>Closure &amp; Defer</strong><small>Closure, factory state, <code>defer</code> LIFO, argumen defer</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="struktur" aria-labelledby="judul-struktur">
+    <h2 class="section-judul" id="judul-struktur">
+      <span class="nomor">02</span> Struktur Data
+    </h2>
+    <p class="section-deskripsi">
+      8 materi: pointer, slice, map, struct, method, string UTF-8, error, dan
+      komposisi.
+    </p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_struktur_data/11_pointer.go">
+        <span class="materi-nomor">11</span>
+        <span><strong>Pointer</strong><small><code>&amp;</code> dan <code>*</code>, pointer parameter, <code>nil</code>, <code>new()</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/12_array_slice.go">
+        <span class="materi-nomor">12</span>
+        <span><strong>Array &amp; Slice</strong><small><code>make</code>, <code>append</code>, <code>len</code>/<code>cap</code>, subslice, <code>copy</code>, <code>slices</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/13_map.go">
+        <span class="materi-nomor">13</span>
+        <span><strong>Map</strong><small>Comma-ok, <code>delete</code>, set, map bersarang, iterasi terurut</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/14_struct.go">
+        <span class="materi-nomor">14</span>
+        <span><strong>Struct</strong><small>Literal, field, perbandingan, nested, anonymous struct</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/15_method_receiver.go">
+        <span class="materi-nomor">15</span>
+        <span><strong>Method &amp; Receiver</strong><small>Value vs pointer receiver, constructor, <code>Stringer</code>, chaining</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/16_string_rune_byte.go">
+        <span class="materi-nomor">16</span>
+        <span><strong>String, Rune &amp; Byte</strong><small>UTF-8, <code>[]rune</code>, package <code>strings</code>, <code>Builder</code>, reverse</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/17_error_handling.go">
+        <span class="materi-nomor">17</span>
+        <span><strong>Error Handling</strong><small><code>error</code> sebagai nilai, <code>errors.New</code>, <code>fmt.Errorf</code>, custom error</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="02_struktur_data/18_embedding_composition.go">
+        <span class="materi-nomor">18</span>
+        <span><strong>Embedding &amp; Komposisi</strong><small>Komposisi, embedding, method promotion, overriding</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan">
+      <span class="nomor">03</span> Go Lanjutan
+    </h2>
+    <p class="section-deskripsi">
+      14 materi: interface, generics, error wrapping, file, JSON, HTTP,
+      konkurensi, sync, sorting, dan pengujian.
+    </p>
+    <ol class="daftar-materi" start="19">
+      <li><a class="materi-link" href="03_lanjutan/19_interface.go">
+        <span class="materi-nomor">19</span>
+        <span><strong>Interface</strong><small>Kontrak method, implementasi implisit, polimorfisme, <code>any</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_type_switch_assertion.go">
+        <span class="materi-nomor">20</span>
+        <span><strong>Type Switch &amp; Assertion</strong><small><code>v, ok := x.(T)</code>, <code>switch x.(type)</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_generics.go">
+        <span class="materi-nomor">21</span>
+        <span><strong>Generics</strong><small>Type parameter, constraint, <code>~</code>, struct generik</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_error_wrapping.go">
+        <span class="materi-nomor">22</span>
+        <span><strong>Error Wrapping</strong><small>Sentinel error, <code>%w</code>, <code>errors.Is</code>, <code>errors.As</code>, <code>errors.Join</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_panic_recover.go">
+        <span class="materi-nomor">23</span>
+        <span><strong>Panic &amp; Recover</strong><small><code>panic</code>, <code>recover</code> di <code>defer</code>, re-panic</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_file_io.go">
+        <span class="materi-nomor">24</span>
+        <span><strong>File I/O</strong><small><code>os.ReadFile</code>, <code>WriteFile</code>, <code>bufio.Scanner</code>, <code>filepath</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_json.go">
+        <span class="materi-nomor">25</span>
+        <span><strong>JSON</strong><small>Struct tag, <code>Marshal</code>/<code>Unmarshal</code>, <code>omitempty</code>, Encoder/Decoder</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_http_dasar.go">
+        <span class="materi-nomor">26</span>
+        <span><strong>HTTP Dasar</strong><small>Handler, <code>ServeMux</code>, parameter path, JSON API, <code>httptest</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_goroutine.go">
+        <span class="materi-nomor">27</span>
+        <span><strong>Goroutine</strong><small><code>go</code>, <code>WaitGroup</code>, urutan tak dijamin, <code>GOMAXPROCS</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_channel.go">
+        <span class="materi-nomor">28</span>
+        <span><strong>Channel</strong><small>Unbuffered &amp; buffered, <code>close</code>/<code>range</code>, pipeline, deadlock</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_select_context.go">
+        <span class="materi-nomor">29</span>
+        <span><strong>Select &amp; Context</strong><small><code>select</code>, timeout, <code>WithCancel</code>, <code>WithTimeout</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_sync_mutex.go">
+        <span class="materi-nomor">30</span>
+        <span><strong>Sync</strong><small>Race condition, <code>Mutex</code>, <code>RWMutex</code>, <code>atomic</code>, <code>Once</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_sorting_searching.go">
+        <span class="materi-nomor">31</span>
+        <span><strong>Sorting &amp; Searching</strong><small><code>slices.SortFunc</code>, multi-kriteria, binary search</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_pengujian.go">
+        <span class="materi-nomor">32</span>
+        <span><strong>Pengujian</strong><small><code>_test.go</code>, table-driven test, <code>go test -v/-cover</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek">
+      <span class="nomor">04</span> Proyek
+    </h2>
+    <p class="section-deskripsi">
+      Empat program utuh. Kerjakan dulu, baru bandingkan dengan contoh.
+    </p>
+    <ol class="daftar-materi proyek" start="33">
+      <li><a class="materi-link" href="04_proyek/33_proyek_cli_todo.go">
+        <span class="materi-nomor">33</span>
+        <span><strong>Proyek 1 — CLI To-Do List</strong><small><code>os.Args</code>, persistensi JSON, CRUD slice</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.go">
+        <span class="materi-nomor">34</span>
+        <span><strong>Proyek 2 — Sistem Inventori</strong><small><code>map</code> + struct, validasi stok, laporan, sorting</small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_rest_api.go">
+        <span class="materi-nomor">35</span>
+        <span><strong>Proyek 3 — REST API Buku</strong><small>CRUD <code>net/http</code>, <code>RWMutex</code>, middleware, <code>httptest</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_worker_pool.go">
+        <span class="materi-nomor">36</span>
+        <span><strong>Proyek 4 — Worker Pool</strong><small>Goroutine, channel, <code>WaitGroup</code>, <code>context</code></small></span>
+        <span class="materi-panah">&rarr;</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <div class="catatan-bawah">
+    <h2>Sebelum mulai</h2>
+    <ul>
+      <li>Baca <a href="README.md">README</a> untuk konvensi dan jalur belajar.</li>
+      <li>Jalankan dari folder <code>Golang/</code>: <code>go run 01_dasar/01_hello_world.go</code>.</li>
+      <li>Klik file <code>.go</code> di halaman ini hanya menampilkan kode sumbernya di browser; jalankan lewat terminal.</li>
+      <li>Jangan menimpa file materi; simpan jawaban latihan di folder baru.</li>
+      <li>Butuh Go 1.22 atau lebih baru untuk materi yang memakai fitur Go 1.22.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="lesson-footer">
+  <div class="wrap">
+    Kurikulum Go (Golang) · 32 materi + 4 proyek · Dibuat untuk latihan mandiri.
+  </div>
+</footer>
+
+</body>
+</html>

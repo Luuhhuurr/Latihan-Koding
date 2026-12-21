@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar TypeScript dari Nol</title>
+  <meta name="description" content="Kurikulum TypeScript 36 materi: tipe dasar, interface, generics, mapped type, async bertipe, REST API, dan 4 proyek. Dijalankan dengan node file.ts.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/materi.css">
+  <style>
+    .hero { background: linear-gradient(135deg, #0f172a, #2563eb 60%, #0ea5e9); color: #fff; padding: 3.5rem 0 3rem; }
+    .hero h1 { margin: .4rem 0 .8rem; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
+    .hero p { max-width: 62ch; color: #dbeafe; }
+    .statistik { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+    .statistik li { font-size: .9rem; color: #bfdbfe; }
+    .statistik strong { display: block; font-size: 1.6rem; color: #fff; line-height: 1.2; }
+    main.wrap { padding-top: 2.5rem; }
+    .mulai { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0 2.5rem; }
+    .mulai .kartu { border-top: 4px solid #2563eb; }
+    .section-judul { display: flex; align-items: baseline; gap: .75rem; margin: 2.5rem 0 .35rem; font-size: 1.5rem; }
+    .section-judul .nomor { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; font-size: .8rem; background: #dbeafe; color: #1d4ed8; }
+    .section-deskripsi { margin: 0 0 1.2rem; color: var(--muted); }
+    .daftar-materi { display: grid; gap: .75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+    .materi-link { display: grid; grid-template-columns: 3.2rem 1fr auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1.1rem; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s, box-shadow .15s; }
+    .materi-link:hover { border-color: #2563eb; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37, 99, 235, .14); color: var(--ink); }
+    .materi-nomor { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: #dbeafe; color: #1d4ed8; font-weight: 800; font-size: .95rem; }
+    .materi-link strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+    .materi-link small { color: var(--muted); font-size: .88rem; }
+    .materi-panah { color: #2563eb; font-weight: 700; }
+    .proyek .materi-nomor { background: #fef3c7; color: #92400e; }
+    .catatan-bawah { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.5rem; }
+    @media (max-width: 560px) { .materi-link { grid-template-columns: 2.6rem 1fr; } .materi-panah { display: none; } }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Kurikulum Mandiri · Bahasa Indonesia</p>
+    <h1>Belajar TypeScript dari Nol</h1>
+    <p>
+      Dari anotasi tipe pertama sampai generic, mapped type, async bertipe, dan
+      REST API. Setiap materi adalah file <code>.ts</code> utuh yang dijalankan
+      langsung dengan <code>node file.ts</code> — tanpa <code>tsc</code>.
+    </p>
+    <ul class="statistik">
+      <li><strong>32</strong> materi inti</li>
+      <li><strong>4</strong> proyek</li>
+      <li><strong>1</strong> alat: Node 24+</li>
+      <li><strong>100%</strong> offline</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="section-judul">Mulai dari mana?</h2>
+  <div class="mulai">
+    <div class="kartu">
+      <h3>1. Siapkan Node 24+</h3>
+      <p>Cek dengan <code>node --version</code>. File <code>.ts</code> jalan langsung lewat type stripping.</p>
+      <p><a class="tombol" href="01_dasar/01_hello_typescript.ts">Mulai materi 01</a></p>
+    </div>
+    <div class="kartu">
+      <h3>2. Pahami tipe dulu</h3>
+      <p>Dasar, union, interface, generics, lalu narrowing. Baru masuk class dan type lanjutan.</p>
+      <p><a href="#dasar">Lihat daftar 01-10</a></p>
+    </div>
+    <div class="kartu">
+      <h3>3. Akhiri dengan proyek</h3>
+      <p>CLI to-do, inventori, REST API, dan task queue bertipe.</p>
+      <p><a href="#proyek">Lihat proyek</a></p>
+    </div>
+  </div>
+
+  <section id="dasar" aria-labelledby="judul-dasar">
+    <h2 class="section-judul" id="judul-dasar"><span class="nomor">01</span> Dasar TypeScript</h2>
+    <p class="section-deskripsi">10 materi: anotasi, inference, objek/interface, array/tuple, union, fungsi, narrowing, generics, dan utility type.</p>
+    <ol class="daftar-materi">
+      <li><a class="materi-link" href="01_dasar/01_hello_typescript.ts"><span class="materi-nomor">01</span><span><strong>Hello TypeScript</strong><small>TS = JS + tipe, anotasi, inference, batasan type stripping</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/02_tooling_node_ts.ts"><span class="materi-nomor">02</span><span><strong>Tooling Node &amp; TS</strong><small>Type stripping, <code>tsc</code> opsional, <code>tsconfig.json</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/03_tipe_primitif.ts"><span class="materi-nomor">03</span><span><strong>Tipe Primitif</strong><small><code>string</code>, <code>number</code>, <code>boolean</code>, null, undefined</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/04_objek_interface.ts"><span class="materi-nomor">04</span><span><strong>Objek &amp; Interface</strong><small><code>type</code> vs <code>interface</code>, optional, readonly</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/05_array_tuple.ts"><span class="materi-nomor">05</span><span><strong>Array &amp; Tuple</strong><small>Array bertipe, readonly, tuple, spread</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/06_union_literal.ts"><span class="materi-nomor">06</span><span><strong>Union &amp; Literal</strong><small>Union type, literal, discriminated union</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/07_fungsi_typed.ts"><span class="materi-nomor">07</span><span><strong>Fungsi Bertipe</strong><small>Parameter, return, optional, default, rest, overload</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/08_narrowing_guard.ts"><span class="materi-nomor">08</span><span><strong>Narrowing &amp; Guard</strong><small><code>typeof</code>, <code>instanceof</code>, <code>in</code>, custom guard</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/09_generics_dasar.ts"><span class="materi-nomor">09</span><span><strong>Generics Dasar</strong><small>Generic function/type, constraint</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="01_dasar/10_utility_dasar.ts"><span class="materi-nomor">10</span><span><strong>Utility Type Dasar</strong><small><code>Partial</code>, <code>Required</code>, <code>Pick</code>, <code>Omit</code>, <code>Record</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="struktur" aria-labelledby="judul-struktur">
+    <h2 class="section-judul" id="judul-struktur"><span class="nomor">02</span> Struktur &amp; Tipe Lanjutan</h2>
+    <p class="section-deskripsi">8 materi: class, pewarisan, abstract/interface, generic class, assertion, mapped &amp; conditional type.</p>
+    <ol class="daftar-materi" start="11">
+      <li><a class="materi-link" href="02_struktur/11_class_typed.ts"><span class="materi-nomor">11</span><span><strong>Class Bertipe</strong><small>Field, method, akses modifier, readonly</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/12_pewarisan.ts"><span class="materi-nomor">12</span><span><strong>Pewarisan</strong><small><code>extends</code>, <code>super</code>, <code>override</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/13_abstract_interface.ts"><span class="materi-nomor">13</span><span><strong>Abstract &amp; Interface</strong><small>Abstract class vs interface, <code>implements</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/14_generic_class.ts"><span class="materi-nomor">14</span><span><strong>Generic Class</strong><small>Constraint dan default type parameter</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/15_assertion_satisfies.ts"><span class="materi-nomor">15</span><span><strong>Assertion &amp; satisfies</strong><small><code>as</code>, <code>satisfies</code>, double assertion</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/16_mapped_types.ts"><span class="materi-nomor">16</span><span><strong>Mapped Type</strong><small><code>-?</code>, <code>+readonly</code>, key remapping</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/17_conditional_types.ts"><span class="materi-nomor">17</span><span><strong>Conditional Type</strong><small><code>infer</code>, conditional distributif</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="02_struktur/18_utility_lanjutan.ts"><span class="materi-nomor">18</span><span><strong>Utility Lanjutan</strong><small><code>Exclude</code>, <code>Extract</code>, <code>Awaited</code>, <code>ReturnType</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="lanjutan" aria-labelledby="judul-lanjutan">
+    <h2 class="section-judul" id="judul-lanjutan"><span class="nomor">03</span> Lanjutan</h2>
+    <p class="section-deskripsi">14 materi: async, error, JSON validasi, modul node, deklarasi tipe, keyof, immutability, DOM, testing, branded type, tsconfig.</p>
+    <ol class="daftar-materi" start="19">
+      <li><a class="materi-link" href="03_lanjutan/19_async_typed.ts"><span class="materi-nomor">19</span><span><strong>Async Bertipe</strong><small><code>Promise&lt;T&gt;</code>, <code>async/await</code>, <code>Promise.all</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/20_error_typed.ts"><span class="materi-nomor">20</span><span><strong>Error Bertipe</strong><small><code>unknown</code>, narrowing, subclass <code>Error</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/21_json_typed.ts"><span class="materi-nomor">21</span><span><strong>JSON Bertipe</strong><small>Validasi <code>JSON.parse</code> dengan type guard</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/22_modul_bawaan.ts"><span class="materi-nomor">22</span><span><strong>Modul Bawaan</strong><small>Import dari <code>node:*</code>, ESM, <code>import type</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/23_deklarasi_tipe.ts"><span class="materi-nomor">23</span><span><strong>Deklarasi Tipe</strong><small><code>.d.ts</code>, ambient declaration</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/24_keyof_indexed.ts"><span class="materi-nomor">24</span><span><strong>keyof &amp; Indexed</strong><small><code>keyof</code>, indexed access, generic key aman</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/25_template_literal.ts"><span class="materi-nomor">25</span><span><strong>Template Literal Type</strong><small>Pola string sebagai tipe</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/26_immutability.ts"><span class="materi-nomor">26</span><span><strong>Immutability</strong><small><code>readonly</code>, <code>ReadonlyArray</code>, <code>as const</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/27_dom_types.ts"><span class="materi-nomor">27</span><span><strong>DOM Types</strong><small>Deklarasi tiruan yang tetap jalan di Node</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/28_testing_typed.ts"><span class="materi-nomor">28</span><span><strong>Testing Bertipe</strong><small><code>node:test</code> + <code>assert</code></small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/29_type_only_import.ts"><span class="materi-nomor">29</span><span><strong>Type-Only Import</strong><small>Runtime vs compile-time</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/30_branded_types.ts"><span class="materi-nomor">30</span><span><strong>Branded Types</strong><small>Nominal typing untuk ID &amp; email</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/31_tsconfig_modul.ts"><span class="materi-nomor">31</span><span><strong>tsconfig &amp; Modul</strong><small>Konfigurasi proyek TypeScript</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="03_lanjutan/32_pustaka_tiped.ts"><span class="materi-nomor">32</span><span><strong>Pustaka Bertipe</strong><small>Utilitas generik: map/filter/groupBy</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <section id="proyek" class="proyek" aria-labelledby="judul-proyek">
+    <h2 class="section-judul" id="judul-proyek"><span class="nomor">04</span> Proyek</h2>
+    <p class="section-deskripsi">4 program utuh: CLI to-do, inventori, REST API buku, dan task queue bertipe.</p>
+    <ol class="daftar-materi" start="33">
+      <li><a class="materi-link" href="04_proyek/33_proyek_cli_todo.ts"><span class="materi-nomor">33</span><span><strong>Proyek 1: CLI To-Do</strong><small>Argumen CLI, CRUD, JSON</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/34_proyek_inventori.ts"><span class="materi-nomor">34</span><span><strong>Proyek 2: Inventori</strong><small>Validasi stok, laporan, JSON</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/35_proyek_rest_api.ts"><span class="materi-nomor">35</span><span><strong>Proyek 3: REST API Buku</strong><small><code>node:http</code>, CRUD, status code</small></span><span class="materi-panah">&rarr;</span></a></li>
+      <li><a class="materi-link" href="04_proyek/36_proyek_task_queue.ts"><span class="materi-nomor">36</span><span><strong>Proyek 4: Task Queue</strong><small>Concurrency bertipe, hasil deterministik</small></span><span class="materi-panah">&rarr;</span></a></li>
+    </ol>
+  </section>
+
+  <p class="catatan-bawah">
+    Buka file <code>.ts</code> di browser untuk membaca penjelasannya, lalu
+    jalankan dengan <code>node 01_dasar/01_hello_typescript.ts</code> dari folder
+    <code>TypeScript/</code>. Lihat <a href="README.md">README.md</a> untuk
+    perintah lengkap dan aturan sintaks yang boleh dipakai.
+  </p>
+
+</main>
+
+</body>
+</html>
